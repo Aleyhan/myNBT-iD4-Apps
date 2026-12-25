@@ -9,7 +9,6 @@ static std::string text(unsigned state, unsigned slot) { return bmw::models[mode
 static bool visible(unsigned state, unsigned slot) { return bmw::visibility[component(state, slot)]; }
 static const std::vector<std::string>& list(unsigned state) { return bmw::lists[model(state, list_row)]; }
 static unsigned lamp(Zone zone) { return bmw::images[first_light + zone] - light_images; }
-
 static void stationary() {
     bmw::send(0, "{\"RPMSpeed\":0}");
     bmw::send(1, "{\"speedActual\":0}");
@@ -135,7 +134,7 @@ int main() {
     fixture::advanceTo(4000);
     fixture::waitForPost();
     assert(fixture::dispatch());
-    for (unsigned i = 0; i < 2; ++i) assert(bmw::cds[i].object);
+    assert(bmw::cds[0].object && bmw::cds[1].object);
     readPage();
     unitAndDetail();
     clearPage();
