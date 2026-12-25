@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// labels and radio button ticks that iDrive draws itself: sent once, again after a change or a refusal
+// labels, radio button ticks and hidden components of iDrive itself: sent once, again after a change or a refusal
 #include "platform/sport-page/test_hmi_host.hpp"
 namespace page_runtime {
 static uint64_t simulated_ms = 1000;
@@ -22,7 +22,8 @@ using page_runtime::simulated_ms;
 
 struct Panel : Screen {
     const char* words[2];
-    bool on;
+    bool on, hidden;
+    unsigned event;
     unsigned readings() const { return 0; }
     unsigned first() const { return 32; }
     unsigned count() const { return 1; }
@@ -34,6 +35,14 @@ struct Panel : Screen {
     unsigned firstTick() const { return 310; }
     unsigned ticks() const { return 1; }
     bool tick(unsigned) const { return on; }
+    unsigned firstPart() const { return 330; }
+    unsigned parts() const { return 2; }
+    bool part(unsigned i) const { return !i || !hidden; }
+    unsigned drawn() {
+        const unsigned once = event;
+        event = 0;
+        return once;
+    }
 };
 
 // a new visit selects again; what iDrive already shows stays
@@ -76,6 +85,19 @@ int main() {
     bmw::rejectModel = 0;
     step();
     assert(!strcmp(bmw::texts[300], "Rear-wheel drive."));
+    // enabled and visible go together, and only for the component that changed
+    assert(bmw::partCalls == 4 && bmw::parts[330] == 10 && bmw::parts[331] == 10);
+    panel.hidden = true;
+    step();
+    assert(bmw::partCalls == 6 && bmw::parts[330] == 10 && !bmw::parts[331]);
+    panel.hidden = false;
+    step();
+    assert(bmw::partCalls == 8 && bmw::parts[331] == 10);
+    assert(!bmw::opened);
+    panel.event = 60;
+    step();
+    step();
+    assert(bmw::opened == 1 && bmw::openedEvent == 60);
     page.close();
-    puts("native labels and ticks passed");
+    puts("native labels, ticks and parts passed");
 }

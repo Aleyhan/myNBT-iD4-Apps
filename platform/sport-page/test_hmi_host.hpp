@@ -126,6 +126,12 @@ bool PluginApp::updateModel(unsigned model, bool value) {
     if (model < 1024) ticks[model] = value;
     return true;
 }
+static unsigned parts[1024], partCalls;  // of a component: a bit per property that is on
+void PluginApp::setProperty(unsigned component, unsigned property, const Parcel& value) {
+    bool on = false;
+    assert(component < 1024 && property < 32 && value.readBool(on) && ++partCalls);
+    parts[component] = (parts[component] & ~(1u << property)) | unsigned(on) << property;
+}
 static unsigned opened, openedEvent, closed, closedEvent;
 void PluginApp::triggerEvent(unsigned event) { ++opened, openedEvent = event; }
 void PluginApp::triggerEvent(unsigned event, const Parcel&) { ++closed, closedEvent = event; }

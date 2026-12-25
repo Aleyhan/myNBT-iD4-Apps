@@ -86,6 +86,7 @@ private:
     void startVisit(uint64_t);
     bool apply(const unsigned*, bool clearing = false);
     bool applyNative(bool clearing, bool accepted);
+    bool applyParts(bool accepted);
     template<class Value> bool native(unsigned model, const Value& value, const char* name);
     bool next(bool ok, bool clearing, bool& accepted, bool& result);
     bool blank();
@@ -127,10 +128,10 @@ private:
     const bool timing_;
     const unsigned readings_;
     unsigned images_[max_images];
-    // what iDrive accepted last: a text, and a tick as 0 unknown, 1 off or 2 on
+    // what iDrive accepted last: a text, and a tick or a part as 0 unknown, 1 off or 2 on
     char texts_[max_texts][text_size];
     bool sent_[max_texts];
-    unsigned char ticks_[max_ticks];
+    unsigned char ticks_[max_ticks], parts_[max_parts];
     unsigned pressesSeen_;
     unsigned seen_, timer_, queued_, live_, blankTries_, guardTries_;
     unsigned faults_, readerStarts_, proofTries_, proofAsks_;

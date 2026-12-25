@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// a screen's own popups: iDrive takes the focus from the page below one, and the visit goes on all the same
+// a screen's own popups, below which the visit goes on without the focus, and the components it hides
 #include "platform/sport-page/page.hpp"
 
 namespace sport_page {
@@ -87,5 +87,34 @@ void Page::focusPopup() {
         pthread_mutex_lock(&lock_);
     }
     if (popup_.open == open) screen_.popupReady(open - 1, page_runtime::now_ms());
+}
+
+// Properties 1 and 3: enabled and visible. iDrive gives no answer to one, so it counts as taken.
+bool Page::applyParts(bool accepted) {
+    static bmw::Parcel yes(true), no(false);
+    for (unsigned i = 0; i < screen_.parts() && i < max_parts; ++i) {
+        const bool on = screen_.part(i);
+        if (parts_[i] == (on ? 2 : 1)) continue;
+        parts_[i] = on ? 2 : 1;
+        const unsigned component = screen_.firstPart() + i;
+        imagePending_ = hasImage_ = true;
+        pthread_mutex_unlock(&lock_);
+        watch_.call("part", component);
+        setProperty(component, 1, on ? yes : no);
+        setProperty(component, 3, on ? yes : no);
+        watch_.returned();
+        pthread_mutex_lock(&lock_);
+        imagePending_ = false;
+        if (started_) continue;
+        finishDrawing();
+        return true;
+    }
+    if (!accepted) return false;
+    if (const unsigned event = screen_.drawn()) {
+        pthread_mutex_unlock(&lock_);
+        triggerEvent(event);
+        pthread_mutex_lock(&lock_);
+    }
+    return accepted;
 }
 }

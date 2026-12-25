@@ -37,6 +37,10 @@ does the reader start again. `taskEnded()` gets false when the program did not r
 reader kept the tunnel for more than 8 s. A running program gets SIGTERM when `cancelTask()` says so, the visit ends or
 the page fails.
 
+A screen can hide components of its description: `firstPart()` and `parts()` name them and `part()` tells which are shown.
+A hidden button is also disabled, so the knob passes over it. `drawn()` tells that iDrive has taken everything, and
+can return a focusEvent to put the knob on the first button of a list that a press brought up.
+
 A screen with popups of its own names their popupEvents and states with `firstPopup()` and `popups()`; `popup()`
 returns the one to show. iDrive takes the focus from the page while a popup is open, so the page keeps the visit
 going until 0.7 seconds after the popup went without the page coming back. `popupClosed()` tells that the driver or

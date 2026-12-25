@@ -8,6 +8,7 @@
 
 namespace sport_page {
 enum { max_images = 60, max_feeds = 8, max_texts = 40, max_ticks = 4, max_presses = 12, max_popups = 3 };
+enum { max_parts = 4 };
 enum { text_size = 48, word_size = 16 };
 
 struct Feed {
@@ -50,6 +51,12 @@ public:
     virtual unsigned firstTick() const { return 0; }
     virtual unsigned ticks() const { return 0; }
     virtual bool tick(unsigned) const { return false; }
+    // components from firstPart() on that come and go; a hidden one is out of the knob's way
+    virtual unsigned firstPart() const { return 0; }
+    virtual unsigned parts() const { return 0; }
+    virtual bool part(unsigned) const { return true; }
+    // iDrive has taken all of the last select(); a focusEvent to send then, to put the knob on what a press brought up
+    virtual unsigned drawn() { return 0; }
     // the raActions of buttons the driver can press, from firstPress() on
     virtual unsigned firstPress() const { return 0; }
     virtual unsigned presses() const { return 0; }

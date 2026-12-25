@@ -136,7 +136,7 @@ bool Page::applyNative(bool clearing, bool accepted) {
         ticks_[i] = ok && presses == pressesSeen_ ? (on ? 2 : 1) : 0;
         if (!next(ok, clearing, accepted, result)) return result;
     }
-    return accepted;
+    return applyParts(accepted);
 }
 
 bool Page::blank() {
