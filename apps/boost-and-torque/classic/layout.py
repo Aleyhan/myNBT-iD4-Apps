@@ -37,5 +37,5 @@ class Panel(ClassicPage):
                 self.word(67 + 5 * i + j, *marks, MIDDLE, 72, colour="grey")
             self.word(77 + i, *((x, y + 3) for x, y in spots), MIDDLE, 120)
             self.word(79 + i, *((x, y + 69) for x, y in spots), MIDDLE, 100, colour="grey")
-            self.word(81 + i, *((x, 343) for x, _ in spots), MIDDLE, 160)
+            self.word(81 + i, *((x, 343) for x, _ in spots), MIDDLE, 260)
         return self.save(target)

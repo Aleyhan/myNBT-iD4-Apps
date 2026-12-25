@@ -13,3 +13,4 @@
 Makefile text eol=lf
 *.ps1 text eol=crlf
 *.cmd text eol=crlf
+*.sha256 text eol=lf

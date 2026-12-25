@@ -58,7 +58,7 @@ class Panel(ClassicPage):
             name, value = AXES[i] if i < 2 else (None, None)
             self.word(60 + i, (NAME, y), name, LEFT, 216)
             self.word(64 + i, (VALUE, y), value, RIGHT, 72)
-            self.word(68 + i, (UNIT, y), value and (value[0] + 10, value[1]), LEFT, 34, colour="grey")
+            self.word(68 + i, (UNIT, y), value and (value[0] + 10, value[1]), LEFT, 40, colour="grey")
         for first, colour in ((72, "grey"), (76, "orange")):
             for i, ((dx, dy), align) in enumerate(PEAKS):
                 self.word(first + i, *((x + dx, y + dy) for x, y in RING), align, 72, colour=colour)

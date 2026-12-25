@@ -26,9 +26,9 @@ class Panel(ClassicPage):
             self.readings(51 + 5 * i, 61 + i, 63 + i, spots, below=72, width=150)
             self.word(65 + i, *((x, y + below) for (x, y), below in zip(spots, (158, 118))), MIDDLE, 260)
         for i, (y, (value, name)) in enumerate(zip(ROWS, COLUMNS)):
-            self.word(67 + i, (NAME, y), (name, NAMES), LEFT, 150)
+            self.word(67 + i, (NAME, y), (name, NAMES), LEFT, 190)
             self.word(70 + i, (VALUE, y), (value, VALUES), RIGHT, (84, 78, 124)[i])
-            self.word(73 + i, (UNIT, y), (value + 10, VALUES), LEFT, 90, colour="grey")
+            self.word(73 + i, (UNIT, y), (value + 10, VALUES), LEFT, 104, colour="grey")
         # little fuel left, in the place of the white number
         self.word(76, *GAUGES[1], MIDDLE, 120, colour="orange")
         return self.save(target)

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from art import ROWS, STATES, backdrop, caption, split_backdrop, symbols
-from draw import RED, WHITE, glyphs, track
+from draw import RED, WHITE, drawn_width, glyphs, track
 from sport_panel import Panel as SportPanel
 
 
@@ -17,11 +17,12 @@ def segments(red):
 
 
 def rows(panel):
-    for i, (_, red) in enumerate(ROWS):
+    for i, (name, red) in enumerate(ROWS):
         y = 66 + 111*i
         model, base = 201+5*i, 55045+41*i
+        state = max((131, 76, 133)[i], 18 + round(drawn_width(name, 20, spacing=3)) + 13)
         digits(panel, model, 55001, 669, y-60, 30)
-        panel.place(model+3, 55037, (131, 76, 133)[i], y-20)
+        panel.place(model+3, 55037, state, y-20)
         colors = segments(red)
         panel.add(base, track(colors, 682, 22, 6, 3, colors.index(RED)))
         panel.place(model+4, base, 15, y+13)

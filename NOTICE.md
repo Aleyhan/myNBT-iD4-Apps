@@ -170,6 +170,13 @@ Authors.
 The font files use the [SIL Open Font License 1.1](platform/sport-page/panel/fonts/OFL.txt).
 Saira is a reserved font name. The installed images contain rasterized glyphs.
 
+## Fonts of other languages
+
+Cyrillic captions are drawn with Sofia Sans Condensed by The Sofia Sans Project Authors
+([OFL 1.1](platform/sport-page/panel/fonts/OFL-SofiaSans.txt)). Chinese and Japanese captions are drawn with Noto Sans SC and
+Noto Sans JP by Adobe, also under the OFL 1.1. These two are not in this repository; `platform/languages/README.md` says where they
+come from. The installed images contain rasterized glyphs.
+
 ## SSH access over ENET
 
 The SSH unlock over ENET diagnostics (the HSFZ transport, the UDS sequence and the NBT security-access key)

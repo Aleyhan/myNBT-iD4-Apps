@@ -36,7 +36,7 @@ class Panel(ClassicPage):
         for i, (dx, dy) in enumerate(marks):
             self.word(50 + i, *((x + dx, y + dy) for x, y in GAUGE), MIDDLE, 70, colour="grey")
         self.word(55, *GAUGE, MIDDLE, 100)
-        self.word(56, *((x, y + 69) for x, y in GAUGE), MIDDLE, 100, colour="grey")
+        self.word(56, *((x, y + 69) for x, y in GAUGE), MIDDLE, 130, colour="grey")
         self.word(57, (152, 343), None, MIDDLE)
 
     def generate(self, target):
@@ -48,10 +48,10 @@ class Panel(ClassicPage):
                 self.rule(44 + 2 * i + j, (x, full), (beside, split) if split else None)
         self.speed()
         self.word(58, (482, 69), (422, 48), RIGHT, 160)
-        self.word(59, (493, 69), (433, 48), LEFT, 86, colour="grey")
+        self.word(59, (493, 69), (433, 48), LEFT, 130, colour="grey")
         self.word(60, (880, 73), (476, 130), LEFT, 32, colour="grey")
         for i, (full, split) in enumerate((LAST, BEST)):
-            self.word(61 + i, (full, 149), (split, 200), RIGHT, 100, colour="grey")
+            self.word(61 + i, (full, 149), (split, 200), RIGHT, 140, colour="grey")
         for i, (y, beside) in enumerate(zip(*ROWS)):
             self.word(63 + i, (370, y), (12, beside), LEFT, 160)
             self.word(66 + i, (LAST[0], y), (LAST[1], beside), RIGHT, 100)
