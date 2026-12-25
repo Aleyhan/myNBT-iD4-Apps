@@ -40,6 +40,12 @@ inline unsigned& listedChannels() {
     static unsigned mask = 0;
     return mask;
 }
+// and values that stand at a place inside a longer reply: one more than that place, 0 when the value is the whole reply
+inline unsigned* channelPlaces() {
+    static unsigned places[maxChannels];
+    return places;
+}
+inline unsigned place(unsigned index) { return channelsLoaded() && index < maxChannels ? channelPlaces()[index] : 0; }
 inline const Channel& channel(unsigned index) {
     return channelsLoaded() ? loadedChannels()[index] : channels[index];
 }

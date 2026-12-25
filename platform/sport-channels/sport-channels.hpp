@@ -12,13 +12,15 @@
 
 namespace sport {
 
-// One line per channel: "<ecu> <did> <bytes> <mul> <div> <add> <signed>", ecu and did in hex, and "list" when the
-// control unit gives the value only through its temporary list. "-" stands for a value the car lacks.
+// One line per channel: "<ecu> <did> <bytes> <mul> <div> <add> <signed>", ecu and did in hex, or "-" for one the car
+// lacks. "list" behind it: only through the temporary list. "@<n>": the value begins n bytes into a longer reply.
 struct ChannelScale {
     unsigned ecu, did, bytes;
     double mul, div, add;
     bool sign, present, listed;
-    ChannelScale() : ecu(0), did(0), bytes(0), mul(1), div(1), add(0), sign(false), present(false), listed(false) {}
+    unsigned place;  // n + 1, 0 when the value is the whole reply
+    ChannelScale()
+        : ecu(0), did(0), bytes(0), mul(1), div(1), add(0), sign(false), present(false), listed(false), place(0) {}
 };
 
 enum { channelFileBytes = 2048 };
@@ -37,6 +39,14 @@ inline bool parseNumber(const char* text, double& out) {
     return *text && !*end && out > -1e9 && out < 1e9;
 }
 
+inline bool parsePlace(const char* text, unsigned& out) {
+    char* end = NULL;
+    const unsigned long value = text[0] == '@' && text[1] >= '0' && text[1] <= '9' ? strtoul(text + 1, &end, 10) : 0;
+    if (!end || *end || value > 200) return false;
+    out = unsigned(value) + 1;
+    return true;
+}
+
 inline bool parseLine(char* line, ChannelScale& out) {
     out = ChannelScale();
     if (!strcmp(line, "-")) return true;
@@ -48,7 +58,7 @@ inline bool parseLine(char* line, ChannelScale& out) {
     }
     unsigned bytes = 0;
     out.listed = count == 8 && !strcmp(parts[7], "list");
-    if (count != (out.listed ? 8u : 7u)) return false;
+    if (count != 7 && !out.listed && (count != 8 || !parsePlace(parts[7], out.place))) return false;
     if (!parseHex(parts[0], 255, out.ecu) || !parseHex(parts[1], 65535, out.did)) return false;
     if (!parseHex(parts[2], 4, bytes) || !parseNumber(parts[3], out.mul) || !parseNumber(parts[4], out.div) ||
         !parseNumber(parts[5], out.add) || out.div == 0 || (strcmp(parts[6], "0") && strcmp(parts[6], "1")))
@@ -71,7 +81,8 @@ inline bool parseChannels(const char* text, ChannelScale* out, unsigned count) {
         if (length && line[length - 1] == '\r') line[length - 1] = 0;
         if (lines == count || !parseLine(line, out[lines])) return false;
         for (unsigned j = 0; j < lines; ++j)
-            if (out[lines].present && out[j].present && out[j].ecu == out[lines].ecu && out[j].did == out[lines].did)
+            if (out[lines].present && out[j].present && out[j].ecu == out[lines].ecu &&
+                out[j].did == out[lines].did && out[j].place == out[lines].place)
                 return false;
         ++lines;
     }
@@ -103,6 +114,7 @@ inline bool loadTable(const char* path) {
         c.ecu = scales[i].present ? scales[i].ecu : 0;
         c.did = scales[i].present ? scales[i].did : 0;
         c.bytes = scales[i].present ? scales[i].bytes : 0;
+        channelPlaces()[i] = scales[i].present ? scales[i].place : 0;
         listed |= unsigned(scales[i].listed) << i;
     }
     listedChannels() = listed;

@@ -13,7 +13,7 @@ namespace sport {
 enum Result { kBad, kPending, kRefused, kValue };
 
 // a zero control unit and DID marks a channel the car lacks; it is never asked
-inline bool validTable(const Channel* table, unsigned count) {
+inline bool validTable(const Channel* table, unsigned count, const unsigned* places = NULL) {
     if (!count || count > maxChannels) return false;
     for (unsigned i = 0; i < count; ++i) {
         const Channel& c = table[i];
@@ -21,13 +21,14 @@ inline bool validTable(const Channel* table, unsigned count) {
         // zero accepts any width from one to four bytes, for identification reads
         if (c.ecu > 255 || c.did > 65535 || c.bytes > 4) return false;
         for (unsigned j = 0; j < i; ++j)
-            if (table[j].ecu == c.ecu && table[j].did == c.did) return false;
+            if (table[j].ecu == c.ecu && table[j].did == c.did && (!places || places[j] == places[i])) return false;
     }
     return true;
 }
 
 inline bool validTable() {
-    return channelsLoaded() ? validTable(loadedChannels(), channelCount) : validTable(channels, channelCount);
+    return channelsLoaded() ? validTable(loadedChannels(), channelCount, channelPlaces())
+                            : validTable(channels, channelCount);
 }
 
 inline std::vector<uint8_t> request(unsigned index) {
@@ -69,10 +70,15 @@ inline Result decode(unsigned index, const uint8_t* p, size_t size, Reading& out
     const Result reply = unwrap(channel(index).ecu, p, size, uds, count, out);
     if (reply != kValue) return reply;
     if (count == 3 && uds[0] == 0x7F && uds[1] == 0x22) return negativeReply(uds[2], out);
-    const unsigned width = count - 3, wanted = channel(index).bytes;
-    if (width < 1 || width > 4 || (wanted && width != wanted)) return kBad;
-    if (uds[0] != 0x62 || be16(uds + 1) != channel(index).did) return kBad;
-    for (unsigned i = 0; i < width; ++i) out.raw = (out.raw << 8) | uds[3 + i];
+    if (count < 4 || uds[0] != 0x62 || be16(uds + 1) != channel(index).did) return kBad;
+    const unsigned skipped = place(index) ? place(index) - 1 : 0, wanted = channel(index).bytes;
+    unsigned width = count - 3;
+    if (place(index)) {
+        if (!wanted || width < skipped + wanted) return kBad;
+        width = wanted;
+    }
+    if (width > 4 || (wanted && width != wanted)) return kBad;
+    for (unsigned i = 0; i < width; ++i) out.raw = (out.raw << 8) | uds[3 + skipped + i];
     out.bytes = width;
     return kValue;
 }

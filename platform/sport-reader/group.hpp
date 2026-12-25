@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the channels of one reading: one asked directly, or up to two through the control unit's temporary list
+// the channels of one reading: those in one direct reply, or up to two through the control unit's temporary list
 #ifndef PLATFORM_SPORT_READER_GROUP_HPP
 #define PLATFORM_SPORT_READER_GROUP_HPP
 
@@ -10,18 +10,21 @@ namespace sport {
 
 class Group {
 public:
-    enum { most = diagnostic_list::max_sources };
+    enum { most = 4, most_listed = diagnostic_list::max_sources };
 
     Group() : listed_(false), count_(0), index_(), values_() {}
 
-    // Starts with the first channel. A listed one takes the next listed channel of the same control unit along,
-    // so that a value and its target come from one reply, unless either is to be read alone.
+    // A listed first channel takes the next listed one of its control unit along, so that a value and its target come
+    // from one reply, unless either is to be read alone. One inside a longer reply takes the others of that reply.
     Group(unsigned first, unsigned mask, unsigned alone)
         : listed_((listedChannels() & bit(first)) != 0), count_(0), index_(), values_() {
         add(first);
         const unsigned partners = mask & listedChannels() & ~alone;
-        for (unsigned i = first + 1; listed_ && !(alone & bit(first)) && i < channelCount && count_ < most; ++i)
+        for (unsigned i = first + 1; listed_ && !(alone & bit(first)) && i < channelCount && count_ < most_listed; ++i)
             if ((partners & bit(i)) && channel(i).ecu == channel(first).ecu) add(i);
+        for (unsigned i = first + 1; !listed_ && place(first) && i < channelCount && count_ < most; ++i)
+            if ((mask & bit(i)) && !(listedChannels() & bit(i)) && place(i) && channel(i).ecu == channel(first).ecu &&
+                channel(i).did == channel(first).did) add(i);
     }
 
     bool listed() const { return listed_; }
@@ -51,18 +54,25 @@ public:
         if (!listed_) {
             const Result result = sport::decode(index_[0], p, size, out);
             values_[0] = out.raw;
+            for (unsigned i = 1; result == kValue && i < count_; ++i) {
+                Reading other;
+                if (sport::decode(index_[i], p, size, other) != kValue) return kBad;
+                values_[i] = other.raw;
+            }
             return result;
         }
         const uint8_t* uds = NULL;
         unsigned length = 0;
         const Result reply = unwrap(channel(index_[0]).ecu, p, size, uds, length, out);
         if (reply != kValue) return reply;
-        switch (list_.answer(uds, length, values_, out.nrc)) {
+        unsigned read[most_listed] = {0};
+        switch (list_.answer(uds, length, read, out.nrc)) {
             case diagnostic_list::pending: return kPending;
             case diagnostic_list::refused: return kRefused;
             case diagnostic_list::foreign: return kBad;
             default: break;
         }
+        for (unsigned i = 0; i < count_; ++i) values_[i] = read[i];
         out.raw = values_[0];
         out.bytes = channel(index_[0]).bytes;
         return kValue;
@@ -99,14 +109,15 @@ public:
         if (group.listed()) losses_ = lost ? losses_ + 1 : 0;
         else if (lost) losses_ = 0;
         if (losses_ == most_losses && direct()) refused_ |= listedChannels();
-        if (refused && group.count() > 1) {
+        if (refused && group.listed() && group.count() > 1) {
             alone_ |= group.mask();
             return;
         }
         if (refused) refused_ |= group.mask();
         // a channel between the two of a list has its turn next
-        const unsigned after = group.index(0) + 1;
-        next_ = (group.last() > after ? after : group.last() + 1) % channelCount;
+        unsigned after = group.index(0) + 1;
+        while (after < channelCount && (group.mask() & bit(after))) ++after;
+        next_ = after % channelCount;
     }
 
 private:
