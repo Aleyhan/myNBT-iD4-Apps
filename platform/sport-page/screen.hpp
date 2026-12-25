@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 namespace sport_page {
-enum { max_images = 60, max_feeds = 8, max_texts = 40, max_ticks = 4, max_presses = 6, max_popups = 3 };
+enum { max_images = 60, max_feeds = 8, max_texts = 40, max_ticks = 4, max_presses = 12, max_popups = 3 };
 enum { text_size = 48, word_size = 16 };
 
 struct Feed {
@@ -73,6 +73,9 @@ public:
     virtual void taskEnded(uint64_t, bool ran) { (void)ran; }
     virtual void taskTimedOut(uint64_t now) { taskEnded(now, false); }
     virtual void taskInterrupted() {}
+    // how long the program may take; the default includes the write window, pending replies, verification and the
+    // tunnel's quiet period
+    virtual unsigned taskMs() const { return 20000; }
 
 protected:
     ~Screen() {}

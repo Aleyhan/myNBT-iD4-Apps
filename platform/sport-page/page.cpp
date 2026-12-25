@@ -71,7 +71,8 @@ void Page::schedule() {
 void Page::proofDue(void* context, unsigned) {
     Page& p = *static_cast<Page*>(context);
     pthread_mutex_lock(&p.lock_);
-    const bool ask = !p.closing_ && !p.proofDone_ && p.proofAsks_++ < proof_asks;
+    // the proof waits for a program that uses the tunnel, however long that is
+    const bool ask = !p.closing_ && !p.proofDone_ && (p.taskPhase_ != no_task || p.proofAsks_++ < proof_asks);
     pthread_mutex_unlock(&p.lock_);
     if (!ask) return;
     p.post(&p.proof_, 0);

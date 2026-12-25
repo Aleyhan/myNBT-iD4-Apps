@@ -10,8 +10,6 @@ namespace {
 const unsigned handover_ms = 9000;
 // how long a start waits for iDrive to show the popup that tells of it
 const unsigned popup_ms = 1000;
-// includes the write window, pending replies, verification and the tunnel's quiet period
-const unsigned task_ms = 20000;
 }
 
 void Page::configurePresses() {
@@ -75,7 +73,7 @@ bool Page::runTask(uint64_t now) {
         taskPhase_ = task_runs;
     }
     if (!alive(task_)) return endTask(now, "task ended", true);
-    if (!recent(now, taskSince_, task_ms)) {
+    if (!recent(now, taskSince_, screen_.taskMs())) {
         end(task_);
         return endTask(now, "task timed out", false);
     }
