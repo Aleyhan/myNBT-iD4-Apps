@@ -1,0 +1,16 @@
+{
+  "name": "MHD",
+  "description": "For engines flashed with MHD: map 1 to 4, exhaust flap and maximum cooling.",
+  "image": "docs/images/mhd.png",
+  "order": 11,
+  "since": "1.4.0",
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/mhd"
+}

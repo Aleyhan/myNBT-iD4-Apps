@@ -88,6 +88,9 @@ These files are from myNBT-iD4-Apps by Kamil Bugla (Kammelleon) and its further 
   (`docs/images/particulate-filter.png`)
 - the Fault memory app (`apps/fault-codes/`) and its preview (`docs/images/fault-codes.png`)
 - the xDrive app (`apps/xdrive/`) and its preview (`docs/images/xdrive.png`)
+- the MHD app (`apps/mhd/`), its preview (`docs/images/mhd.png`) and the code behind it: `platform/control-page/` and
+  `platform/engine-control/`
+- `platform/unit-tunnel/` (asking any control unit one question through the head unit's tunnel)
 - the code every page app shares: `platform/idrive/` (iDrive framework declarations, startup guard, page log)
   and `tools/build/idrive_page.py`
 - the code the Sport pages share: `platform/sport-page/` (page lifecycle, CDS plumbing, image sets, panel

@@ -104,6 +104,7 @@ To change the style, install the app again with another one.
 | <img src="docs/images/particulate-filter-bars.png" alt="Particulate filter" width="420"> | **[Particulate Filter](apps/particulate-filter/README.md)**<br>**Vehicle information > Particulate filter**, for diesel engines: when the filter regenerates and for how long, soot, exhaust temperature and pressure drop, and the distance between regenerations. Read from the detected engine control unit. |
 | <img src="docs/images/fault-codes.png" alt="Fault memory" width="420"> | **[Fault memory](apps/fault-codes/README.md)**<br>**Vehicle information > Fault memory** reads the stored faults of every control unit of the car and shows on the car where they are, with descriptions for the most common ones. Faults can be cleared one unit at a time, except in safety systems such as the airbag and the steering. No diagnostic laptop needed. |
 | <img src="docs/images/xdrive.png" alt="xDrive status" width="420"> | **[xDrive](apps/xdrive/README.md)**<br>**Vehicle information > xDrive** switches xDrive on and off while the car stands in P, and lights the driven axles on the head unit's own car render. |
+| <img src="docs/images/mhd.png" alt="MHD" width="420"> | **[MHD](apps/mhd/README.md)**<br>**Vehicle information > MHD**, for N55 and S55 engines flashed with MHD: map 1 to 4, exhaust flap and maximum cooling. Not confirmed in a car yet. |
 | <img src="docs/images/boost-and-torque.png" alt="Boost and torque" width="420"> | **[Boost and torque](apps/boost-and-torque/README.md)**<br>Boost and torque dials. Boost comes straight from the engine control unit by DID; the Manager fills in the DIDs and scales of the detected control unit, or you enter them before installing. |
 
 ### In the car
@@ -205,7 +206,8 @@ The repository has parts under different licences: overview in [LICENSE.md](LICE
 [NOTICE.md](NOTICE.md).
 
 - **Kamil Bugla's (Kammelleon) parts**: the myNBT Apps Manager, the apps Performance Dashboard, Acceleration Timer, Trip
-  and Fuel, G-Force, Temperatures, Tuning Health, xDrive and Boost and torque, and the code they share. [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an author attribution term
+  and Fuel, G-Force, Temperatures, Tuning Health, xDrive, MHD and Boost and torque, and the code they
+  share. [GNU GPL version 3](LICENSE-GPL-3.0.txt) with an author attribution term
   (section 7(b)): every copy of these files, or of a work based on them, must keep the Required Notice below in its
   documentation and in the legal notices it shows.
 - **The bridge board for wireless CarPlay** by Valentin Radu and JayJay3071: GNU GPL version 3.
