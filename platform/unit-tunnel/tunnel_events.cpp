@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // what the MOST client reports: the tunnel's address, the link and the answers
-#include "apps/xdrive/switch/tunnel.hpp"
+#include "platform/unit-tunnel/unit-tunnel.hpp"
 #include "platform/idrive/page_runtime.hpp"
 #include <algorithm>
 
-namespace xdrive {
+namespace unit_tunnel {
 namespace most = nbt::most;
 using page_runtime::now_ms;
 

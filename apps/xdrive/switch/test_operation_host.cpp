@@ -8,7 +8,7 @@ using page_runtime::now_ms;
 
 // true when every question was answered, so that nothing can come late
 static bool run(const char* expected, bool on, unsigned writes, unsigned time_ms = 5000) {
-    Tunnel* tunnel = new Tunnel;
+    Tunnel* tunnel = new Tunnel("TEST");
     assert(tunnel->open(now_ms() + 4000));
     Operation operation(*tunnel, on, now_ms() + time_ms);
     const std::string outcome = operation.run();

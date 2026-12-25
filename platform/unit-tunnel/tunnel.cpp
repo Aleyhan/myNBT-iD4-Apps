@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // registration, the questions and the thread that sends them
-#include "apps/xdrive/switch/tunnel.hpp"
+#include "platform/unit-tunnel/unit-tunnel.hpp"
 #include "platform/idrive/page_runtime.hpp"
 #include <algorithm>
 #include <errno.h>
 
-namespace xdrive {
+namespace unit_tunnel {
 namespace most = nbt::most;
 using page_runtime::now_ms;
 
@@ -14,8 +14,9 @@ namespace {
 Tunnel* only;
 }
 
-Tunnel::Tunnel() : target_(0), device_(0), up_(false), broken_(false), phase_(idle), question_(), permit_(NULL),
-                   due_ms_(0), started_ms_(0), until_ms_(0), quiet_ms_(0) {
+Tunnel::Tunnel(const char* client_name)
+    : client_name_(client_name), target_(0), device_(0), up_(false), broken_(false), phase_(idle), question_(),
+      permit_(NULL), due_ms_(0), started_ms_(0), until_ms_(0), quiet_ms_(0) {
     pthread_condattr_t clock;
     pthread_condattr_init(&clock);
     pthread_condattr_setclock(&clock, CLOCK_MONOTONIC);
@@ -72,7 +73,7 @@ Answer Tunnel::ask(const Question& question, uint64_t until_ms, Permit permit) {
 
 void* Tunnel::sender(void* self) {
     Tunnel& t = *static_cast<Tunnel*>(self);
-    const bool started = t.client_.start("NBTPROJ_XSWITCH");
+    const bool started = t.client_.start(t.client_name_);
     if (!started) {
         Guard guard(t.lock_);
         t.broken_ = true;

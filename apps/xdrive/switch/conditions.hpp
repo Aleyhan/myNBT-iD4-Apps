@@ -2,10 +2,12 @@
 // what the car has to report before the transfer case function may be changed
 #ifndef APPS_XDRIVE_SWITCH_CONDITIONS_HPP
 #define APPS_XDRIVE_SWITCH_CONDITIONS_HPP
-#include "apps/xdrive/switch/exchange.hpp"
 #include "apps/xdrive/vehicle.hpp"
+#include "platform/unit-tunnel/unit-tunnel.hpp"
 
 namespace xdrive {
+using namespace unit_tunnel;
+enum Unit { engine = 0x12, gearbox = 0x18, transfer_case = 0x19, stability = 0x29, high_voltage = 0x3A };
 enum { fresh_ms = 2000, idle_from_rpm = 400, idle_to_rpm = 2000 };
 
 // the answers one switch is decided on, all asked after the vehicle was recognised

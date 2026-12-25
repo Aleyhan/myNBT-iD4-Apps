@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // UDS and OBD questions inside routine 0F0B of the head unit, and the checks of what comes back
-#include "apps/xdrive/switch/exchange.hpp"
+#include "platform/unit-tunnel/exchange.hpp"
 
-namespace xdrive {
+namespace unit_tunnel {
 namespace most = nbt::most;
 namespace {
-enum { head_unit = 0x63, busy_wait = 0x78 };
+enum { head_unit = 0x63, engine = 0x12, busy_wait = 0x78 };
 
 unsigned be16(const uint8_t* p) { return (unsigned(p[0]) << 8) | p[1]; }
 
@@ -16,18 +16,24 @@ Answer refusal(State state, unsigned code) {
 }
 }
 
-Question Question::data(Unit unit, unsigned id) {
-    const Question q = {uint8_t(unit), 3, 3, {0x22, uint8_t(id >> 8), uint8_t(id), 0}};
+Question Question::data(uint8_t unit, unsigned id) {
+    const Question q = {unit, 3, 3, {0x22, uint8_t(id >> 8), uint8_t(id)}};
     return q;
 }
 
-Question Question::set(Unit unit, unsigned id, uint8_t value) {
-    const Question q = {uint8_t(unit), 4, 3, {0x2E, uint8_t(id >> 8), uint8_t(id), value}};
+Question Question::set(uint8_t unit, unsigned id, uint8_t value) {
+    const Question q = {unit, 4, 3, {0x2E, uint8_t(id >> 8), uint8_t(id), value}};
     return q;
 }
 
 Question Question::live(uint8_t pid) {
-    const Question q = {engine, 2, 2, {0x01, pid, 0, 0}};
+    const Question q = {engine, 2, 2, {0x01, pid}};
+    return q;
+}
+
+Question Question::control(uint8_t unit, const uint8_t* bytes, uint8_t size, uint8_t echo) {
+    Question q = {unit, size, echo, {0x2F}};
+    for (unsigned i = 0; i < size && i < sizeof q.uds; ++i) q.uds[i] = bytes[i];
     return q;
 }
 

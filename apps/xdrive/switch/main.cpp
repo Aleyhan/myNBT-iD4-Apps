@@ -75,7 +75,7 @@ int main(int argc, char** argv) {
     if (!setup()) return finish(argv[3], "no-start");
     if (!lockTunnel()) return finish(argv[3], xdrive::cancelled ? "cancelled" : "busy");
     if (!on && managerAtWork()) return finish(argv[3], "blocked-manager");
-    static xdrive::Tunnel tunnel;
+    static xdrive::Tunnel tunnel("NBTPROJ_XSWITCH");
     const uint64_t link_until = now_ms() + link_ms;
     // from here on DSI callbacks and the sending thread use the tunnel until the process is gone
     if (!tunnel.open(until < link_until ? until : link_until)) _exit(finish(argv[3], "no-link"));
