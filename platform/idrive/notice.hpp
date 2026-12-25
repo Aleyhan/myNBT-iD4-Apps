@@ -6,6 +6,7 @@
 #include "platform/idrive/new_apps.hpp"
 #include "platform/idrive/page_runtime.hpp"
 #include "platform/idrive/wakeup.hpp"
+#include "platform/idrive/words.hpp"
 
 #ifndef NOTICE_CHECK_MS
 #define NOTICE_CHECK_MS 125000
@@ -54,8 +55,8 @@ public:
         if (!opened_ || shown) write(now);
         if (!opened_) {
             opened_ = true;
-            page_.updateModel(title_model, "Please wait");
-            page_.updateModel(button_model, "OK");
+            show(page_, title_model, "Please wait");
+            show(page_, button_model, "OK");
             log_("notice: asked for");
             page_.triggerEvent(event);
         } else if (shown && closes && now >= closes) hide();
@@ -115,13 +116,13 @@ private:
             return;
         }
         if (!closes_) closes_ = now + NOTICE_DONE_MS;
-        page_.updateModel(title_model, "Check finished");
+        show(page_, title_model, "Check finished");
         line(0, "Successfully checked.");
         line(1, "This message will not be shown again");
         line(2, "for the apps installed now.");
     }
 
-    void line(unsigned index, const char* text) { page_.updateModel(line_model + index, text); }
+    void line(unsigned index, const char* text) { show(page_, line_model + index, text); }
 
     bmw::PluginApp& page_;
     Log log_;

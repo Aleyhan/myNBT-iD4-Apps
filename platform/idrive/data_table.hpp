@@ -3,6 +3,7 @@
 #ifndef PLATFORM_IDRIVE_DATA_TABLE_HPP
 #define PLATFORM_IDRIVE_DATA_TABLE_HPP
 #include "platform/idrive/idrive_framework.hpp"
+#include "platform/idrive/wide_text.hpp"
 
 namespace bmw {
 // a cell: the framework frees it through the virtual destructor and copies it through clone
@@ -26,6 +27,17 @@ public:
     virtual IObjectContainer* clone() const { return new TextCell(value_.data()); }
 private:
     BasicString<char> value_;
+};
+
+// a cell for other letters; 37 is the framework's type of BasicString<unsigned short>
+class WideCell : public Variant::IObjectContainer {
+public:
+    explicit WideCell(const unsigned short* text) : value_(text) {}
+    virtual ~WideCell() {}
+    virtual unsigned type() const { return 37; }
+    virtual IObjectContainer* clone() const { return new WideCell(value_.data()); }
+private:
+    BasicString<unsigned short> value_;
 };
 
 // one column: the framework's own map from row to cell, which it fills and frees
@@ -54,10 +66,13 @@ template<int Columns> class DataTable : public DataTableBase {
 public:
     DataTable() : DataTableBase(columns_, Columns) {}
     ~DataTable() { clear(); }
+    // text in UTF-8
     void put(unsigned row, unsigned column, const char* text) {
         Variant& cell = at(row, column);
         delete cell.impl;
-        cell.impl = new TextCell(text);
+        cell.impl = 0;
+        if (page_runtime::ascii(text)) cell.impl = new TextCell(text);
+        else cell.impl = new WideCell(page_runtime::Wide<1024>(text).text);
     }
 private:
     Map<unsigned, Variant> columns_[Columns];

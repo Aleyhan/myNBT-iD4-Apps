@@ -28,6 +28,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       created_(page_runtime::now_ms()), entered_(0),
       firstQuery_(0), firstShown_(0), readerAsked_(0), focusedSince_(0), reader_(0),
       taskPhase_(no_task), taskArgs_(0), taskSince_(0), task_(0) {
+    page_runtime::words().load(files.guard.directory);
     screen_.blank(images_);
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);

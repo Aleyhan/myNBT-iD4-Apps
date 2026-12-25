@@ -5,9 +5,10 @@
 // no other app shares the notice in the fixture
 #define RAM3_APPS_NOTICE "missing/notice"
 #define FAULTS_LIBRARY "fault-library.test"
+// first, as the texts in it are made its own way
+#include "apps/fault-codes/page/test_page_table.hpp"
 #include "apps/fault-codes/page/page.hpp"
 #include "apps/fault-codes/page/test_page_clock.hpp"
-#include "apps/fault-codes/page/test_page_table.hpp"
 #include <map>
 #include <string>
 
@@ -56,6 +57,7 @@ bool PluginApp::updateModel(unsigned model, const char* text) {
     return true;
 }
 
+bool PluginApp::updateModel(unsigned, const BasicString<unsigned short>&) { return assert(!"no language"), false; }
 ImageID::ImageID(unsigned id) : words_() { words_[0] = id; }
 bool PluginApp::updateModel(unsigned model, const ImageID& image) {
     duringModel();

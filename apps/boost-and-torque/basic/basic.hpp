@@ -3,6 +3,7 @@
 #ifndef APPS_BOOST_AND_TORQUE_BASIC_HPP
 #define APPS_BOOST_AND_TORQUE_BASIC_HPP
 #include "apps/boost-and-torque/readings.hpp"
+#include "platform/idrive/words.hpp"
 #include <stdio.h>
 #include <string.h>
 
@@ -34,7 +35,7 @@ struct Display {
     const Value& value(unsigned i) const { return values[i]; }
     bool send(bmw::PluginApp& page, unsigned i) const {
         if (i < images) return page.updateModel(model(i), bmw::ImageID(values[i].image));
-        return page.updateModel(model(i), values[i].text);
+        return page_runtime::show(page, model(i), values[i].text);
     }
 
     void render(const units::Choice& shown) {

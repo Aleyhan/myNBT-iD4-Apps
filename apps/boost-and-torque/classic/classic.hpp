@@ -3,6 +3,7 @@
 #ifndef APPS_BOOST_AND_TORQUE_CLASSIC_CLASSIC_HPP
 #define APPS_BOOST_AND_TORQUE_CLASSIC_CLASSIC_HPP
 #include "apps/boost-and-torque/readings.hpp"
+#include "platform/idrive/words.hpp"
 #include "platform/sport-page/classic.hpp"
 
 namespace page_values {
@@ -33,7 +34,7 @@ struct Display : Gauges {
 
     bool send(bmw::PluginApp& page, unsigned i) const {
         if (i < images) return page.updateModel(model(i), bmw::ImageID(ids[i]));
-        return page.updateModel(model(i), texts[i - images]);
+        return page_runtime::show(page, model(i), texts[i - images]);
     }
 
     void pair(unsigned first, unsigned base, unsigned boost_steps, unsigned torque_steps) {

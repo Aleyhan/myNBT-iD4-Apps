@@ -122,6 +122,7 @@ bool PluginApp::updateModel(unsigned model, const char* text) {
     snprintf(texts[model], sizeof texts[model], "%s", text);
     return true;
 }
+bool PluginApp::updateModel(unsigned, const BasicString<unsigned short>&) { return assert(!"no language"), false; }
 bool PluginApp::updateModel(unsigned model, bool value) {
     if (model < 1024) ticks[model] = value;
     return true;

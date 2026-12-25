@@ -18,6 +18,7 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       texts_(), lit_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
+    page_runtime::words().load(guard_paths.directory);
     loaded();
     for (unsigned state = home; state <= detail; ++state)
         if (isScreen(state)) registerFocus(state);

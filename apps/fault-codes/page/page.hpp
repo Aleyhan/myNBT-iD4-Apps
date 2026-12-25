@@ -95,7 +95,7 @@ private:
     uint64_t clear_id_;  // the operation the clear's message belongs to, 0 when none was started
     // a list goes to iDrive only when it changed or its screen came back
     bool listed_, drawn_[screen_rows];
-    char texts_[screen_rows][160];
+    char texts_[screen_rows][page_runtime::said_size];
     int lit_[zones];
 };
 }

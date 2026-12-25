@@ -49,6 +49,11 @@ void Page::leaveApp(uint64_t now) {
 
 static const char unknown_clear[] = "Clear outcome unknown. Read again before clearing.";
 
+// with the code that a workshop can look up
+static void failure(char* message, size_t capacity, const char* what, const char* code) {
+    snprintf(message, capacity, "%s (%s).", page_runtime::Said(what).text, code);
+}
+
 static void clearOutcome(char* message, size_t capacity, const Result& result) {
     const char* outcome = result.outcome;
     if (!strcmp(outcome, "cleared")) snprintf(message, capacity, "Fault memory cleared.");
@@ -56,8 +61,8 @@ static void clearOutcome(char* message, size_t capacity, const Result& result) {
         snprintf(message, capacity, "%s", unknown_clear);
     else if (!strcmp(outcome, "blocked-late")) snprintf(message, capacity, "Clear not sent: took too long.");
     else if (!strcmp(outcome, "blocked-busy")) snprintf(message, capacity, "Not sent: another app uses the link.");
-    else if (!strncmp(outcome, "refused-", 8)) snprintf(message, capacity, "Clear refused (%s).", outcome + 8);
-    else if (!strncmp(outcome, "blocked-", 8)) snprintf(message, capacity, "Clear blocked (%s).", outcome + 8);
+    else if (!strncmp(outcome, "refused-", 8)) failure(message, capacity, "Clear refused", outcome + 8);
+    else if (!strncmp(outcome, "blocked-", 8)) failure(message, capacity, "Clear blocked", outcome + 8);
     else snprintf(message, capacity, "Clear outcome unavailable.");
 }
 
@@ -93,7 +98,7 @@ void Page::apply(ReaderEvent event) {
     else if (result.ending == locked) strcpy(message, "Another app uses the diagnostic link. Try again.");
     else if (result.ending == failed && !strcmp(result.reason, "link"))
         strcpy(message, "The head unit has no link to the other units.");
-    else if (result.ending == failed) snprintf(message, capacity, "Diagnostic operation failed (%s).", result.reason);
+    else if (result.ending == failed) failure(message, capacity, "Diagnostic operation failed", result.reason);
     else message[0] = 0;
     take(operation, result);
 }

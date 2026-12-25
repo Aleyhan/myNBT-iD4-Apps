@@ -5,12 +5,20 @@
 #include <string.h>
 
 namespace faults {
+namespace {
+template<class Value> bool give(bmw::PluginApp& page, unsigned id, const Value& value) {
+    return page.updateModel(id, value);
+}
+// the page has put its words into its language already
+bool give(bmw::PluginApp& page, unsigned id, const char* text) { return page_runtime::showSaid(page, id, text); }
+}
+
 // iDrive may wait inside a call for the blur of a split change, whose handler takes the page lock, so the lock is
 // let go around every call; a call that outlived its visit or the page commits nothing
 template<class Value> bool Page::send(unsigned id, const Value& value, bool& ok) {
     const unsigned visit = visit_;
     pthread_mutex_unlock(&lock_);
-    ok = updateModel(id, value);
+    ok = give(*this, id, value);
     pthread_mutex_lock(&lock_);
     return visit == visit_ && !closing_;
 }

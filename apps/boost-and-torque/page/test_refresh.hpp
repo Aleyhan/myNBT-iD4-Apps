@@ -66,6 +66,7 @@ bool PluginApp::updateModel(unsigned model, const char*) {
     ++updates;
     return true;
 }
+bool PluginApp::updateModel(unsigned, const BasicString<unsigned short>&) { return assert(!"no language"), false; }
 bool PluginApp::updateModel(unsigned, bool) { return true; }
 void PluginApp::cdsGetPropertyAsync(BasicString<char>&, const CdsDelegate&) {}
 void PluginApp::cdsAddPropertyChangedEventHandler(BasicString<char>&, unsigned, const CdsDelegate&) {

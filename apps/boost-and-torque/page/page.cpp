@@ -25,6 +25,7 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       torque_subscribed_(false), torque_rejected_(0), torque_asked_ms_(0), units_asked_ms_(0),
       period_ms_(page_values::normal_period_ms), shown_at_ms_(0), torque_events_(0), readings_(0), counts_(), shown_(),
       retries_(), reader_(), unit_choices_(), unit_mode_(units::automatic), car_(), units_(units::metric_units()) {
+    page_runtime::words().load(page_runtime::guard_paths.directory);
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&want_lock_, 0);
     pthread_mutex_init(&subscription_lock_, 0);

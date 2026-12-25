@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // keep accepted model selections across focus changes
+#include "platform/idrive/words.hpp"
 #include "platform/sport-page/page.hpp"
 
 namespace sport_page {
@@ -100,7 +101,7 @@ template<class Value> bool Page::native(unsigned model, const Value& value, cons
     imagePending_ = hasImage_ = true;
     pthread_mutex_unlock(&lock_);
     watch_.call(name, model);
-    const bool ok = updateModel(model, value);
+    const bool ok = page_runtime::show(*this, model, value);
     watch_.updated(ok);
     pthread_mutex_lock(&lock_);
     imagePending_ = false;
@@ -122,8 +123,7 @@ bool Page::applyNative(bool clearing, bool accepted) {
         char text[text_size];
         snprintf(text, sizeof text, "%s", screen_.text(i));
         if (sent_[i] && !strcmp(texts_[i], text)) continue;
-        const bool ok = native(screen_.firstText() + i, static_cast<const char*>(text), "text");
-        sent_[i] = ok;
+        const bool ok = sent_[i] = native(screen_.firstText() + i, static_cast<const char*>(text), "text");
         if (ok) memcpy(texts_[i], text, sizeof text);
         if (!next(ok, clearing, accepted, result)) return result;
     }

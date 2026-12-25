@@ -42,6 +42,7 @@ bool PluginApp::updateModel(unsigned model, const char* text) {
     ++writes;
     return true;
 }
+bool PluginApp::updateModel(unsigned, const BasicString<unsigned short>&) { return assert(!"no language"), false; }
 void PluginApp::triggerEvent(unsigned event) {
     assert(event == 12);
     ++opened;
