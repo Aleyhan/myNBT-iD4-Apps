@@ -3,10 +3,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { after, before, test } = require('node:test');
-const { elf } = require('#tools/fake-payload');
 const { discoverApps } = require('#main/apps');
 const { RT } = require('#nbt/phone/paths');
 const { RESET_COMMAND } = require('#nbt/restart');
+const { framework } = require('../tools/qnx/framework');
 const { openManager, ROOT } = require('../tools/qnx/window');
 
 // NBT_TEST_APPS=boost-sport,g-force: only these, so that several runs can share the work
@@ -15,21 +15,9 @@ const pages = [...discoverApps(ROOT)].filter(([id, app]) => !app.releases && (!o
 const ENGINE = { 'boost-and-torque': { 12: 'MEVD172' } };
 let manager;
 
-// the car's framework libraries cannot be part of the project, so these export what the pages import
-async function framework() {
-  for (const name of ['libAppFramework.A.so', 'libCoreFramework.A.so']) {
-    const symbols = new Set();
-    for (const [id] of pages) {
-      const map = await fs.readFile(`${ROOT}/build/payload/${id}/symbols.txt`, 'utf8');
-      for (const line of map.split(/\r?\n/)) if (line.startsWith(name + ' ')) symbols.add(line.slice(name.length + 1));
-    }
-    await manager.shell(`cat > /opt/hmi/lib/${name}`, elf([...symbols]));
-  }
-}
-
 before(async () => {
   manager = await openManager(['pages', ...only ?? []].join('-'));
-  await framework();
+  await framework(manager, ROOT, pages.map(([id]) => id));
 });
 after(() => manager?.stop());
 
