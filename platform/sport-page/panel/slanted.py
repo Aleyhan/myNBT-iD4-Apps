@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # the slanted captions, numerals and marks of the M dashboards
+from functools import lru_cache
 import math
 
 from PIL import Image, ImageDraw
 
-from draw import GRAY, WHITE, font
+from draw import GRAY, WHITE
+import wording
 
 LIGHT, BLUE, VIOLET, RED = (129, 196, 255), (28, 105, 212), (120, 50, 150), (231, 34, 46)
 SLANT = math.tan(math.radians(9))
 FINE = 4  # drawn this much larger, then reduced
+WIDE, SPARE = 256, 16
 
 
 # full RGBA as in the head unit's own images, but few colours, which makes the file far smaller
@@ -35,24 +38,39 @@ def cool(t):
 
 
 def text_width(text, size, weight="Medium", spacing=0):
-    face = font(size * FINE, weight)
-    return (sum(face.getlength(char) + spacing * FINE for char in text) - spacing * FINE) / FINE
+    letters = wording.letters(text, size * FINE, weight)
+    return (sum(face.getlength(char) + spacing * FINE for char, face in letters) - spacing * FINE) / FINE
 
 
-# anchor: l, m or r of the text at x, which leans to the right above its baseline
-def write(image, text, x, baseline, size, color=GRAY, weight="Medium", spacing=0, anchor="l"):
-    x -= text_width(text, size, weight, spacing) * {"l": 0, "m": .5, "r": 1}[anchor]
-    face = font(size * FINE, weight)
-    large = Image.new("RGBA", (image.width * FINE, round(size * 1.5) * FINE))
+# letters with their fonts from x on, leaning to the right above their baseline: the columns from first to last
+@lru_cache(4096)
+def lettering(letters, x, first, last, size, color, spacing):
+    large = Image.new("RGBA", ((last - first) * FINE, round(size * 1.5) * FINE))
     draw, line, left = ImageDraw.Draw(large), round(size * 1.15) * FINE, x * FINE
-    for char in text:
-        draw.text((left, line), char, color, font=face, anchor="ls")
+    for char, face in letters:
+        draw.text((left - first * FINE, line), char, color, font=face, anchor="ls")
         left += face.getlength(char) + spacing * FINE
     lean = (1, SLANT, -line * SLANT, 0, 1, 0)
     row = large.transform(large.size, Image.Transform.AFFINE, lean, Image.Resampling.BICUBIC)
-    row = row.resize((image.width, large.height // FINE), Image.Resampling.LANCZOS)
+    return row.resize((last - first, large.height // FINE), Image.Resampling.LANCZOS)
+
+
+# anchor: l, m or r of the text at x
+def write(image, text, x, baseline, size, color=GRAY, weight="Medium", spacing=0, anchor="l"):
+    lean = size * .6 * SLANT
+    size = wording.fitted(text, size, text_width(text, size, weight, spacing) + lean, x, anchor, image)
+    wide = text_width(text, size, weight, spacing)
+    x -= wide * {"l": 0, "m": .5, "r": 1}[anchor]
+    wording.placed(image, text, x, wide, baseline, size)
+    # of a wide image only the part around the text is drawn, with room for the lean and for a smooth edge
+    spare = SPARE if image.width > WIDE else image.width
+    first, last = max(0, math.floor(x) - spare), min(image.width, math.ceil(x + wide + lean) + spare)
+    if first >= last:
+        return
+    letters = tuple(wording.letters(text, size * FINE, weight))
+    row = lettering(letters, x, first, last, size, color, spacing)
     layer = Image.new("RGBA", image.size)
-    layer.paste(row, (0, baseline - line // FINE))
+    layer.paste(row, (first, baseline - round(size * 1.15)))
     image.alpha_composite(layer)
 
 

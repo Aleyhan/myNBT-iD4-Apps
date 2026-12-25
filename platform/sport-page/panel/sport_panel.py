@@ -7,20 +7,24 @@ from draw import captions, glyphs
 from first_start_notice import with_notice
 from unit_settings import add_settings
 import split_screen
+import wording
 
 
 class Panel:
     def __init__(self, template):
         self.tree = ET.parse(template)
-        self.images = {}
+        self.images, self.groups = {}, {}
         self.items = self.tree.find(".//components")
         self.spots = {}
         self.split = False  # place() positions an image in the full layout or, when set, in split screen
 
+    # images are drawn one by one from here, except in a language that knows them without words
     def add(self, base, images):
+        images = wording.language.wordless(base) or images if wording.language else images
         for index, image in enumerate(images, base):
             assert index not in self.images
             self.images[index] = image
+            self.groups.setdefault(base, []).append(index)
 
     # a model placed in one layout only is hidden in the other
     def place(self, model, image, x, y):
@@ -67,6 +71,9 @@ class Panel:
         add_settings(self.tree.getroot())
         target.write_bytes(with_notice(self.tree.getroot()))
         for index, image in self.images.items():
+            # a language is installed over the English images, so only the others are needed
+            if wording.language and wording.language.same(index, image):
+                continue
             stream = io.BytesIO()
             image.save(stream, "PNG", optimize=True)
             yield index, stream.getvalue()

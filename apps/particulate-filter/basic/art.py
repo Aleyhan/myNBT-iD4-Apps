@@ -2,7 +2,7 @@
 # the way since the last regeneration, the steps between the ones before and three readings
 from PIL import Image, ImageDraw
 
-from draw import OFF, SCALE, WHITE, font, frame, label, spread, track
+from draw import OFF, SCALE, WHITE, drawn_width, frame, label, spread, track
 from words import FIRE
 
 LEFT = 690  # where the right side starts; beside iDrive's split screen it is not there
@@ -62,7 +62,7 @@ def left_backdrop(miles):
     label(image, unit, 402, 128, 16, 1, SCALE)
     label(image, ("MILES" if miles else "KM") + " BETWEEN REGENERATIONS", 18, 166, 18, 3)
     for i, name in enumerate(("4 AGO", "3 AGO", "2 AGO", "LAST", "NOW")):
-        text = font(17).getlength(name) + len(name) - 1
+        text = drawn_width(name, 17, spacing=1)
         label(image, name, column_left(i) + (PAST - text) / 2, FOOT + 25, 17, 1, SCALE)
     return image
 
@@ -74,6 +74,6 @@ def right_backdrop(fahrenheit):
             unit, marks = HEAT[fahrenheit]
         y = 72 + 116 * i
         label(image, name, 763 - LEFT, y - 34, 18, 3)
-        label(image, unit, 1020 - LEFT - font(19).getlength(unit) - len(unit) + 1, y, 19, 1)
+        label(image, unit, 1020 - LEFT - drawn_width(unit, 19, spacing=1), y, 19, 1)
         spread(image, marks, 763 - LEFT, 1020 - LEFT, y + 48, 14, 0, False)
     return image

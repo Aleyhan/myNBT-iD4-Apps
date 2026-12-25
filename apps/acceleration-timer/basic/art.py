@@ -2,7 +2,7 @@
 # backdrops, interval captions and speed trace images
 
 from PIL import Image, ImageDraw
-from draw import frame, font, label, split_frame, spread, OFF, WHITE, GRAY, SCALE, LIGHT, RED
+from draw import drawn_width, frame, font, label, split_frame, spread, OFF, WHITE, GRAY, SCALE, LIGHT, RED
 
 INTERVALS = ("0–100", "100–200", "80–120")
 # imperial: the same three result slots, the last one the quarter mile
@@ -31,7 +31,7 @@ def split_backdrop(unit="KM/H"):
     label(image, unit, 620, 114, 20, 2)
     spread(image, speeds(AXES[unit][0], unit), 18, 662, 172, 15, 1, False)
     for text, right in (("LAST", 480), ("BEST", 662)):
-        label(image, text, right - font(16).getlength(text) - 9, 214, 16, 3)
+        label(image, text, right - drawn_width(text, 16) - 9, 214, 16, 3)
     label(image, first, 18, 266, 26, 3, WHITE)
     return image
 
@@ -42,9 +42,9 @@ def speeds(scale, unit):
     return [f"{start+i*step:g}" for i in range(4)] + [f"{start+4*step:g} {unit}"]
 
 
-def caption(text, color, width, spacing=3, right=False):
-    image = Image.new("RGBA", (width, 26))
-    x = width - font(20).getlength(text) - spacing*len(text) if right else 0
+def caption(text, color, room, spacing=3, right=False):
+    image = Image.new("RGBA", (room, 26))
+    x = room - drawn_width(text, 20, spacing=spacing) - spacing if right else 0
     label(image, text, x, 21, 20, spacing, color)
     return image
 

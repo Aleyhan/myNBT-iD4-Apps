@@ -2,7 +2,8 @@
 # unit captions and scale numbers for Trip and Fuel
 from PIL import Image
 
-from draw import font, label, spread, SCALE
+from draw import drawn_width, label, spread, SCALE
+import wording
 
 # first image, its texts in basic.hpp order, the image width
 CAPTIONS = ((57000, ("L", "GAL"), 44), (57002, ("KM", "MI"), 30), (57004, ("L/100 KM", "MPG", "MPG", "KM/L"), 90),
@@ -12,9 +13,10 @@ ECONOMY = {282.481: "UK", 235.215: "US", 100: "KM/L"}
 GALLON = (4.54609, 3.785411784)
 
 
-def caption(text, width):
-    image = Image.new("RGBA", (width, 25))
-    assert font(20).getlength(text) <= width
+def caption(text, room):
+    image = Image.new("RGBA", (room, 25))
+    # the label itself makes a translated unit fit
+    assert wording.language or drawn_width(text, 20) <= room
     label(image, text, 0, 21, 20)
     return image
 
@@ -26,12 +28,11 @@ def even(texts, width):
 
 
 # numbers under the bar where their values fall, the ends kept inside it
-def marks(pairs, width):
-    image = Image.new("RGBA", (width, 22))
-    face = font(15)
+def marks(pairs, room):
+    image = Image.new("RGBA", (room, 22))
     for fraction, text in pairs:
-        size = face.getlength(text) + len(text) - 1
-        label(image, text, min(max(0, fraction*width - size/2), width - size), 17, 15, 1, SCALE)
+        size = drawn_width(text, 15, spacing=1)
+        label(image, text, min(max(0, fraction*room - size/2), room - size), 17, 15, 1, SCALE)
     return image
 
 

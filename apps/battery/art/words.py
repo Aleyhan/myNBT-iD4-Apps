@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # what the battery does, in the order of View::State, and what is said of the current at rest
-from PIL import Image, ImageDraw
+from PIL import Image
 
-from draw import GRAY, WHITE, font, label
+from draw import GRAY, WHITE, label, word
 from slanted import flat, text_width, write
 
 FIRE = (255, 112, 20)
@@ -27,7 +27,7 @@ def upright(width, size, small):
         if color == GRAY:
             label(image, text, 0, size, small, 2)
         else:
-            ImageDraw.Draw(image).text((0, size), text, color, font=font(size, "Bold"), anchor="ls")
+            word(image, text, 0, size, size, color)
         yield image
 
 

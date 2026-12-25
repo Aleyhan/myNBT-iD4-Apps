@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # the charge as one long bar, three readings below it and three with a bar of their own on the right
-from PIL import Image, ImageDraw
+from PIL import Image
 
-from draw import SCALE, WHITE, font, frame, label, spread, track
+from draw import SCALE, WHITE, drawn_width, frame, label, spread, track, word
 from words import DRAINS, FIRE
 
 LEFT = 690  # where the right side starts; beside iDrive's split screen it is not there
@@ -40,17 +40,17 @@ def right_backdrop():
     for i, (name, unit, marks) in enumerate(READINGS):
         y = 72 + 116 * i
         label(image, name, 763 - LEFT, y - 34, 18, 3)
-        label(image, unit, 1020 - LEFT - font(19).getlength(unit), y, 19, 1)
+        label(image, unit, 1020 - LEFT - drawn_width(unit, 19), y, 19, 1)
         spread(image, marks, 763 - LEFT, 1020 - LEFT, y + 48, 14, 0, False)
     return image
 
 
 # the unit behind the three digits, or the word that stands for no drain where they would end
-def drains(width, left, size, unit):
+def drains(room, left, size, unit):
     for text in DRAINS:
-        image = Image.new("RGBA", (width, size + 8))
+        image = Image.new("RGBA", (room, size + 8))
         if text == "NONE":
-            ImageDraw.Draw(image).text((left, size), text, WHITE, font=font(size, "Bold"), anchor="rs")
+            word(image, text, left, size, size, anchor="r")
         else:
             label(image, text, left + 6, size, unit)
         yield image

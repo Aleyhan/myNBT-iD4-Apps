@@ -3,7 +3,7 @@
 
 from PIL import Image, ImageDraw
 
-from draw import frame, font, label, split_frame, WHITE, SCALE, LIGHT, RED, OFF
+from draw import drawn_width, frame, font, label, split_frame, word, WHITE, SCALE, LIGHT, RED, OFF
 
 
 def circle(image, dx=0, dy=0):
@@ -62,10 +62,10 @@ def place_decimal(panel, model, base, x, y, width, size):
         panel.place(model+i, base+(10 if i == 3 else 11), x+offset, y-size+4)
 
 
-def sides(texts, width, size, spacing):
+def sides(texts, room, size, spacing):
     for text in texts:
-        image = Image.new("RGBA", (width, 26))
-        x = width-font(size).getlength(text)-spacing*max(0, len(text)-1)
+        image = Image.new("RGBA", (room, 26))
+        x = room - (drawn_width(text, size, spacing=spacing) if text else 0)
         label(image, text, x, 21, size, spacing, LIGHT)
         yield image
 
@@ -73,7 +73,7 @@ def sides(texts, width, size, spacing):
 def brake():
     for text, color in (("\u2212", WHITE), ("OFF", WHITE), ("ON", RED)):
         image = Image.new("RGBA", (90, 48))
-        ImageDraw.Draw(image).text((0, 43), text, color, font=font(44, "Bold"), anchor="ls")
+        word(image, text, 0, 43, 44, color)
         yield image
 
 

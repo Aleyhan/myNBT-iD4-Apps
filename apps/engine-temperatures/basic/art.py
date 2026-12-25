@@ -2,7 +2,7 @@
 # backdrops and labels for Temperatures
 from PIL import Image, ImageDraw
 
-from draw import frame, font, label, split_frame, spread, WHITE, LIGHT, RED
+from draw import frame, font, label, split_frame, spread, word, WHITE, LIGHT, RED
 
 ROWS = (("COOLANT", 118), ("OIL", 151), ("GEARBOX", 121))
 STATES = (("", WHITE), ("WARMING", WHITE), ("READY", LIGHT), ("TOO HOT", RED))
@@ -45,7 +45,7 @@ def split_backdrop(unit="°C"):
 def caption(text, color, large=False):
     image = Image.new("RGBA", (256, 50) if large else (110, 24))
     if large:
-        ImageDraw.Draw(image).text((0, 44), text or "−", color, font=font(44, "Bold"), anchor="ls")
+        word(image, text or "−", 0, 44, 44, color)
     else:
         label(image, text, 0, 20, 17, 2, color)
     return image

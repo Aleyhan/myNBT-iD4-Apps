@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 from PIL import Image, ImageDraw
-from draw import LIGHT, RED, WHITE, font, frame, label, split_frame, spread
+from draw import LIGHT, RED, WHITE, drawn_width, font, frame, label, split_frame, spread
 
 ROWS = (("BOOST", ("0.00", "1.00", "2.00")), ("RAIL PRESSURE", ("0", "100", "200")),
         ("LAMBDA", ("0.60", "1.00", "1.40")))
@@ -101,7 +101,7 @@ def markers(span):
 def messages():
     for text, color in (("", WHITE), ("ON TARGET", LIGHT), ("OUT OF TOLERANCE", RED)):
         image = Image.new("RGBA", (250, 26))
-        label(image, text, 250-font(20).getlength(text)-3*len(text), 20, 20, 3, color)
+        label(image, text, 250-drawn_width(text, 20, spacing=3)-3, 20, 20, 3, color)
         yield image
     for text in ("", "max"):
         image = Image.new("RGBA", (45, 24))
