@@ -12,11 +12,15 @@ Manager finds the DID for the car it is connected to.
 - `values.json` lists the logical values, the control unit each one comes from and its `signals`: the names the control
   unit itself gives the reading, such as `pvd_w` or `RailP_pCurr`. They stay the same across a family of units, while
   the German descriptions change. Gearbox tables have no such names, so `results` lists their result names.
+- A value with `inside` stands at a place in the long reply of a job, which every table describes with its limits: the
+  battery sensor's voltage, current and temperature in `402B`. The generator compares the limits with the scale. Units
+  that answer only through the temporary list give the same values by their `signals`, one by one.
 - `tables.json` lists the tables the profiles are made from. `absent` gives the reason when a table lacks a value,
   `unlisted` when a unit that detection can name has no profile, `chosen` the DID where one signal has several, and
   `indirect` the units that give their values only through the [temporary list](../diagnostic-list/README.md).
 - `values.json` marks what only an engine with a particulate filter has; `filter` in `tables.json` names those engines.
-- `profiles.json` is generated: per table, each value with its DID, reply length, sign, MUL, DIV, ADD and unit.
+- `profiles.json` is generated: per table, each value with its DID, reply length, sign, MUL, DIV, ADD and unit, and
+  `at` for its place in a longer reply.
 
 The generator converts units (bar to MPa) and stops when a table lacks a value without a reason, or when the row it
 finds has another unit or a type the reader cannot decode. It never takes the next row instead. A test checks that every

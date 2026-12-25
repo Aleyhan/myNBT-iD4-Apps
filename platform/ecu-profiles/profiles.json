@@ -253,6 +253,86 @@
      "add": 0.0,
      "unit": "m",
      "source": "PFltRgn_lSumRgnBck4_mp"
+    },
+    "battery_voltage": {
+     "did": "428D",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "U_batt"
+    },
+    "battery_current": {
+     "did": "4286",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "I_batt"
+    },
+    "battery_temp": {
+     "did": "428C",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.009237,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "T_batt"
+    },
+    "alternator_current": {
+     "did": "4290",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "I_gen"
+    },
+    "voltage_wanted": {
+     "did": "4283",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "U_gen"
+    },
+    "rest_80ma": {
+     "did": "4289",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2histshort"
+    },
+    "rest_200ma": {
+     "did": "428A",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3histshort"
+    },
+    "rest_1000ma": {
+     "did": "428B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4histshort"
     }
    },
    "direct": false
@@ -509,6 +589,86 @@
      "add": 0.0,
      "unit": "m",
      "source": "PFltRgn_lSumRgnBck4_mp"
+    },
+    "battery_voltage": {
+     "did": "428D",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "U_batt"
+    },
+    "battery_current": {
+     "did": "4286",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "I_batt"
+    },
+    "battery_temp": {
+     "did": "428C",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.009237,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "T_batt"
+    },
+    "alternator_current": {
+     "did": "4290",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "I_gen"
+    },
+    "voltage_wanted": {
+     "did": "4283",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "U_gen"
+    },
+    "rest_80ma": {
+     "did": "4289",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2histshort"
+    },
+    "rest_200ma": {
+     "did": "428A",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3histshort"
+    },
+    "rest_1000ma": {
+     "did": "428B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4histshort"
     }
    },
    "direct": false
@@ -765,6 +925,86 @@
      "add": 0.0,
      "unit": "m",
      "source": "PFltRgn_lSumRgnBck4_mp"
+    },
+    "battery_voltage": {
+     "did": "428D",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "U_batt"
+    },
+    "battery_current": {
+     "did": "4286",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "I_batt"
+    },
+    "battery_temp": {
+     "did": "428C",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.009237,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "T_batt"
+    },
+    "alternator_current": {
+     "did": "4290",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "I_gen"
+    },
+    "voltage_wanted": {
+     "did": "4283",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "U_gen"
+    },
+    "rest_80ma": {
+     "did": "4289",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2histshort"
+    },
+    "rest_200ma": {
+     "did": "428A",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3histshort"
+    },
+    "rest_1000ma": {
+     "did": "428B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4histshort"
     }
    },
    "direct": false
@@ -1021,6 +1261,86 @@
      "add": 0.0,
      "unit": "m",
      "source": "PFltRgn_lSumRgnBck4_mp"
+    },
+    "battery_voltage": {
+     "did": "428D",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "U_batt"
+    },
+    "battery_current": {
+     "did": "4286",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "I_batt"
+    },
+    "battery_temp": {
+     "did": "428C",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.009237,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "T_batt"
+    },
+    "alternator_current": {
+     "did": "4290",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "I_gen"
+    },
+    "voltage_wanted": {
+     "did": "4283",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "U_gen"
+    },
+    "rest_80ma": {
+     "did": "4289",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2histshort"
+    },
+    "rest_200ma": {
+     "did": "428A",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3histshort"
+    },
+    "rest_1000ma": {
+     "did": "428B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4histshort"
     }
    },
    "direct": false
@@ -1277,6 +1597,86 @@
      "add": 0.0,
      "unit": "m",
      "source": "PFltRgn_lSumRgnBck4_mp"
+    },
+    "battery_voltage": {
+     "did": "428D",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "U_batt"
+    },
+    "battery_current": {
+     "did": "4286",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "I_batt"
+    },
+    "battery_temp": {
+     "did": "428C",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.009237,
+     "div": 1.0,
+     "add": -50.0,
+     "unit": "c",
+     "source": "T_batt"
+    },
+    "alternator_current": {
+     "did": "4290",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "I_gen"
+    },
+    "voltage_wanted": {
+     "did": "4283",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "U_gen"
+    },
+    "rest_80ma": {
+     "did": "4289",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2histshort"
+    },
+    "rest_200ma": {
+     "did": "428A",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3histshort"
+    },
+    "rest_1000ma": {
+     "did": "428B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4histshort"
     }
    },
    "direct": false
@@ -1533,6 +1933,89 @@
      "add": 0.0,
      "unit": "m",
      "source": "PFltRgn_lSumRgnBck4_mp"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4290",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "I_gen"
+    },
+    "voltage_wanted": {
+     "did": "4283",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "U_gen"
+    },
+    "rest_80ma": {
+     "did": "4289",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.93333333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2histshort"
+    },
+    "rest_200ma": {
+     "did": "428A",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.93333333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3histshort"
+    },
+    "rest_1000ma": {
+     "did": "428B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.93333333,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4histshort"
     }
    }
   },
@@ -1662,6 +2145,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 8.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "isgusmi_w"
+    },
+    "voltage_wanted": {
+     "did": "5898",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1000.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "Isgusmusoll"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 224.0,
+     "div": 15.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t2hstshort"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 224.0,
+     "div": 15.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t3hstshort"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 224.0,
+     "div": 15.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t4hstshort"
     }
    }
   },
@@ -1787,6 +2353,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 8.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "isgusmi_w"
+    },
+    "voltage_wanted": {
+     "did": "5898",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1000.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "Isgusmusoll"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 224.0,
+     "div": 15.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t2hstshort"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 224.0,
+     "div": 15.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t3hstshort"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 224.0,
+     "div": 15.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t4hstshort"
     }
    }
   },
@@ -2047,6 +2696,89 @@
      "add": -48.0,
      "unit": "c",
      "source": "toel_w"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "st_i_gen"
+    },
+    "voltage_wanted": {
+     "did": "5898",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 10.6,
+     "unit": "v",
+     "source": "ugen"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t2hstshort"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t3hstshort"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t4hstshort"
     }
    }
   },
@@ -2182,6 +2914,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.125,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "isgusmi_w"
+    },
+    "voltage_wanted": {
+     "did": "5898",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "Isgusmusoll"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t2hstshort"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t3hstshort"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t4hstshort"
     }
    }
   },
@@ -2317,6 +3132,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.125,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "isgusmi_w"
+    },
+    "voltage_wanted": {
+     "did": "5898",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "Isgusmusoll"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t2hstshort"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t3hstshort"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t4hstshort"
     }
    }
   },
@@ -2452,6 +3350,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.125,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "isgusmi_w"
+    },
+    "voltage_wanted": {
+     "did": "5898",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "Isgusmusoll"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t2hstshort"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t3hstshort"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t4hstshort"
     }
    }
   },
@@ -2557,6 +3538,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "TOEL"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "I_GEN"
+    },
+    "voltage_wanted": {
+     "did": "4602",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 10.6,
+     "unit": "v",
+     "source": "V_ALTER_SP"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2HISTSHORT"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3HISTSHORT"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4HISTSHORT"
     }
    }
   },
@@ -2662,6 +3726,69 @@
      "add": 0.0,
      "unit": "c",
      "source": "TOEL"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2HISTSHORT"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3HISTSHORT"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4HISTSHORT"
     }
    }
   },
@@ -2767,6 +3894,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "TOEL"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "I_GEN"
+    },
+    "voltage_wanted": {
+     "did": "4602",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 10.6,
+     "unit": "v",
+     "source": "V_ALTER_SP"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2HISTSHORT"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3HISTSHORT"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4HISTSHORT"
     }
    }
   },
@@ -2882,6 +4092,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "TOEL"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "I_GEN"
+    },
+    "voltage_wanted": {
+     "did": "4602",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 10.6,
+     "unit": "v",
+     "source": "V_ALTER_SP"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2HISTSHORT"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3HISTSHORT"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4HISTSHORT"
     }
    }
   },
@@ -2957,6 +4250,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "TOEL"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "I_GEN"
+    },
+    "voltage_wanted": {
+     "did": "4602",
+     "bytes": 1,
+     "signed": false,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 10.6,
+     "unit": "v",
+     "source": "V_ALTER_SP"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T2HISTSHORT"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T3HISTSHORT"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "T4HISTSHORT"
     }
    }
   },
@@ -3092,6 +4468,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.125,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "isgusmi_w"
+    },
+    "voltage_wanted": {
+     "did": "5898",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.0010000000474974513,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "Isgusmusoll"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t2hstshort"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t3hstshort"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.933333396911621,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t4hstshort"
     }
    }
   },
@@ -3227,6 +4686,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.125,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "isgusmi_w"
+    },
+    "voltage_wanted": {
+     "did": "5898",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "Isgusmusoll"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t2hstshort"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t3hstshort"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t4hstshort"
     }
    }
   },
@@ -3362,6 +4904,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.125,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "isgusmi_w"
+    },
+    "voltage_wanted": {
+     "did": "5898",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "Isgusmusoll"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t2hstshort"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t3hstshort"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t4hstshort"
     }
    }
   },
@@ -3497,6 +5122,89 @@
      "add": 0.0,
      "unit": "c",
      "source": "oztempsmpf_w"
+    },
+    "battery_voltage": {
+     "did": "402B",
+     "at": 2,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.00025,
+     "div": 1.0,
+     "add": 6.0,
+     "unit": "v",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_current": {
+     "did": "402B",
+     "at": 4,
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.08,
+     "div": 1.0,
+     "add": -200.0,
+     "unit": "a",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "battery_temp": {
+     "did": "402B",
+     "at": 0,
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STATUS_MESSWERTE_IBS"
+    },
+    "alternator_current": {
+     "did": "4604",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.125,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "a",
+     "source": "isgusmi_w"
+    },
+    "voltage_wanted": {
+     "did": "5898",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "v",
+     "source": "Isgusmusoll"
+    },
+    "rest_80ma": {
+     "did": "586B",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t2hstshort"
+    },
+    "rest_200ma": {
+     "did": "586C",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t3hstshort"
+    },
+    "rest_1000ma": {
+     "did": "586E",
+     "bytes": 1,
+     "signed": false,
+     "mul": 14.9333334,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "min",
+     "source": "t4hstshort"
     }
    }
   }

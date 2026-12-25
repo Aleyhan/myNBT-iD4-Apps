@@ -75,6 +75,8 @@
       "oil_sensor": "the table has no temperature of the oil sump, and iDrive's value is close to the one it has"
     },
     "MSD85YL6": {
+      "alternator_current": "a hybrid without an alternator",
+      "voltage_wanted": "a hybrid without an alternator",
       "boost_target": "the table has no boost target",
       "charge_air": "its place before or after the charge air cooler is not known",
       "oil_sensor": "the table has no temperature of the oil sump, and iDrive's value is close to the one it has"

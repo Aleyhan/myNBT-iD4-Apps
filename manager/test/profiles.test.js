@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { choices, profilesFor, suggestions, PROFILES } = require('#nbt/profiles');
+const { sportChannels } = require('#nbt/sport-channels');
 const { fromProfile } = require('#boost/dids');
 
 const unit = (table, ecu = '12') => ({ status: 'known', ecu, table, name: table });
@@ -75,6 +76,18 @@ test('every control unit detection can name has its values or a written reason',
     }
   }
   for (const table of [...Object.keys(absent), ...Object.keys(chosen), ...filter, ...indirect]) assert.ok(tables[table], table);
+});
+
+test('the battery sensor is read as one reply, or value by value through the temporary list', () => {
+  const names = ['battery_voltage', 'battery_current', 'battery_temp'];
+  const { prepare } = sportChannels(names, { '12': '' });
+  for (const [table, { ecu, direct, values }] of Object.entries(PROFILES)) {
+    if (ecu !== '12') continue;
+    const lines = prepare({ '12': table }).toString();
+    if (direct === false) assert.equal(lines, '12 428D 2 0.00025 1 6 0 list\n12 4286 2 0.08 1 -200 0 list\n' +
+      `12 428C 2 ${values.battery_temp.mul} 1 -50 0 list\n`, table);
+    else assert.equal(lines, '12 402B 2 0.00025 1 6 0 @2\n12 402B 2 0.08 1 -200 0 @4\n12 402B 2 0.1 1 0 1 @0\n', table);
+  }
 });
 
 test('a detected unit without values gets a note', () => {
