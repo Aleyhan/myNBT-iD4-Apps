@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
-from installed import CLOCK, TENTHS, Installed, column, empty_column, empty_row, frame, row, sectors
+from filter_panel import CLOCK, TENTHS, FilterPanel, column, empty_column, empty_row, frame, row, sectors
 
 EMPTY = frame() | sectors(209, 55170, 8) | {217: 55320} | empty_row(218, 55282) | empty_row(222, 55250, TENTHS) | \
     empty_row(227, 55266) | empty_column(231)
@@ -26,7 +26,7 @@ def check_faces(images):
 
 
 def main():
-    page = Installed("page-gauges", EMPTY, IDS, set(EMPTY) - {201, *range(231, 252)})
+    page = FilterPanel("page-gauges", EMPTY, IDS, set(EMPTY) - {201, *range(231, 252)})
     page.check_frame()
     page.check_glyphs((55016, 55032, 55250, 55266, 55282, 55298))
     page.same_size(217, range(55320, 55361))

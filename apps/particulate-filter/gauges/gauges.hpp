@@ -13,7 +13,8 @@ struct Models : particulate::ColumnSet<251, 231> {
         frame(v, u.fahrenheit, u.miles);
         const unsigned blades = v.exhaust_c.valid ? level(v.exhaust_c.number, dial_c, dial::count) : 0;
         for (unsigned i = 0; i < dial::sectors; ++i) at(209 + i) = dial::image(dials, i, blades);
-        const unsigned lit = particulate::cutaway::lit(v.soot_dg, face_levels);
+        const unsigned lit = cutaway::lit(v.soot_dg.number, v.soot_dg.valid, particulate::View::soot_full_dg,
+                                          face_levels);
         at(217) = faces + lit + (lit && v.burning() ? unsigned(face_levels) : 0u);
         number(218, v.burning() ? fire : exhaust, 4, particulate::View::shown_c(v.exhaust_c, u.fahrenheit));
         tenths(222, soot, v.soot_dg);

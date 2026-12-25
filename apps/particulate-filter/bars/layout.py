@@ -9,6 +9,7 @@ from numbers_row import CLOCK, TENTHS, Glyphs, row
 from sport_panel import Panel as SportPanel
 from words import FIRE, slanted
 
+ART = Path(__file__).resolve().parents[1] / "art"
 WIDE, SMALL = Glyphs(46), Glyphs(27)
 SPOT = 28, 62  # of the filter
 
@@ -27,7 +28,7 @@ class Panel(SportPanel):
         self.move(range(model, after), 0, 0)
 
     def generate(self, target):
-        cutaway = Cutaway()
+        cutaway = Cutaway(ART / "filter.png", ART / "glow.png")
         self.add(55000, map(backdrop, (False, True)))
         self.add(55002, map(right_backdrop, (False, True)))
         self.add(55004, slanted(330, 27, 21))

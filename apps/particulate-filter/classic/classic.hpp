@@ -38,8 +38,9 @@ struct Models : ClassicSet<31, 41, 18> {
     void select(const particulate::View& v, const units::Choice& u) {
         const char* const way = u.miles ? "mi" : "km";
         at(31) = picture;
-        for (unsigned i = 0; i < particulate::cutaway::slices; ++i)
-            at(32 + i) = particulate::cutaway::image(v.burning() ? hot : cool, i, v.soot_dg);
+        const unsigned lit = cutaway::lit(v.soot_dg.number, v.soot_dg.valid, particulate::View::soot_full_dg);
+        for (unsigned i = 0; i < cutaway::slices; ++i)
+            at(32 + i) = cutaway::image(v.burning() ? hot : cool, i, lit);
         row(soot, "Soot (calc.)", "g");
         row(exhaust, "Exhaust gas", u.fahrenheit ? "\xB0" "F" : "\xB0" "C");
         row(since, "Since last", way);

@@ -1,22 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# the filter in section and the glow that fills its channels from the outlet: blue soot, orange while it burns.
-# The glow is cut into slices that change on their own; bars.hpp and classic.hpp choose their states.
-from pathlib import Path
-
+# a thing in section and the glow that fills its open part from one end, in blue or orange. The glow is cut into slices
+# that change on their own; ../cutaway.hpp chooses their states.
 from PIL import Image, ImageChops, ImageFilter
 
 from slanted import flat, mix
 
-HERE = Path(__file__).resolve().parent
 SLICES, STEPS = 6, 4
 COUNT = SLICES * STEPS
 COOL, HOT = ((132, 200, 255), (24, 104, 236)), ((255, 206, 120), (255, 92, 8))  # at the front of the glow and behind it
-FRONT, SOFT = .10, .012  # of the filter's length
+FRONT, SOFT = .10, .012  # of the length
 BLOOM = ((2, .50), (5, .36), (10, .24))
 
 
-def picture(name, mode, width):
-    image = Image.open(HERE / name).convert(mode)
+def picture(path, mode, width):
+    image = Image.open(path).convert(mode)
     if width in (None, image.width):
         return image
     image = image.resize((width, round(image.height * width / image.width)), Image.Resampling.LANCZOS)
@@ -28,9 +25,10 @@ def table(function):
 
 
 class Cutaway:
-    def __init__(self, width=None):
-        self.picture = picture("filter.png", "RGBA", width)
-        self.place, self.glow = picture("glow.png", "LA", width).split()
+    # shape and glow: the two files of pack_section.py
+    def __init__(self, shape, glow, width=None):
+        self.picture = picture(shape, "RGBA", width)
+        self.place, self.glow = picture(glow, "LA", width).split()
 
     # where slice i lies, with room for the light around it
     def box(self, i):
@@ -43,7 +41,7 @@ class Cutaway:
             return 255 * min(1, max(0, (x-low) / SOFT + .5)) * min(1, max(0, (high-x) / SOFT + .5)) if x else 0
         return ImageChops.multiply(self.place.point(table(inside)), self.glow.point(lambda v: min(255, v * 4)))
 
-    # the light of the channels from low to high; a front is brighter at its low end
+    # the light from low to high; a front is brighter at its low end
     def light(self, low, high, colours, front):
         def channel(k):
             def colour(x):

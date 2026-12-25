@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # rows of glyphs that change on their own. A set is ten digits, a dash and a blank, then a narrow point, blank and colon
-# and a "more than" as wide as a digit; filter/filter_set.hpp chooses from it.
+# and a "more than" as wide as a digit; ../rows.hpp chooses from it.
 from PIL import Image, ImageDraw
 
 from draw import WHITE, font

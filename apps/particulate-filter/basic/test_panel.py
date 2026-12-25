@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
-from installed import CLOCK, TENTHS, Installed, empty_row, frame, row
+from filter_panel import CLOCK, TENTHS, FilterPanel, empty_row, frame, row
 
 EMPTY = frame() | empty_row(209, 55032, "00000") | {214: 55100, 215: 55190} | empty_row(216, 55080)
 for model in (220, 225, 230, 235):
@@ -28,7 +28,7 @@ def check_levels(images, base, levels, sets):
 
 
 def main():
-    page = Installed("page", EMPTY, IDS, set(EMPTY) - {201, *range(241, 257)})
+    page = FilterPanel("page", EMPTY, IDS, set(EMPTY) - {201, *range(241, 257)})
     page.check_frame()
     page.check_glyphs((55016, 55032, 55048, 55064, 55080))
     page.same_size(215, range(55190, 55232))

@@ -5,6 +5,7 @@ from pathlib import Path
 from classic_page import LEFT, RIGHT, ClassicPage
 from cutaway import COOL, HOT, SLICES, STEPS, Cutaway
 
+ART = Path(__file__).resolve().parents[1] / "art"
 PICTURE, SPOT = 520, (500, 92)  # the width and the place of the filter
 ROWS = 4
 NAMES, VALUES, UNITS, TIMES = 120, 424, 436, 484
@@ -25,7 +26,7 @@ class Panel(ClassicPage):
         self.word(model, (x, y), (x, y), align, width, colour)
 
     def generate(self, target):
-        cutaway = Cutaway(PICTURE)
+        cutaway = Cutaway(ART / "filter.png", ART / "glow.png", PICTURE)
         self.add(55000, [cutaway.picture])
         self.add(55001, cutaway.states(COOL))
         self.add(55037, cutaway.states(HOT))

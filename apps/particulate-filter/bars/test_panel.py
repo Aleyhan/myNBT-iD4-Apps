@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
-from installed import CLOCK, TENTHS, Installed, column, empty_column, empty_row, frame, row, sectors
+from filter_panel import CLOCK, TENTHS, FilterPanel, column, empty_column, empty_row, frame, row, sectors
 
 EMPTY = frame() | {209: 55170} | sectors(210, 55180, 6, steps=4) | empty_row(216, 55032) | \
     empty_row(220, 55032, TENTHS) | empty_row(225, 55032) | empty_column(229)
@@ -22,7 +22,7 @@ def check_slices(images):
 
 
 def main():
-    page = Installed("page-bars", EMPTY, IDS, set(EMPTY) - {201, *range(229, 250)})
+    page = FilterPanel("page-bars", EMPTY, IDS, set(EMPTY) - {201, *range(229, 250)})
     page.check_frame()
     page.check_glyphs((55016, 55032, 55048))
     page.same_size(216, range(55048, 55060))

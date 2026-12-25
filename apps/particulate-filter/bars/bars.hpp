@@ -11,8 +11,9 @@ struct Models : particulate::ColumnSet<249, 229> {
     void select(const particulate::View& v, const units::Choice& u) {
         frame(v, u.fahrenheit, u.miles);
         at(209) = picture;
-        for (unsigned i = 0; i < particulate::cutaway::slices; ++i)
-            at(210 + i) = particulate::cutaway::image(v.burning() ? hot : cool, i, v.soot_dg);
+        const unsigned soot = cutaway::lit(v.soot_dg.number, v.soot_dg.valid, particulate::View::soot_full_dg);
+        for (unsigned i = 0; i < cutaway::slices; ++i)
+            at(210 + i) = cutaway::image(v.burning() ? hot : cool, i, soot);
         number(216, v.burning() ? fire : white, 4, particulate::View::shown_c(v.exhaust_c, u.fahrenheit));
         tenths(220, white, v.soot_dg);
         number(225, white, 4, v.drop_mbar);
