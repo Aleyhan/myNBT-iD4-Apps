@@ -21,14 +21,14 @@ test('a page is current only when every payload file matches', async t => {
   await fakePayload(join(root, 'payload'));
   const { providers, files } = await app.loadPayload(join(root, 'payload'), true);
 
-  assert.deepEqual(await checkPageUpdate(nbt, files), { current: false });
+  assert.deepEqual(await checkPageUpdate(nbt, { files }), { current: false });
   await app.install(nbt, providers, files, () => {}, undefined, { dids: N55 });
   fake.sent.length = 0;
-  assert.deepEqual(await checkPageUpdate(nbt, files), { current: true });
-  assert.ok(fake.sent.every(command => command.startsWith("cksum '")), fake.sent.join('\n'));
+  assert.deepEqual(await checkPageUpdate(nbt, { files }), { current: true });
+  assert.ok(fake.sent.every(command => /^(cksum|test -e) '/.test(command)), fake.sent.join('\n'));
 
   await fs.writeFile(fake.path(DIRECTORY + '/' + FILES[0]), Buffer.from('older build'));
-  assert.deepEqual(await checkPageUpdate(nbt, files), { current: false });
+  assert.deepEqual(await checkPageUpdate(nbt, { files }), { current: false });
 });
 
 test('the checksum helper refuses files outside the payload', async () => {

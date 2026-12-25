@@ -16,6 +16,7 @@
   <script defer src="releases.js"></script>
   <script defer src="slots.js"></script>
   <script defer src="styles.js"></script>
+  <script defer src="languages.js"></script>
   <script defer src="manager-update.js"></script>
   <script defer src="connection.js"></script>
   <script defer src="app.js"></script>
@@ -146,6 +147,11 @@
         <p id="style-note" role="status"></p>
         <div id="style-list"></div>
       </fieldset>
+      <div class="languages" id="languages" hidden>
+        <label for="language">Language on the NBT</label>
+        <select id="language" aria-describedby="language-note"></select>
+        <p id="language-note" role="status"></p>
+      </div>
 
       <section class="card" id="actions" aria-label="Install">
         <section class="releases" id="releases" aria-labelledby="releases-title" hidden>

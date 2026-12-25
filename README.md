@@ -92,6 +92,10 @@ The dashboards come in several styles, picked with a live preview when you insta
 **M Bars** and **Classic**, which looks factory-fitted. Every style shows metric or imperial units.
 To change the style, install the app again with another one.
 
+The apps speak **English, Polish, German, French, Spanish, Italian, Portuguese, Czech, Turkish, Russian, Ukrainian, Chinese and
+Japanese**. Pick the language of an app when you install it. Fault descriptions stay English.
+[Correct a word or add a language](platform/languages/README.md).
+
 | | |
 |---|---|
 | <img src="docs/images/android-auto-and-carplay.png" alt="Android Auto and CarPlay" width="420"> | **[Android Auto and CarPlay](#android-auto-and-carplay)**<br>Android Auto from an Android phone or CarPlay from an iPhone, on the USB cable or wirelessly through a bridge board. Full screen, with the iDrive controller, steering wheel, car microphone and sound. |

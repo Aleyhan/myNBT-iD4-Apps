@@ -30,8 +30,9 @@ function sportStatus(paths, channels = null, units = true) {
     }
     const dids = installed && (channels || units) ? { ...tables, ...(units && { units: await nbt.readUnits() }) } : null;
     const style = installed ? await nbt.readStyle() : null;
+    const language = installed ? await nbt.readLanguage() : null;
     return { installed, flags, proven, ...(dids && { dids }), ...(ambiguous && { ambiguous }),
-      ...(style && { style }) };
+      ...(style && { style }), ...(language && { language }) };
   }
 
   async function uninstall(nbt, log = console.log) {
@@ -83,6 +84,7 @@ function sportDescriptor(paths, loadPayload, validatePayload, channels = null, {
     fileCount: paths.PAYLOAD.length,
     remote: transport => new SportRemote(transport),
     loadPayload,
+    validatePayload,
     ...((channels || units) && {
       settingsFields: [...channels?.settingsFields ?? [], ...(units ? [FIELD] : [])],
       settingsTitle: [channels?.settingsTitle, units && (channels ? 'units' : 'Units')].filter(Boolean).join(' and '),

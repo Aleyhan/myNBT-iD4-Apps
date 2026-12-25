@@ -14,7 +14,9 @@ async function status(nbt, log = console.log) {
     log(name + ' = ' + (flags[name] ? 'present' : 'absent'));
   }
   if (!manifest) flags.armed = false;
-  return { installed, flags, proven: installed && flags.armed && flags.proven && !flags.disabled };
+  const language = installed ? await nbt.readLanguage() : null;
+  return { installed, flags, proven: installed && flags.armed && flags.proven && !flags.disabled,
+    ...(language && { language }) };
 }
 
 module.exports = { status, saveLogs };

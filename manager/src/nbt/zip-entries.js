@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// unpacks a zip archive completely, so a damaged one is noticed before it reaches the head unit
+// unpacks a zip archive completely, so a damaged one is noticed before it reaches the head unit, and exchanges entries
 const { crc32, inflateRawSync } = require('node:zlib');
 
 const LIMIT = 65536;
@@ -36,4 +36,45 @@ function entries(data, limit = LIMIT, largest = LIMIT) {
   return files;
 }
 
-module.exports = { entries };
+// each entry of the directory: its name, its own record and its local record with the packed contents
+function records(data) {
+  const end = data.length - 22;
+  const list = [];
+  let entry = data.readUInt32LE(end + 16);
+  for (let i = data.readUInt16LE(end + 10); i; --i) {
+    const local = data.readUInt32LE(entry + 42);
+    const start = local + 30 + data.readUInt16LE(local + 26) + data.readUInt16LE(local + 28);
+    const next = entry + 46 + data.readUInt16LE(entry + 28) + data.readUInt16LE(entry + 30) + data.readUInt16LE(entry + 32);
+    list.push({ name: data.toString('latin1', entry + 46, entry + 46 + data.readUInt16LE(entry + 28)),
+      record: data.subarray(entry, next), local: data.subarray(local, start + data.readUInt32LE(entry + 20)) });
+    entry = next;
+  }
+  return list;
+}
+
+// The archive with the entries of another one in place of its own of the same names. Nothing is packed again, so the
+// same two archives always give the same bytes.
+function replaceEntries(data, others, limit = 900000) {
+  entries(data, limit);
+  entries(others, limit);
+  const own = records(data);
+  const changed = new Map(records(others).map(entry => [entry.name, entry]));
+  for (const name of changed.keys()) if (!own.some(entry => entry.name === name)) throw new Error('no entry ' + name);
+  const locals = [], directory = [];
+  let offset = 0;
+  for (const entry of own) {
+    const { record, local } = changed.get(entry.name) ?? entry;
+    const listed = Buffer.from(record);
+    listed.writeUInt32LE(offset, 42);
+    offset += local.length;
+    locals.push(local);
+    directory.push(listed);
+  }
+  const size = directory.reduce((sum, record) => sum + record.length, 0);
+  const end = Buffer.from(data.subarray(data.length - 22));
+  end.writeUInt32LE(size, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, ...directory, end]);
+}
+
+module.exports = { entries, replaceEntries };

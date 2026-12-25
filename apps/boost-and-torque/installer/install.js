@@ -3,9 +3,9 @@
 const operations = require('#nbt/page-install');
 const { validateIdentity } = require('./identity');
 
-async function install(nbt, providers, files, ...options) {
-  validateIdentity(files);
-  return operations.install(nbt, providers, files, ...options);
+async function install(nbt, providers, files, log, progress, settings) {
+  validateIdentity(files, settings?.words);
+  return operations.install(nbt, providers, files, log, progress, settings);
 }
 
 module.exports = { ...operations, install };

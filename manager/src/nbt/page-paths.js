@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { InstallError } = require('./errors');
+const { LANGUAGE } = require('./language-pack');
 const { LOGGER, logPaths } = require('./page-logs');
 
 const HMI_LIBS = ['libAppFramework.A.so', 'libCoreFramework.A.so'];
@@ -17,8 +18,8 @@ function pagePaths(name, logName, { settings = [], programs: own = [], data = []
   const FILES = [LIBRARY, name + '.xml', name + '_ALL_Texts.zip', ...(images ? [archive] : []), MANIFEST];
   const OBSOLETE = images ? [] : [archive, archive + '.tmp'];
   const FLAGS = ['armed', 'attempt', 'disabled'];
-  const WRITABLE = [...FILES, 'armed', ...settings, ...programs, ...data];
-  const MANAGED = [...FILES, ...FLAGS, ...settings, ...programs, ...data];
+  const WRITABLE = [...FILES, 'armed', ...settings, LANGUAGE, ...programs, ...data];
+  const MANAGED = [...FILES, ...FLAGS, ...settings, LANGUAGE, ...programs, ...data];
   MANAGED.push(...MANAGED.map(file => file + '.tmp'), ...OBSOLETE);
   const EXECUTABLE = [LIBRARY, ...programs];
   const PAYLOAD = [...FILES, ...programs, ...data];

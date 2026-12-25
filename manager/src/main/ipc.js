@@ -9,6 +9,7 @@ const { InstallError } = require('#nbt/errors');
 const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
 const { discoverApps } = require('./apps');
 const { checkPageUpdate } = require('#nbt/page-update');
+const { languageList, localize } = require('#nbt/language-pack');
 const { chosenStyle, styleFolder } = require('#nbt/style-choice');
 const { exclusive, removal } = require('#nbt/operations');
 const { checkEngineTable } = require('#nbt/table-check');
@@ -126,6 +127,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     consent: await consent.read(),
     version: require(join(root, 'package.json')).version,
     host: DEFAULT_HOST,
+    languages: await languageList(payload),
     apps: [...apps.values()].map(app => ({
       ...pick(app, ['id', 'name', 'description', 'image', 'engine', 'controlUnit', 'settingsFields', 'settingsTitle', 'settingsNote', 'payloadFolder',
         'authors', 'project', 'updated', 'changed', 'order', 'isNew', 'releases', 'styles']),
@@ -214,16 +216,17 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return downloads.list(app);
   }, true);
 
-  // the files of the look that the window shows, and of no other one
-  async function stylePayload(app, style) {
-    const pack = await app.loadPayload(styleFolder(app, join(payload, app.payloadFolder ?? app.id), style), true);
+  // the files of the look and the language that the window shows, and of no other ones
+  async function stylePayload(app, style, language) {
+    const folder = styleFolder(app, join(payload, app.payloadFolder ?? app.id), style);
+    const pack = await app.loadPayload(folder, true);
     if (app.styles && pack.style !== chosenStyle(app, style)) throw new InstallError('The files are of another style.');
-    return pack;
+    return (app.localize ?? localize)(pack, folder, language);
   }
 
   // a page comes with this build; a phone package comes from its project's releases
-  async function bundle(app, { version, style }, log, send) {
-    if (!app.releases) return stylePayload(app, style);
+  async function bundle(app, { version, style, language }, log, send) {
+    if (!app.releases) return stylePayload(app, style, language);
     send('installer:progress', { step: 'download', part: 0 });
     return downloads.load(app, version, log, part => send('installer:progress', { step: 'download', part }));
   }
@@ -540,7 +543,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     return openFolder(logs);
   });
 
-  handle('installer:operate', async ({ id, operation, settings, version, slot, style }, { log, send }) => {
+  handle('installer:operate', async ({ id, operation, settings, version, slot, style, language }, { log, send }) => {
     const app = apps.get(id);
     if (!app || !transport) throw new InstallError('Connect to the head unit first.');
     const nbt = app.remote(transport);
@@ -551,12 +554,12 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     switch (operation) {
       case 'install': {
         await checkEngineTable(transport, settings, () => detectUnits(transport, log), log);
-        const { providers, files } = await bundle(app, { version, style }, log, send);
+        const { providers, files, words } = await bundle(app, { version, style, language }, log, send);
         send('installer:progress', { step: 'connect' });
         const state = await manager.write(operation, () => app.install(nbt, providers, files, log, (step, copied) =>
           send('installer:progress', { step, copied, total: files.length }),
         app.payloadFolder === 'phone' ? { slot } :
-          app.styles ? { ...settings, style: chosenStyle(app, style) } : settings));
+          { ...settings, ...(app.styles && { style: chosenStyle(app, style) }), words }));
         return withSlots(app, nbt, state, log);
       }
       case 'uninstall': {
@@ -573,8 +576,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       case 'status':
         return withSlots(app, nbt, await manager.status(), log);
       case 'check-update': {
-        const pack = await bundle(app, { version, style }, log, send);
-        const result = app.checkUpdate ? await app.checkUpdate(nbt, pack, log) : await checkPageUpdate(nbt, pack.files);
+        const pack = await bundle(app, { version, style, language }, log, send);
+        const result = app.checkUpdate ? await app.checkUpdate(nbt, pack, log) : await checkPageUpdate(nbt, pack);
         log(app.name + (result.current ? ' is up to date.' : ': a different version is available.'));
         return result;
       }

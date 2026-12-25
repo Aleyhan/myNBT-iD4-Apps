@@ -56,6 +56,7 @@ function demoApp(app) {
     },
     loadPayload: async folder => ({ providers: [], files: {},
       style: app.styles && (app.styles.find(({ id }) => id === basename(folder)) ?? app.styles[0]).id }),
+    localize: async (pack, _folder, language = 'en') => ({ ...pack, ...(language !== 'en' && { words: language }) }),
     loadPackage: version => ({ providers: version, files: [] }),
     async status(_nbt, log) {
       await wait(200);
@@ -80,6 +81,7 @@ function demoApp(app) {
         state.dids = Object.fromEntries(keys.filter(key => key in options.dids).map(key => [key, options.dids[key]]));
       }
       if (options?.style) state.style = options.style;
+      if (!app.releases) state.language = options?.words ?? 'en';
       const before = stateOf(app.id);
       return setState(app.id, app.releases ? intoSlot(state, options?.slot ?? 'a', version,
         { running: before.running ?? null, slots: before.slots }) : state);

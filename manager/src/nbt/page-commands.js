@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+const { LANGUAGE } = require('./language-pack');
 const { logCommands } = require('./page-logs');
 
 function pageCommands({ DIRECTORY, EXECUTABLE, FRAMEWORK, LOGS, MANAGED, WRITABLE, managedPath }) {
@@ -12,6 +13,7 @@ function pageCommands({ DIRECTORY, EXECUTABLE, FRAMEWORK, LOGS, MANAGED, WRITABL
     }
   }
   commands.add("touch '" + managedPath('attempt') + "'");
+  commands.add("cat '" + managedPath(LANGUAGE) + "'");
   for (const name of WRITABLE) {
     const path = managedPath(name);
     const temp = path + '.tmp';

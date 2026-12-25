@@ -62,17 +62,17 @@ for (const id of ids) {
       }
     };
     await app.install(remote, new Map(), files, quiet, quiet, { dids, style: 'basic' });
-    assert.deepEqual(await checkPageUpdate(remote, files), { current: true });
+    assert.deepEqual(await checkPageUpdate(remote, { files }), { current: true });
     for (const name of legacy) {
       await fs.writeFile(join(folder, name), 'old');
-      assert.deepEqual(await checkPageUpdate(remote, files), { current: false }, name);
+      assert.deepEqual(await checkPageUpdate(remote, { files }), { current: false }, name);
       await fs.unlink(join(folder, name));
     }
     await seed();
-    assert.deepEqual(await checkPageUpdate(remote, files), { current: false });
+    assert.deepEqual(await checkPageUpdate(remote, { files }), { current: false });
     assert.deepEqual((await app.status(remote, quiet)).dids, { units: 'imperial' });
     await app.install(remote, new Map(), files, quiet, quiet, { style: 'basic' });
-    assert.deepEqual(await checkPageUpdate(remote, files), { current: true });
+    assert.deepEqual(await checkPageUpdate(remote, { files }), { current: true });
     assert.deepEqual((await fs.readdir(folder)).sort(), [...PAYLOAD, 'armed', 'units', 'style'].sort());
     assert.deepEqual((await app.status(remote, quiet)).dids, { units: 'imperial' });
     await seed();

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { posixCksum } = require('#nbt/cksum');
 const { InstallError } = require('#nbt/errors');
+const { LANGUAGE, LIMIT, parseLanguage } = require('#nbt/language-pack');
 const { put } = require('#nbt/put');
 const EMPTY = Buffer.alloc(0);
 const MAX_LIBRARY_BYTES = 64 * 1024 * 1024;
@@ -12,9 +13,9 @@ class PageRemote {
     this.transport = transport;
   }
 
-  async run(command, { stdin = EMPTY, timeout = 120, check = true, maxOutput } = {}) {
+  async run(command, { stdin = EMPTY, timeout = 120, check = true, maxOutput, strictLimit } = {}) {
     if (!this.allowed(command)) throw new InstallError('Command outside the ' + this.paths.NAME + ' scope: ' + command);
-    return this.transport.execute(command, { stdin, timeout, check, maxOutput });
+    return this.transport.execute(command, { stdin, timeout, check, maxOutput, strictLimit });
   }
 
   async exists(path, kind = '-e') {
@@ -86,7 +87,7 @@ class PageRemote {
 
   // read-only, and only for the app's own payload files, so it needs no entry in the command scope
   async payloadChecksum(name) {
-    if (!this.paths.PAYLOAD.includes(name)) throw new InstallError('Not a payload file: ' + name);
+    if (name !== LANGUAGE && !this.paths.PAYLOAD.includes(name)) throw new InstallError('Not a payload file: ' + name);
     const path = this.paths.managedPath(name);
     const { code, stdout } = await this.transport.execute("cksum '" + path + "'", { stdin: EMPTY, timeout: 60, check: false });
     const match = code === 0 && /^\s*(\d+)\s+(\d+)\s+(\S+)\s*$/.exec(stdout.toString('latin1'));
@@ -94,14 +95,22 @@ class PageRemote {
   }
 
   // a small setting in the app's folder; a link in its place is not followed
-  async readSetting(name) {
+  async readSetting(name, maxOutput) {
     const path = this.paths.managedPath(name);
     const linked = await this.exists(path, '-L');
-    return linked || !await this.exists(path, '-f') ? null : this.readLog(path);
+    return linked || !await this.exists(path, '-f') ? null : this.readLog(path, maxOutput);
   }
 
-  async readLog(path = this.paths.LOG) {
-    const { code, stdout } = await this.run("cat '" + path + "'", { check: false });
+  // a file larger than any language is not read to its end and counts as English
+  async readLanguage() {
+    return parseLanguage(await this.readSetting(LANGUAGE, LIMIT).catch(error => {
+      if (!/size limit/.test(error.message)) throw error;
+      return null;
+    }));
+  }
+
+  async readLog(path = this.paths.LOG, maxOutput = undefined) {
+    const { code, stdout } = await this.run("cat '" + path + "'", { check: false, maxOutput, strictLimit: maxOutput !== undefined });
     return code === 0 ? stdout : null;
   }
 }

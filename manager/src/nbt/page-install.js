@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { InstallError } = require('#nbt/errors');
 const { dynamicSymbols } = require('#nbt/elf-symbols');
+const { LANGUAGE } = require('./language-pack');
 const { removeLogs } = require('./page-logs');
 const { HMI_LIBS } = require('./page-paths');
 
@@ -46,6 +47,8 @@ async function install(nbt, providers, files, log = console.log, progress = () =
   for (const name of ['disabled', 'attempt', 'disabled.tmp', 'attempt.tmp']) await nbt.remove(name);
   await nbt.resetSettings?.();
   await nbt.writeSettings?.(prepared);
+  if (settings?.words) await nbt.write(LANGUAGE, settings.words);
+  else await nbt.remove(LANGUAGE);
   await nbt.write('armed', Buffer.from('1\n'));
   log(NAME + ' installed and armed.');
 }

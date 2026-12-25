@@ -5,6 +5,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const { join, resolve } = require('node:path');
 const { discoverApps } = require('#main/apps');
+const { LANGUAGES, languageList, localize } = require('#nbt/language-pack');
 const { styleFolder } = require('#nbt/style-choice');
 const { FILE: DATES, fromGit } = require('#main/app-dates');
 
@@ -31,12 +32,22 @@ async function digest(folder) {
   return hash.digest('hex');
 }
 
+// every language of a look gives files that the installer would take
+async function validateLanguages(app, folder, pack, languages) {
+  for (const { id } of languages) {
+    const { providers, files, words } = await localize(pack, folder, id);
+    app.validatePayload?.(files, providers, words);
+  }
+}
+
 async function validate(apps, folder, commit) {
+  const languages = await languageList(folder);
   // an app installed from its project's releases has nothing in this build
   const staged = [...apps].filter(([, app]) => !app.releases);
   // the control unit reader is no app, but it ships next to them
   const expected = new Set(['identify', ...staged.map(([id]) => id)]);
   for (const entry of await fs.readdir(folder, { withFileTypes: true })) {
+    if (entry.name === LANGUAGES && entry.isFile()) continue;
     if (!expected.has(entry.name) || !entry.isDirectory()) {
       throw new Error('Unexpected payload entry ' + join(folder, entry.name));
     }
@@ -45,8 +56,10 @@ async function validate(apps, folder, commit) {
   for (const [id, app] of staged) {
     const directory = join(folder, id);
     for (const { id: style } of app.styles ?? [{}]) {
-      const pack = await app.loadPayload(styleFolder(app, directory, style), true);
+      const look = styleFolder(app, directory, style);
+      const pack = await app.loadPayload(look, true);
       if (app.styles && pack.style !== style) throw new Error(id + ': the files of ' + style + ' are of another style');
+      await validateLanguages(app, look, pack, languages);
     }
     bundles[id] = { revision: commit, sha256: await digest(directory) };
   }
@@ -60,6 +73,7 @@ async function verify(record) {
   if (record && record !== commit) throw new Error('Source revision changed during staging.');
   const bundles = await validate(discoverApps(root), folder, commit);
   bundles.identify = { revision: commit, sha256: await digest(join(folder, 'identify')) };
+  bundles.languages = await languageList(folder);
   const data = JSON.stringify(bundles, null, 2);
   if (record) await fs.writeFile(file, data);
   else if (await fs.readFile(file, 'utf8') !== data) throw new Error('Stale payload. Run build_manager_payload.py.');

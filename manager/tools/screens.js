@@ -36,6 +36,7 @@ async function screenshots() {
     await fake.seed();
     await fakePayload(join(payload, 'boost-and-torque'));
     await fakePayload(join(payload, 'boost-and-torque/bars'), 'bars');
+    await fs.writeFile(join(payload, 'languages.json'), '[{"id":"pl","name":"Polski"}]');
     let discovery = null;
     let logins = 0;
     let unit = null;
@@ -229,6 +230,13 @@ async function screenshots() {
     await evaluate(installButton + '.click()');
     await until("document.querySelector('#message strong').textContent === 'Installed' && !document.querySelector('.style-card:has(input[value=bars]) .badge').hidden");
     await save('style-changed');
+    await evaluate("(() => { const list = document.querySelector('#language'); list.value = 'pl'; " +
+      "list.dispatchEvent(new Event('change')); })()");
+    await until("document.querySelector('#install').textContent === 'Change language'");
+    await save('language-change');
+    await evaluate("(() => { const list = document.querySelector('#language'); list.value = 'en'; " +
+      "list.dispatchEvent(new Event('change')); })()");
+    await until("document.querySelector('#install').textContent !== 'Change language'");
     await evaluate("document.querySelector('#tools').open = true; document.querySelector('#tools').scrollIntoView()");
     await save('tools');
     await evaluate("document.querySelector('#tools').open = false; window.scrollTo(0, 0)");

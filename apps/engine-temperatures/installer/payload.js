@@ -5,7 +5,8 @@ const { validateSportPayload } = require('#nbt/sport-page');
 const { validateIdentity } = require('./identity');
 const paths = require('./paths');
 
-const validatePayload = (files, providers) => validateSportPayload(paths, files, providers, validateIdentity);
+const validatePayload = (files, providers, words) =>
+  validateSportPayload(paths, files, providers, validateIdentity, words);
 
 async function loadPayload(directory, install = false) {
   const payload = await loadPage(paths, directory, install);

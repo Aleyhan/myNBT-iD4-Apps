@@ -79,7 +79,10 @@ function render() {
   byId('settings-reset').disabled = busy;
   byId('restart').disabled = byId('download-logs').disabled = byId('detect').disabled = busy;
   byId('app').hidden = !descriptor;
-  if (descriptor) styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseStyle });
+  if (descriptor) {
+    styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseLook });
+    languages.show(descriptor, connected ? state : undefined, { busy, choose: chooseLook });
+  }
   byId('intro').hidden = Boolean(descriptor);
   if (!descriptor) return;
 
@@ -112,21 +115,23 @@ function render() {
   }
   const older = shown === 'Older package';
   const restyle = installed && styles.differs(descriptor, state);
-  const reinstall = installed && (repair || restyle || editedSettings.has(selected));
+  const translate = installed && languages.differs(descriptor, state);
+  const reinstall = installed && (repair || restyle || translate || editedSettings.has(selected));
   // Reinstall repairs the version on the head unit; another version goes on with the button next to it
   byId('install').hidden = Boolean(state?.restartRequired || descriptor.payloadFolder === 'phone' && state?.error) ||
     installed && !older && (!reinstall || other);
-  // another style replaces every file, so there is no update to look for
+  // another style or language replaces the files, so there is no update to look for
   // an install that was cut short may have files of two styles: only installing again helps
-  if (older || restyle || descriptor.styles && !state?.flags?.armed) update.hidden = true;
+  if (older || restyle || translate || descriptor.styles && !state?.flags?.armed) update.hidden = true;
   byId('uninstall').hidden = !installed;
   byId('uninstall').textContent = state?.slots ? 'Uninstall completely' : 'Uninstall';
-  byId('install').textContent = older ? 'Update' : restyle ? 'Change style' : reinstall ? 'Reinstall' : 'Install';
+  byId('install').textContent = older ? 'Update' : restyle ? 'Change style' : translate ? 'Change language' :
+    reinstall ? 'Reinstall' : 'Install';
   if (descriptor.releases && !releases.chosen(descriptor)) byId('install').disabled = update.disabled = true;
 }
 
-// an update that was found belongs to the style it was looked for
-function chooseStyle() {
+// an update that was found belongs to the style and the language it was looked for
+function chooseLook() {
   updates.delete(selected);
   if (checked) message();
   render();
@@ -358,7 +363,9 @@ async function operate(operation, slot, version) {
   try {
     const settings = operation === 'install' && descriptor?.settingsFields ? { dids: settingValues(descriptor) } : undefined;
     const args = { id: selected, operation, settings, version: version ?? releases.chosen(descriptor),
-      slot: slot ?? slots.target(descriptor, appState()), style: styles.chosen(descriptor, appState()) };
+      slot: slot ?? slots.target(descriptor, appState()), style: styles.chosen(descriptor, appState()),
+      language: languages.chosen(descriptor, appState()) };
+    if (operation === 'install') languages.attempt(descriptor, args.language);
     const result = await api.operate(args);
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
@@ -371,9 +378,10 @@ async function operate(operation, slot, version) {
       updates.delete(selected);
       editedSettings.delete(selected);
       styles.installed(descriptor);
+      languages.installed(descriptor);
       // the values just written are what the head unit has now
       updateState(descriptor, { ...(result ?? { installed: true, flags: { armed: true } }), ...settings,
-        style: args.style });
+        style: args.style, language: args.language });
       finishProgress();
       message('Installed', 'good', 'Restart the head unit.');
     } else if (operation === 'uninstall') {
@@ -912,6 +920,7 @@ function arrange() {
 
 api.initialize().then(async settings => {
   consent = settings.consent;
+  languages.fill(settings.languages);
   document.title = 'myNBT Apps Manager ' + settings.version;
   byId('version').textContent = 'v' + settings.version;
   connection.setDefault(settings.host);

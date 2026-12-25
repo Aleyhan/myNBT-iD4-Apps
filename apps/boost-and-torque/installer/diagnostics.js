@@ -54,7 +54,8 @@ async function status(nbt, log = console.log) {
     proven = Boolean(flags.armed && (flags.proven || transition?.includes('proof: attempt removed')));
   }
   const style = installed ? await nbt.readStyle() : null;
-  return { installed, flags, speed, proven, dids, ...(style && { style }) };
+  const language = installed ? await nbt.readLanguage() : null;
+  return { installed, flags, speed, proven, dids, ...(style && { style }), ...(language && { language }) };
 }
 
 async function runReader(nbt, output, seconds, log = console.log) {

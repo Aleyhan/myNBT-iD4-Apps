@@ -41,8 +41,9 @@ function sportPaths(name, prefix, options = {}) {
   return { ...page, PAYLOAD, PROOFS, PREFIX: prefix, READER: reader ? READER : null, PROGRAMS: programs };
 }
 
-// validateIdentity refuses files of another app under this app's names and tells which look they are
-function validateSportPayload(paths, files, providers, validateIdentity) {
+// validateIdentity refuses files of another app under this app's names and tells which look they are; words: those of
+// another language than English
+function validateSportPayload(paths, files, providers, validateIdentity, words) {
   if (Object.keys(files).length !== paths.PAYLOAD.length) throw new InstallError('Unexpected Sport payload files');
   for (const name of paths.PAYLOAD) {
     if (!Object.hasOwn(files, name) || !Buffer.isBuffer(files[name]) || !files[name].length) {
@@ -61,7 +62,7 @@ function validateSportPayload(paths, files, providers, validateIdentity) {
     helpers[name] = { libraries, imports: ['dlsym', 'clock_gettime'], marks };
   }
   validateHelpers(files, helpers);
-  const style = validateIdentity(files);
+  const style = validateIdentity(files, words);
   const allowed = [...paths.HMI_LIBS, ...paths.RUNTIME_LIBS];
   try {
     const { imports, exports } = dynamicSymbols(files[paths.LIBRARY]);
@@ -94,7 +95,7 @@ function sportRemote(paths, validatePayload, channels = null) {
     }
 
     async install(providers, files, log, progress, settings) {
-      validatePayload(files, providers);
+      validatePayload(files, providers, settings?.words);
       const snapshot = Object.fromEntries(paths.PAYLOAD.map(name => [name, Buffer.from(files[name])]));
       const imports = new Map(providers);
       this.#installing = true;

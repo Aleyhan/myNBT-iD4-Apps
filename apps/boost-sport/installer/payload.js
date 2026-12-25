@@ -15,9 +15,9 @@ function validateScales(files) {
   }
 }
 
-function validatePayload(files, providers) {
+function validatePayload(files, providers, words) {
   validateScales(files);
-  return validateSportPayload(paths, files, providers, validateIdentity);
+  return validateSportPayload(paths, files, providers, validateIdentity, words);
 }
 
 async function loadPayload(directory, install = false) {

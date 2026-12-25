@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // refuses another app's files, or damaged ones, under the names of an app with a Sport page
 const { InstallError } = require('./errors');
+const { translated } = require('./language-pack');
 const { entries } = require('./zip-entries');
 
 // what the head unit reads: a value inside a comment does not count
@@ -91,14 +92,14 @@ function sportIdentity({ LIBRARY, MANIFEST, NAME, PREFIX }, { label, etch, page,
     throw new InstallError(name + ' is not ' + label + ' file');
   };
 
-  function validateTexts(data) {
+  function validateTexts(data, title) {
     let files;
     try {
       files = entries(data);
     } catch (error) {
       throw new InstallError(TEXTS + ' is damaged: ' + error.message);
     }
-    const own = text => text.toString('utf8').includes('\n1=' + menu + '\n');
+    const own = text => text.toString('utf8').includes('\n1=' + title + '\n');
     if (!files.size || ![...files.values()].every(own)) refuse(TEXTS);
   }
 
@@ -118,7 +119,7 @@ function sportIdentity({ LIBRARY, MANIFEST, NAME, PREFIX }, { label, etch, page,
     }
   }
 
-  return function validateIdentity(files) {
+  return function validateIdentity(files, words) {
     const binary = files[LIBRARY].toString('latin1');
     if (library.some(mark => !binary.includes(mark))) refuse(LIBRARY);
     const plugin = visible(files[MANIFEST]);
@@ -131,7 +132,7 @@ function sportIdentity({ LIBRARY, MANIFEST, NAME, PREFIX }, { label, etch, page,
     if (page.some(mark => !description.includes(mark))) refuse(XML);
     const style = Object.keys(styles).find(name => styles[name].marks.every(mark => description.includes(mark)));
     if (!style) refuse(XML);
-    validateTexts(files[TEXTS]);
+    validateTexts(files[TEXTS], translated(words, menu));
     validateImages(files[IMAGES], styles[style].ranges);
     return style;
   };

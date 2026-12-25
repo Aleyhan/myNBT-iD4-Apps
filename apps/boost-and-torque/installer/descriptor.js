@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const { BoostAndTorqueNbt } = require('./remote');
+const { validateIdentity } = require('./identity');
 const { loadPayload } = require('./payload');
 const operations = require('./install');
 const diagnostics = require('./diagnostics');
@@ -16,6 +17,7 @@ module.exports = {
   manualChoices: false,
   remote: transport => new BoostAndTorqueNbt(transport),
   loadPayload,
+  validatePayload: (files, _providers, words) => validateIdentity(files, words),
   ...operations,
   ...diagnostics,
 };

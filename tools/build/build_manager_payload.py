@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# build every app and stage it for the installer app: the pages, their readers, then build/payload/
+# build every app and stage it for the installer app: the pages, their readers, build/payload/ and its languages
 # usage: python tools/build/build_manager_payload.py [--hmi-libs local/hmi-libs]
 import argparse
 import json
@@ -68,6 +68,7 @@ def main():
     run(sys.executable, "-B", REPOSITORY / "apps/fault-codes/page/build.py", "--fw", args.hmi_libs, "--out", faults / "page")
     run("node", "manager/tools/stage_payload.js", "fault-codes", faults / "page", faults / "reader" / "nbt_faults",
         faults / "reader" / "nbt_log", REPOSITORY / "apps/fault-codes/texts/dtc-texts.txt")
+    run(sys.executable, "-B", REPOSITORY / "tools/build/language_packs.py")
     run("node", "manager/tools/verify_payload.js", revision)
 
 
