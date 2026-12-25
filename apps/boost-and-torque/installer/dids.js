@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the engine tables and pressure profiles supported by nbt_boost
 const { InstallError } = require('#nbt/errors');
-const { choices, emptyNote, listed } = require('#nbt/profiles');
+const { choices, emptyNote, listed, tableLabel } = require('#nbt/profiles');
 
 const DIDS = 'dids';
 const TABLE = 'dids.sgbd';
@@ -69,7 +69,7 @@ const TABLE_FIELD = {
   key: '12', label: 'Engine control unit table', value: '',
   options: [
     { value: '', label: 'Not selected' },
-    ...tables.map(({ table, name }) => ({ value: table, label: name + ' (' + table + ')' })),
+    ...tables.map(({ table }) => ({ value: table, label: tableLabel(table) })),
   ],
   tip: 'The diagnostic table for boost and ambient pressure. Detect control units chooses it for your car.',
 };

@@ -39,6 +39,14 @@ function listed(table) {
   return Object.hasOwn(DATA.profiles, table ?? '') && DATA.profiles[table].direct === false;
 }
 
+// a table in a list to choose from: BMW calls it after its control unit, so the engines it is for come first
+function tableLabel(table) {
+  const variants = NAMES.filter(variant => variant.table === table);
+  const engines = [...new Set(variants.flatMap(({ engine }) => engine?.split('/') ?? []))].sort().join(', ');
+  const name = [engines, variants[0]?.name].filter(text => text && text !== table).join(', ');
+  return name ? name + ' (' + table + ')' : table;
+}
+
 // every table an app can take its settings from, for choosing one by hand
 function choices(app) {
   if (typeof app.fromProfile !== 'function' || app.manualChoices === false) return undefined;
@@ -51,4 +59,4 @@ function choices(app) {
   return list;
 }
 
-module.exports = { PROFILES: DATA.profiles, choices, emptyNote, listed, profilesFor, suggestions };
+module.exports = { PROFILES: DATA.profiles, choices, emptyNote, listed, profilesFor, suggestions, tableLabel };

@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the channels file of a Sport app, written from the DID profile of the chosen control unit tables
 const { InstallError } = require('./errors');
-const { PROFILES, emptyNote, listed } = require('./profiles');
+const { PROFILES, emptyNote, listed, tableLabel } = require('./profiles');
 const VALUES = require('../../../platform/ecu-profiles/values.json').values;
-const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
 
 const CHANNELS = 'channels';
 const TABLES = 'channels.sgbd';
 const UNITS = { '12': 'Engine', '18': 'Gearbox' };
-
-function tableName(table) {
-  return NAMES.find(variant => variant.table === table)?.name ?? table;
-}
 
 // values: the logical value names in the order of the app's reader table
 // builtin: per control unit address, non-empty when the reader has a built-in table that an install must override, '' when it has none
@@ -36,7 +31,7 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
     { value: '', label: 'Not selected' },
     ...Object.entries(PROFILES).filter(([table, profile]) => profile.ecu === ecu &&
       values.some(name => VALUES[name].ecu === ecu && line(name, table) !== '-'))
-      .map(([table]) => ({ value: table, label: tableName(table) + ' (' + table + ')' })),
+      .map(([table]) => ({ value: table, label: tableLabel(table) })),
   ];
 
   const settingsFields = units.map(ecu => ({
