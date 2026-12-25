@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// fault descriptions resolved for one unit and diagnostic index
+// names of control units and descriptions of their faults, taken from the text file in one pass
 #ifndef FAULTS_TEXTS_HPP
 #define FAULTS_TEXTS_HPP
 
@@ -9,8 +9,25 @@
 
 namespace faults {
 
-typedef std::map<unsigned, std::string> Texts;
-Texts lookup(const std::string& path, unsigned unit, const Reply& reply, Millis deadline_ms);
+struct Reading {
+    unsigned unit;
+    Reply reply;
+    Reading(unsigned unit, const Reply& reply) : unit(unit), reply(reply) {}
+};
+typedef std::vector<Reading> Readings;
+
+class Texts {
+public:
+    Texts() {}
+    Texts(const std::string& path, const Readings& readings, Millis deadline_ms);
+    std::string name(unsigned unit) const;
+    std::string fault(unsigned unit, unsigned code) const;
+
+private:
+    typedef std::map<unsigned, std::string> Lines;
+    void add(const std::string& line);
+    Lines names_, faults_;  // a fault's key is its unit above its three code bytes
+};
 
 }
 

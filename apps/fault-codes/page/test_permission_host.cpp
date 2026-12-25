@@ -11,60 +11,62 @@ static void stationary(Permission& permission, uint64_t stamp) {
     permission.samples[1] = decodeSample("{\"speedActual\":0}", 1, stamp);
 }
 
-static void confirm(Permission& permission, Unit unit, uint64_t confirmed, uint64_t pressed) {
+enum { engine = 0x12, head = 0x63, steering = 0x30 };
+
+static void confirm(Permission& permission, unsigned unit, uint64_t confirmed, uint64_t pressed) {
     permission.visit(unit, confirmed);
-    permission.press(unit, pressed);
+    permission.press(pressed);
+}
+
+static void read(Permission& permission, unsigned unit, Status status, bool identified, uint64_t stamp) {
+    static Result result;
+    result.units = 1;
+    result.unit[0].address = unit;
+    result.unit[0].state = status;
+    result.unit[0].identified = identified;
+    permission.read(result, stamp);
 }
 
 static void confirmation() {
     const uint64_t now = 100000;
     Permission permission(1);
     stationary(permission, now);
-    permission.read(head, ok, true, now - 1);
-    assert(permission.take(head, now, false));
-    permission.visit(head, now - 1);
+    read(permission, head, ok, true, now - 1);
     assert(permission.take(head, now, false));
     confirm(permission, engine, now - 2, now - 1);
     assert(permission.take(head, now, false));
     confirm(permission, head, now - 60000, now - 1);
-    assert(permission.take(head, now, false));
-    confirm(permission, head, now - 60001, now - 1);
-    assert(permission.take(head, now, false));
+    assert(permission.take(head, now, false) && permission.take(kNoUnit, now, false));
     confirm(permission, head, now - 5000, now - 2000);
     assert(permission.take(head, now, false));
     confirm(permission, head, now - 59999, now - 1);
     assert(!permission.take(head, now, false));
     assert(permission.take(head, now, false));
-    confirm(permission, head, now - 2, now - 1);
-    permission.leave();
-    assert(permission.take(head, now, false));
-    assert(permission.take(all, now, false));
+    read(permission, steering, ok, true, now - 1);
+    confirm(permission, steering, now - 2, now - 1);
+    assert(permission.take(steering, now, false));
 }
 
 static void readAndCooldown() {
     const uint64_t now = 400000;
     Permission permission(now - 30000);
     stationary(permission, now);
-    confirm(permission, head, now - 1, now);
-    permission.read(engine, ok, true, now - 1);
-    assert(permission.take(head, now, false));
     const Status rejected[] = {missing, busy, no_reply, refused, incomplete};
     for (unsigned i = 0; i < sizeof rejected / sizeof *rejected; ++i) {
-        permission.read(head, rejected[i], true, now - 1);
+        read(permission, head, rejected[i], true, now - 1);
         confirm(permission, head, now - 1, now);
         assert(permission.take(head, now, false));
     }
-    permission.read(head, ok, true, now - 300000);
+    read(permission, head, ok, true, now - 300000);
     confirm(permission, head, now - 1, now);
     assert(permission.take(head, now, false));
     // a unit read without its identification does not qualify
-    permission.read(head, ok, false, now - 1);
+    read(permission, head, ok, false, now - 1);
     confirm(permission, head, now - 1, now);
     assert(permission.take(head, now, false));
-    permission.read(head, ok, true, now - 299999);
+    read(permission, head, ok, true, now - 299999);
     confirm(permission, head, now - 1, now);
     assert(permission.take(head, now, true));
-    assert(permission.take(head, now, false));
     confirm(permission, head, now - 1, now);
     assert(!permission.take(head, now, false));
     // two seconds from the press, earlier when a stationary reading goes stale first
@@ -73,18 +75,29 @@ static void readAndCooldown() {
     confirm(permission, head, now + 60000, now + 60000);
     stationary(permission, now + 60000);
     assert(permission.take(head, now + 60000, false));
-    permission.read(engine, ok, true, now + 59999);
-    confirm(permission, engine, now + 59999, now + 59999);
+    // the unit cleared before waits a minute, another one ten seconds
+    read(permission, head, ok, true, now + 50000);
+    confirm(permission, head, now + 59999, now + 59999);
     stationary(permission, now + 59999);
-    assert(permission.take(engine, now + 59999, false));
-    confirm(permission, engine, now + 60000, now + 60000);
-    assert(!permission.take(engine, now + 60000, false));
+    assert(permission.take(head, now + 59999, false));
+    read(permission, engine, ok, true, now + 1);
+    confirm(permission, engine, now + 9999, now + 9999);
+    stationary(permission, now + 9999);
+    assert(permission.take(engine, now + 9999, false));
+    confirm(permission, engine, now + 10000, now + 10000);
+    assert(!permission.take(engine, now + 10000, false));
+    // the head unit still waits after a clear of the engine
+    permission.started(engine, now + 10000);
+    read(permission, head, ok, true, now + 30000);
+    confirm(permission, head, now + 45000, now + 45000);
+    stationary(permission, now + 45000);
+    assert(permission.take(head, now + 45000, false));
 }
 
 static void samples() {
     const uint64_t now = 100000;
     Permission permission(now - 29999);
-    permission.read(engine, ok, true, now - 1);
+    read(permission, engine, ok, true, now - 1);
     stationary(permission, now);
     confirm(permission, engine, now - 1, now);
     assert(permission.take(engine, now, false));
@@ -115,7 +128,7 @@ static void motion() {
     const char* const moving[] = {"{\"RPMSpeed\":815}", "{\"speedActual\":12}"};
     for (unsigned i = 0; i < 2; ++i) {
         Permission permission(1);
-        permission.read(engine, ok, true, now - 10000);
+        read(permission, engine, ok, true, now - 10000);
         stationary(permission, now);
         permission.sample(i, decodeSample(moving[i], i, now - 9999));
         permission.sample(i, decodeSample(i ? "{\"speedActual\":0}" : "{\"RPMSpeed\":0}", i, now));

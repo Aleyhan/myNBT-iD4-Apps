@@ -3,12 +3,23 @@
 #include "apps/fault-codes/reader/most_transport.hpp"
 
 namespace faults {
+namespace {
+// the client's gate has no argument; the reader has one tunnel in use
+Tunnel* only;
+}
 
 Tunnel::Tunnel() : target_(0), device_(0), broken_(false), ready_(false), dispatch_(false),
                    attempted_(false), sent_(false), finished_(false), active_(false),
                    started_ms_(-1), request_(kIdentify), window_(0, 0) {}
 
+// the last look at a clear, right before it leaves
+bool Tunnel::mayLeave() {
+    Guard guard(only->lock_);
+    return !only->broken_ && (only->request_.service() != kClear || !clearLate(only->started_ms_, nowMs()));
+}
+
 bool Tunnel::open(Millis deadline_ms) {
+    only = this;
     const Millis due_ms = std::min(deadline_ms, nowMs() + 5000);
     pthread_t thread;
     if (nowMs() >= due_ms || pthread_mutex_init(&lock_, NULL) || pthread_cond_init(&wake_, NULL) ||
@@ -38,7 +49,7 @@ Reply Tunnel::ask(const Request& req, Millis deadline_ms, Millis started_ms) {
         if (broken_ || now_ms >= deadline_ms) return Reply(kLink);
         started_ms_ = started_ms;
         request_ = req;
-        window_ = ReplyWindow(now_ms, deadline_ms);
+        window_ = ReplyWindow(now_ms, deadline_ms, req.wait_ms);
         reply_ = Reply();
         fragments_.reset();
         attempted_ = sent_ = finished_ = false;
@@ -64,7 +75,10 @@ Reply Tunnel::ask(const Request& req, Millis deadline_ms, Millis started_ms) {
                     if (attempted_) return clearReply(reply_);
                     return Reply(late ? kLate : kLink);
                 }
-                if (fragments_.active()) return fragments_.decode(req, false);
+                if (fragments_.active()) {
+                    const Reply cut = fragments_.decode(req, false);
+                    return cut.state == kUnrelated ? Reply(kNoReply) : cut;
+                }
                 if (broken_ && reply_.state != kIncomplete) reply_.state = kLink;
                 if (reply_.state == kPending) reply_.state = kNoReply;
                 return reply_;
@@ -101,8 +115,12 @@ bool Tunnel::send() {
         if (request_.service() == kClear && clearLate(started_ms_, nowMs())) return true;
         attempted_ = true;
     }
+    // only for this message: the client's own registration goes through the same way
+    client_.setGate(&mayLeave);
     const bool success = client_.send(message);
+    client_.setGate(NULL);
     Guard guard(lock_);
+    if (!success && client_.withheld()) attempted_ = false;
     sent_ = success && nowMs() < window_.due();
     if (!sent_) broken_ = true;
     return !broken_;

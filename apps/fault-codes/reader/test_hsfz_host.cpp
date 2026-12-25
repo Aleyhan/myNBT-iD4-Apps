@@ -85,13 +85,13 @@ void clearCase(int server) {
     expected(fd, clear, sizeof clear);
     const Millis cleared_ms = nowMs();
     transmit(fd, refused, sizeof refused);
-    expected(fd, id, sizeof id);
-    const Millis id_ms = nowMs();
-    assert(id_ms - cleared_ms >= kSpacingMs);
-    transmit(fd, variant, sizeof variant);
     expected(fd, readRequest, sizeof readRequest);
-    assert(nowMs() - id_ms >= kSpacingMs);
+    const Millis read_ms = nowMs();
+    assert(read_ms - cleared_ms >= kSpacingMs);
     transmit(fd, empty, sizeof empty);
+    expected(fd, id, sizeof id);
+    assert(nowMs() - read_ms >= kSpacingMs);
+    transmit(fd, variant, sizeof variant);
     assert(!close(fd));
 }
 
@@ -128,11 +128,11 @@ int main() {
     op.target = "63";
     op.unit = kHead;
     const Millis clear_ms = nowMs();
-    assert(scan(paths, op, ".", clear_ms, clear_ms + 5000) == "fault-codes 1\nop 17 clear 63\nclear 63 refused-21\n"
-                                                  "unit 63 ok 0 00ABCD\nend done\n");
+    assert(scan(paths, op, ".", clear_ms, clear_ms + 5000) == "fault-codes 2\nop 17 clear 63\nclear 63 refused-21\n"
+                                                  "unit 63 ok 0 0 FF 00ABCD Unit 63\nend done\n");
     std::ifstream progress(paths.progress, std::ios::binary);
     const std::string bytes((std::istreambuf_iterator<char>(progress)), std::istreambuf_iterator<char>());
-    assert(bytes == "op 17 63 rereading\n" && access(paths.lock, F_OK) == -1);
+    assert(bytes == "op 17 63 identifying 0 0\n" && access(paths.lock, F_OK) == -1);
     int status;
     assert(waitpid(child, &status, 0) == child && WIFEXITED(status) && !WEXITSTATUS(status));
 }

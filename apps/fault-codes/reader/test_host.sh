@@ -18,18 +18,23 @@ compile "$READER/test_protocol_host.cpp" "$READER/protocol.cpp" "$READER/most_wi
 ./protocol
 echo "UDS and MOST wire tests passed"
 compile "$READER/test_files_host.cpp" "$READER/protocol.cpp" "$READER/files.cpp" "$READER/records.cpp" \
-    "$READER/texts.cpp" -o records
+    "$READER/texts.cpp" "$READER/units.cpp" -o records
 ./records "$ROOT/apps/fault-codes/texts/dtc-texts.txt"
 echo "Lock, text and RAM record tests passed"
 compile "$READER/test_hsfz_host.cpp" "$READER/scan.cpp" "$READER/hsfz.cpp" "$READER/protocol.cpp" \
     "$READER/most_wire.cpp" "$READER/most_transport.cpp" "$READER/most_callbacks.cpp" \
-    "$READER/files.cpp" "$READER/records.cpp" "$READER/texts.cpp" \
+    "$READER/files.cpp" "$READER/records.cpp" "$READER/texts.cpp" "$READER/units.cpp" \
     "$MOST/dsi_client.cpp" "$MOST/most/client.cpp" -ldl -o local
 ./local
 echo "HSFZ and clear sequencing tests passed"
 
 compile -Wl,--wrap=clock_gettime "$READER/test_most_host.cpp" "$READER/protocol.cpp" \
     "$READER/most_wire.cpp" "$READER/most_transport.cpp" "$READER/most_callbacks.cpp" \
-    "$READER/scan.cpp" "$READER/files.cpp" "$READER/records.cpp" "$READER/texts.cpp" -o most
+    -o most
 ./most
 echo "MOST reply routing and clear outcome tests passed"
+compile -Wl,--wrap=clock_gettime -Wl,--wrap=nanosleep "$READER/test_scan_host.cpp" "$READER/scan.cpp" \
+    "$READER/protocol.cpp" "$READER/most_wire.cpp" "$READER/most_transport.cpp" "$READER/most_callbacks.cpp" \
+    "$READER/files.cpp" "$READER/records.cpp" "$READER/texts.cpp" "$READER/units.cpp" -o scan
+./scan
+echo "Unit list, search and whole car tests passed"

@@ -74,6 +74,8 @@ void Page::close() {
     closing_ = true;
     permission_.leave();
     reader_.revoke(page_runtime::now_ms());
+    // other apps must not wait for a read that nobody will see
+    reader_.abandon();
     focused_ = 0;
     ++visit_;
     pthread_mutex_unlock(&lock_);

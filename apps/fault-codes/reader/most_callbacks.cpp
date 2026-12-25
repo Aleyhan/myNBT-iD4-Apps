@@ -37,10 +37,15 @@ void Tunnel::receive(const most::View& m, most::MsgClass kind, void* self) {
     if (kind == most::kNormal || kind == most::kNoInfo) {
         const Reply reply = decodeTunnel(t.request_, m.data, m.len, true);
         if (reply.state == kUnrelated) return;
-        t.accept(t.fragments_.active() ? t.fragments_.decode(t.request_, false) : reply, at_ms);
+        // the beginning of an earlier unit's late answer does not stand for this one
+        const Reply cut = t.fragments_.active() ? t.fragments_.decode(t.request_, false) : Reply(kUnrelated);
+        t.fragments_.reset();
+        t.accept(cut.state == kUnrelated ? reply : cut, at_ms);
         return;
     }
     if (kind != most::kSegFirst && !t.fragments_.active()) return;
+    if (kind == most::kSegFirst && t.fragments_.active() &&
+        t.fragments_.decode(t.request_, false).state == kUnrelated) t.fragments_.reset();
     const bool appended = t.fragments_.add(m, kind);
     if (!appended || kind == most::kSegLast) {
         const Reply reply = t.fragments_.decode(t.request_, appended);

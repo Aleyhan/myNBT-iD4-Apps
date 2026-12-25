@@ -18,10 +18,10 @@ bool decimal(const char* text) {
     return *text && strspn(text, "0123456789") == strlen(text) && strlen(text) < 19;
 }
 
-// read: <folder> read <id>; clear: <folder> clear <unit> <until_ms> <id>
+// <folder> read <id>, <folder> search <id> or <folder> clear <unit> <until_ms> <id>
 bool parse(int argc, char** argv, Operation& op) {
     const bool clear = argc == 6 && !strcmp(argv[2], "clear");
-    if (!clear && (argc != 4 || strcmp(argv[2], "read"))) return false;
+    if (!clear && (argc != 4 || (strcmp(argv[2], "read") && strcmp(argv[2], "search")))) return false;
     op.id = argv[argc - 1];
     if (op.id.empty() || op.id.find_first_not_of("0123456789") != std::string::npos) return false;
     op.action = argv[2];
@@ -38,7 +38,7 @@ bool parse(int argc, char** argv, Operation& op) {
 
 struct Watchdog {
     pthread_mutex_t lock;
-    Millis start_ms;
+    Millis end_ms;
     std::string timeout;
     bool published;
 };
@@ -47,12 +47,12 @@ void forceExit(int) { _exit(1); }
 
 void* watch(void* data) {
     Watchdog& watchdog = *static_cast<Watchdog*>(data);
-    sleepUntil(watchdog.start_ms + kWatchdogMs - 100);
+    sleepUntil(watchdog.end_ms - 100);
     if (!pthread_mutex_trylock(&watchdog.lock)) {
         watchdog.published = publish(paths.result, watchdog.timeout);
         pthread_mutex_unlock(&watchdog.lock);
     }
-    sleepUntil(watchdog.start_ms + kWatchdogMs);
+    sleepUntil(watchdog.end_ms);
     _exit(1);
 }
 
@@ -77,23 +77,24 @@ int main(int argc, char** argv) {
     Operation op;
     if (!parse(argc, argv, op)) return 2;
     Watchdog watchdog;
-    watchdog.start_ms = started_ms;
+    const Millis budget_ms = op.clear() ? kClearMs : kReadMs;
+    watchdog.end_ms = started_ms + budget_ms + kSpareMs;
     watchdog.timeout = op.header();
-    if (op.clear() && (op.unit == kEngine || op.unit == kHead))
+    if (op.clear() && clearable(op.unit))
         watchdog.timeout += clearRecord(op.unit, Reply(kUnknown));
     watchdog.timeout += "end failed timeout\n";
     watchdog.published = false;
     pthread_t thread;
-    if (watchdog.start_ms < 0 || !setup() || pthread_mutex_init(&watchdog.lock, NULL)) {
+    if (started_ms < 0 || !setup() || pthread_mutex_init(&watchdog.lock, NULL)) {
         publish(paths.result, op.header() + "end failed local\n");
         return 1;
     }
-    alarm(kWatchdogMs / 1000);
+    alarm(unsigned(budget_ms + kSpareMs) / 1000);
     if (pthread_create(&thread, NULL, &watch, &watchdog)) {
         publish(paths.result, op.header() + "end failed local\n");
         _exit(1);
     }
-    const Millis deadline_ms = watchdog.start_ms + (op.clear() ? kClearMs : kReadMs);
+    const Millis deadline_ms = started_ms + budget_ms;
     // a clear goes out only before the page's deadline, and never later than the reader's own limit
     const Millis until_ms = std::min(op.clear() ? op.until_ms : started_ms + kClearSendMs, started_ms + kClearSendMs);
     const std::string record = scan(paths, op, argv[1], until_ms - kClearSendMs, deadline_ms);

@@ -20,7 +20,7 @@ void udsRecords() {
     const uint8_t pending_only[] = {0x59, 2, 0x04};
     const uint8_t confirmed_only[] = {0x59, 2, 0x08};
     assert(decode(read, unsupported, sizeof unsupported, true).state == kIncomplete);
-    assert(decode(read, pending_only, sizeof pending_only, true).state == kOk);
+    assert(decode(read, pending_only, sizeof pending_only, true).available == 4);
     assert(decode(read, confirmed_only, sizeof confirmed_only, true).state == kOk);
     const Reply good = decode(read, list, sizeof list, true);
     assert(good.state == kOk && good.faults.size() == 2);
@@ -39,7 +39,10 @@ void udsRecords() {
     std::vector<uint8_t> large(empty, empty + sizeof empty);
     large.resize(3 + 4 * 66, 0);
     const Reply limited = decode(read, &large[0], large.size(), true);
-    assert(limited.state == kOk && limited.total == 66 && limited.faults.size() == 64);
+    assert(limited.state == kOk && limited.total == 66 && limited.faults.size() == 64 && !limited.present);
+    // the last fault, past the end of the list, is present
+    large.back() = 1;
+    assert(decode(read, &large[0], large.size(), true).present == 1);
 }
 
 void nrcAndPending() {
@@ -71,7 +74,7 @@ void envelope() {
     const uint8_t faults[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 7, 0x59, 2, 0xFF, 0x18, 0, 1, 0x0C};
     const uint8_t outer[] = {0xF0, 0x63, 0x7F, 0x31, 0x22};
     const uint8_t inner[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 3, 0x7F, 0x19, 0x22};
-    assert(decodeTunnel(Request(kIdentify), rpm, sizeof rpm, true).state == kIncomplete);
+    assert(decodeTunnel(Request(kIdentify), rpm, sizeof rpm, true).state == kUnrelated);
     assert(decodeTunnel(read, faults, sizeof faults, true).state == kOk);
     assert(decodeTunnel(read, faults, sizeof faults - 1, true).state == kIncomplete);
     const Reply cut = decodeTunnel(read, faults, sizeof faults, false);
@@ -82,8 +85,26 @@ void envelope() {
         uint8_t bad[sizeof faults];
         memcpy(bad, faults, sizeof bad);
         bad[i] ^= 0x80;
-        assert(decodeTunnel(read, bad, sizeof bad, true).state == kIncomplete);
+        assert(decodeTunnel(read, bad, sizeof bad, true).state == (i == 6 ? kUnrelated : kIncomplete));
     }
+}
+
+void gatewayList() {
+    const Request ask(kUnits, kGateway);
+    const uint8_t expected[] = {0x63, 0xF0, 0x31, 1, 0x0F, 0x0B, 0x10, 0, 3, 0x22, 0x3F, 7};
+    const most::Msg message = tunnelRequest(ask, 0x1004);
+    assert(message.data.size() == sizeof expected && !memcmp(&message.data[0], expected, sizeof expected));
+    const uint8_t list[] = {0x62, 0x3F, 7, 0, 3, 0x00, 0x10, 0x12};
+    const Reply good = decode(ask, list, sizeof list, true);
+    assert(good.state == kOk && good.units.size() == 3 && good.units[0] == 0 && good.units[2] == 0x12);
+    assert(decode(ask, list, sizeof list - 1, true).state == kIncomplete);
+    assert(decode(ask, list, sizeof list, false).state == kIncomplete);
+    const uint8_t none[] = {0x62, 0x3F, 7, 0, 0};
+    const uint8_t tester[] = {0x62, 0x3F, 7, 0, 1, 0xF4};
+    assert(decode(ask, none, sizeof none, true).state == kIncomplete);
+    assert(decode(ask, tester, sizeof tester, true).state == kIncomplete);
+    const uint8_t late[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x10, 0, 6, 0x62, 0xF1, 0x50, 0, 0, 1};
+    assert(decodeTunnel(ask, late, sizeof late, true).state == kUnrelated);
 }
 
 void routeAndFragments() {
@@ -118,5 +139,6 @@ int main() {
     udsRecords();
     nrcAndPending();
     envelope();
+    gatewayList();
     routeAndFragments();
 }

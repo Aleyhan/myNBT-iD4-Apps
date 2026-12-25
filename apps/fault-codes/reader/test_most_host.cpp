@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // MOST dispatch, reply correlation and clear outcomes with a fake client
-#include "apps/fault-codes/reader/hsfz.hpp"
 #include "apps/fault-codes/reader/most_transport.hpp"
-#include "apps/fault-codes/reader/scan.hpp"
 #include <assert.h>
 #include <atomic>
 #include <unistd.h>
 
 namespace {
 using namespace faults;
-enum Scenario { read_noise, read_refused, clear_late, clear_positive, clear_refused, clear_missing, clear_cut };
+enum Scenario { read_noise, read_parts, read_refused,
+                clear_late, clear_positive, clear_refused, clear_missing, clear_cut,
+                clear_gated };
 std::atomic<Scenario> scenario(read_noise);
 std::atomic<Millis> offset_ms(0);
 std::atomic<unsigned> sends(0);
@@ -55,28 +55,37 @@ bool Client::send(const Msg& msg) {
         tap_(view, kind, tapUser_);
     };
     const Scenario current = scenario;
-    if (msg.data[9] == kIdentify) {
-        const uint8_t malformed[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 1, 0x62};
-        deliver(malformed, sizeof malformed);
-        return true;
-    }
-    if (current == read_noise || current == read_refused) {
+    if (current == read_noise || current == read_parts || current == read_refused) {
         assert(msg.data[9] == kRead);
         const uint8_t stray[] = {0xC0, 0xFF};
         const uint8_t late[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 6, 0x62, 0xF1, 0x50, 0, 0, 1};
+        const uint8_t other[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x29, 0, 7, 0x59, 2, 0x0C, 0x48, 6, 0x84, 4};
         const uint8_t outer[] = {0xF0, 0x63, 0x7F, 0x31, 0x22};
         const uint8_t found[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 7, 0x59, 2, 0x0C, 0x18, 0, 1, 4};
         if (current == read_refused) deliver(outer, sizeof outer);
         else {
             deliver(stray, sizeof stray, kSegLast);
             deliver(late, sizeof late);
+            deliver(other, sizeof other);
             deliver(late, 11, kSegFirst);
             deliver(late + 11, sizeof late - 11, kSegLast);
-            deliver(found, sizeof found);
+            // the beginning of a late answer whose end is lost
+            deliver(other, 11, kSegFirst);
+            if (current == read_parts) {
+                deliver(found, 12, kSegFirst);
+                deliver(found + 12, sizeof found - 12, kSegLast);
+            } else {
+                deliver(found, sizeof found);
+            }
         }
         return true;
     }
     assert(msg.data[9] == kClear);
+    if (current == clear_gated) {
+        --sends;
+        offset_ms.fetch_add(kClearSendMs + 1);
+        return dsi_.passes();
+    }
     const uint8_t positive[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 1, 0x54};
     const uint8_t refused[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 3, 0x7F, 0x14, 0x21};
     if (current == clear_positive) deliver(positive, sizeof positive);
@@ -88,32 +97,17 @@ bool Client::send(const Msg& msg) {
 }
 }
 
-void faults::Hsfz::disconnect() {}
-Reply faults::Hsfz::ask(const Request& req, Millis, Millis) {
-    return Reply(req.service() == kIdentify ? kIncomplete : kNoReply);
-}
-
-static void scanCredit() {
-    scenario = read_noise;
-    const Paths paths = {"scan-result", "scan-progress", "scan-log", "scan-lock"};
-    Operation op;
-    op.id = "23";
-    op.action = "read";
-    op.target = "all";
-    const Millis started_ms = nowMs();
-    const std::string result = scan(paths, op, ".", started_ms, started_ms + 5000);
-    assert(result == "fault-codes 1\nop 23 read all\nunit 63 no-reply 0 -\n"
-                     "unit 12 ok 1 -\nfault 12 180001 04 \nend done\n");
-}
-
 static void readCorrelation() {
     static faults::Tunnel tunnel;
     assert(tunnel.open(nowMs() + 1000));
     const Reply found = tunnel.ask(Request(kRead), nowMs() + 1000);
     assert(found.state == kOk && found.faults.size() == 1 && found.faults[0].code == 0x180001);
+    scenario = read_parts;
+    const Reply parts = tunnel.ask(Request(kRead), nowMs() + 1000);
+    assert(parts.state == kOk && parts.faults.size() == 1);
     scenario = read_refused;
     assert(tunnel.ask(Request(kRead), nowMs() + 1000).state == kRoutineRefused);
-    assert(sends == 2);
+    assert(sends == 3);
 }
 
 static void clearCase(faults::Tunnel& tunnel, Scenario input, State expected, unsigned count) {
@@ -128,12 +122,12 @@ static void clearCase(faults::Tunnel& tunnel, Scenario input, State expected, un
 int main() {
     alarm(10);
     readCorrelation();
-    static faults::Tunnel late, positive, refused, missing, cut;
-    clearCase(late, clear_late, kLate, 2);
-    clearCase(positive, clear_positive, kOk, 3);
-    clearCase(refused, clear_refused, kRefused, 4);
-    clearCase(missing, clear_missing, kUnknown, 5);
-    clearCase(cut, clear_cut, kUnknown, 6);
-    scanCredit();
+    static faults::Tunnel late, gated, positive, refused, missing, cut;
+    clearCase(late, clear_late, kLate, 3);
+    clearCase(gated, clear_gated, kLate, 3);
+    clearCase(positive, clear_positive, kOk, 4);
+    clearCase(refused, clear_refused, kRefused, 5);
+    clearCase(missing, clear_missing, kUnknown, 6);
+    clearCase(cut, clear_cut, kUnknown, 7);
     _exit(0);
 }

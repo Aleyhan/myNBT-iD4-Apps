@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// validate the Boost diagnostic route and extract the DME reply
+// validate the diagnostic route and extract the reply of the unit that was asked
 #include "apps/fault-codes/reader/most_wire.hpp"
 #include <algorithm>
 
@@ -33,7 +33,7 @@ most::Msg tunnelRequest(const Request& req, unsigned target) {
     msg.fkt = kFunction;
     msg.varTag = 1;
     msg.hdrTag = 0xFFFF;
-    const uint8_t prefix[] = {kHead, kInst, 0x31, 1, 0x0F, 0x0B, kEngine, 0, uint8_t(req.size)};
+    const uint8_t prefix[] = {kHead, kInst, 0x31, 1, 0x0F, 0x0B, req.unit, 0, uint8_t(req.size)};
     msg.data.assign(prefix, prefix + sizeof prefix);
     msg.data.insert(msg.data.end(), req.bytes, req.bytes + req.size);
     return msg;
@@ -42,6 +42,8 @@ most::Msg tunnelRequest(const Request& req, unsigned target) {
 static bool anotherService(const Request& req, const uint8_t* p, size_t size) {
     if (!size || (p[0] == 0x7F && size != 3)) return false;
     const int service = p[0] == 0x7F ? p[1] : p[0] - 0x40;
+    if (service == kIdentify && service == req.service() && p[0] != 0x7F && size >= 3)
+        return p[1] != req.bytes[1] || p[2] != req.bytes[2];
     return service != req.service() && (service == kIdentify || service == kRead || service == kClear);
 }
 
@@ -51,8 +53,12 @@ Reply decodeTunnel(const Request& req, const uint8_t* p, size_t size, bool compl
     if (size < 2 || p[0] != kInst || p[1] != kHead) return reply;
     if (complete && size == 5 && p[2] == 0x7F && p[3] == 0x31)
         return negative(p[4], size, kRoutineRefused);
-    if (size < 9 || p[2] != 0x71 || p[3] != 1 || be16(p + 4) != 0x0F0B || p[6] != kEngine)
+    if (size < 9 || p[2] != 0x71 || p[3] != 1 || be16(p + 4) != 0x0F0B) return reply;
+    // a late answer of the unit asked before
+    if (p[6] != req.unit) {
+        reply.state = kUnrelated;
         return reply;
+    }
     const size_t declared = be16(p + 7);
     const bool full = complete && size - 9 == declared;
     if (full && anotherService(req, p + 9, declared)) reply.state = kUnrelated;

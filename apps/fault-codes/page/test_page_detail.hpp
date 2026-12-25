@@ -1,65 +1,38 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// detail selection, reread and head unit clear in the page fixture
+// failed operations, a clear stopped by the engine, leaving the page and focus changes in the page fixture
 #ifndef APPS_FAULT_CODES_PAGE_TEST_PAGE_DETAIL_HPP
 #define APPS_FAULT_CODES_PAGE_TEST_PAGE_DETAIL_HPP
 
-static std::string detailText() {
-    const std::vector<std::string>& lines = bmw::lists[model(detail, list_row)];
-    assert(lines.size() == 1);
-    return lines[0];
+static void failures() {
+    bmw::focus(home);
+    bmw::press(search_action);
+    fixture::progress_text = 0;
+    fixture::tick();
+    assert(fixture::kind == search_units && list(home).empty());
+    fixture::result_text = "fault-codes 2\nop 1 search all\nunit 12 ok 0 0 FF - Engine\nend done\n";
+    fixture::tick();
+    assert(list(home).empty() && text(home, heading_row) == "No complete result from the diagnostic reader.");
+    bmw::press(read_action);
+    fixture::next_event = timed_out;
+    fixture::tick();
+    assert(text(home, heading_row) == "The reader did not finish in time.");
+    bmw::press(read_action);
+    answer("unit 63 ok 0 0 FF 000DED Head unit\nend failed link\n");
+    assert(text(home, heading_row) == "The head unit has no link to the other units." && list(home).size() == 1);
+    bmw::press(read_action);
+    answer("end busy\n");
+    assert(text(home, heading_row) == "Another app uses the diagnostic link. Try again.");
 }
 
-static void headDetails() {
+static void revokedClear() {
+    fixture::advanceTo(fixture::elapsed() + 60000);
     bmw::focus(home);
     bmw::press(read_action);
-    fixture::result_text = "fault-codes 1\nop 6 read all\nunit 12 ok 3 -\n"
-                           "fault 12 120308 01 A\nfault 12 13A901 04 B\nfault 12 2A2F00 08 C\n"
-                           "unit 63 ok 2 -\nfault 63 B70001 08 Display signal missing\n"
-                           "fault 63 B70002 01 Audio amplifier output signal outside the expected range\nend done\n";
-    fixture::tick();
-    const unsigned unit = unitState(head);
-    bmw::focus(unit);
-    assert(bmw::lists[model(unit, list_row)].size() == 2);
-    assert(bmw::lists[model(unit, list_row)][1] ==
-           "B70002 Audio amplifier output signal outside the expected range. Present");
-    bmw::press(detail_action, 0);
-    assert(detailText() == "B70001  Head unit\nDisplay signal missing\nTest failed now: No\nPending: No\n"
-                           "Confirmed: Yes\nFailed since last clear: No\nWarning lamp requested: No");
-    bmw::focus(detail);
-    bmw::focus(unit);
-    bmw::press(detail_action, 1);
-    bmw::focus(unit, false);
-    bmw::focus(detail);
-    assert(detailText().find("B70002  Head unit\nAudio amplifier output signal outside the expected range\n"
-                             "Test failed now: Yes\n") == 0);
-    bmw::focus(unit);
-    bmw::press(detail_action, 7);
-    assert(detailText() == "Fault unavailable");
-}
-
-static void staleDetail() {
-    const unsigned unit = unitState(head);
-    bmw::focus(unit);
-    bmw::press(read_again_action);
-    bmw::focus(detail);
-    assert(detailText() == "Fault unavailable");
-    fixture::result_text = "fault-codes 1\nop 7 read all\nunit 12 ok 0 -\nunit 63 ok 2 7A\n"
-                           "fault 63 B70003 08 A\nfault 63 B70004 01 B\nend done\n";
-    fixture::tick();
-    assert(detailText() == "Fault unavailable");
-    bmw::focus(unit);
-    assert(bmw::lists[model(unit, list_row)].size() == 2);
-    bmw::press(detail_action, 1);
-    assert(detailText().find("B70004  Head unit\n") == 0);
-}
-
-static void clearHead() {
-    fixture::advanceTo(fixture::elapsed() + 60000);
+    answer("unit 63 ok 2 0 FF 000DED Head unit\nfault 63 B70001 08 A\nfault 63 B70002 08 B\nend done\n");
     stationary();
-    bmw::focus(confirm_base + head);
-    bmw::press(clear_action + head);
-    bmw::focus(result_base + head);
-    assert(fixture::clears == 2 && !fixture::revokes);
+    open(0);
+    confirmClear();
+    assert(fixture::clears == 2 && fixture::unit == kHead && !fixture::revokes);
     // the engine starting while the clear waits stops the reader before it sends
     bmw::send(0, "{\"RPMSpeed\":800}");
     assert(fixture::revokes == 1);
@@ -67,65 +40,75 @@ static void clearHead() {
     fixture::advanceTo(fixture::elapsed() + 2100);
     bmw::send(0, "{\"RPMSpeed\":800}");
     assert(fixture::revokes == 1);
-    fixture::result_text = "fault-codes 1\nop 8 clear 63\nclear 63 cleared\nunit 63 ok 0 -\nend done\n";
-    fixture::tick();
-    assert(text(result_base + head, 0) == "Fault memory cleared.");
-    assert(text(result_base + head, 1) == "no pending or confirmed faults");
-    bmw::focus(result_base + head, false);
-    bmw::focus(result_base + head);
-    assert(fixture::clears == 2);
+    answer("clear 63 unknown\nunit 63 no-reply 0 0 00 - Head unit\nend done\n", "63");
+    assert(text(result_screen, heading_row) == "Clear outcome unknown. Read again before clearing.");
+    assert(text(result_screen, notice_row) == "Head unit: no reply");
 }
 
-static void sharedDetails() {
-    std::string units;
-    for (unsigned i = 0; i < all; ++i) {
-        units += std::string("unit ") + unitCode(Unit(i)) + " ok 64 -\n";
-        for (unsigned index = 0; index < 64; ++index) {
-            char fault[48];
-            snprintf(fault, sizeof fault, "fault %s %06X 04 \n", unitCode(Unit(i)), 0xA00000 + (i << 12) + index);
-            units += fault;
-        }
-    }
+// a clear still being read back does not lend its result to the next one
+static void anotherClear() {
+    fixture::advanceTo(fixture::elapsed() + 60000);
     bmw::focus(home);
     bmw::press(read_action);
-    const std::string records = "fault-codes 1\nop 9 read all\n" + units + "end done\n";
-    fixture::result_text = records.c_str();
-    fixture::tick();
-    for (unsigned i = 0; i < all; ++i) {
-        const unsigned origin = unitState(Unit(i));
-        bmw::focus(origin);
-        const std::vector<std::string> rows = bmw::lists[model(origin, list_row)];
-        assert(rows.size() == unsigned(fault_limit));
-        for (unsigned row = 0; row < rows.size(); ++row) {
-            const std::string code = rows[row].substr(0, 6);
-            bmw::press(detail_action, int(row));
-            bmw::focus(origin, false);
-            bmw::focus(detail);
-            assert(detailText().find(code + "  " + unitName(Unit(i)) + "\n") == 0);
-            bmw::lists.erase(model(origin, list_row));
-            bmw::focus(detail, false);
-            bmw::focus(origin);
-            assert(bmw::lists[model(origin, list_row)] == rows);
-        }
-    }
+    answer("unit 12 incomplete 1 0 0C 0F1810 Engine\nfault 12 A1B201 08 A\nunit 18 ok 1 0 FF 0F14B0 Gearbox\n"
+           "fault 18 4E9100 28 B\nunit 63 ok 1 0 FF 000DED Head unit\nfault 63 B70001 08 C\nend done\n");
+    assert(text(home, heading_row) == "3+ faults in 3 of 3 units" && list(home)[0] == "Engine: 1 fault or more");
+    stationary();
+    open(1);
+    confirmClear();
+    assert(fixture::clears == 3 && fixture::unit == 0x18);
+    fixture::advanceTo(fixture::elapsed() + 11000);
+    stationary();
+    open(2);
+    confirmClear();
+    assert(fixture::clears == 3 && text(result_screen, heading_row) == "A diagnostic reader is still running.");
+    answer("clear 18 cleared\nunit 18 ok 0 0 FF 0F14B0 Gearbox\nend done\n", "18");
+    assert(text(result_screen, heading_row) == "A diagnostic reader is still running.");
+    assert(text(result_screen, notice_row) == "Head unit: 1 fault");
 }
 
-static void focusHead() {
-    bmw::focus(unitState(engine), false);
-    bmw::focus(unitState(head));
+static void leaving() {
+    bmw::focus(home);
+    bmw::press(read_action);
+    fixture::progress_text = 0;
+    // iDrive's own popups take the focus for a moment
+    bmw::focus(home, false);
+    fixture::advanceTo(fixture::elapsed() + 3000);
+    fixture::tick();
+    assert(!fixture::abandoned);
+    fixture::advanceTo(fixture::elapsed() + 3000);
+    while (!fixture::abandoned) fixture::tick();
+    assert(fixture::abandoned == 1);
+    bmw::focus(home);
+    assert(text(home, heading_row) == "Reading stopped." && list(home).empty());
+}
+
+static void focusUnit() {
+    bmw::focus(home, false);
+    bmw::focus(unit_screen);
 }
 
 // a split change can blur a screen while its list goes to iDrive: the lock is free then, and the new screen is drawn
 static void blurDuringList() {
-    bmw::focus(home);
+    bmw::press(read_action);
+    answer("unit 12 ok 1 0 FF - Engine\nfault 12 A1B201 08 A\nend done\n");
+    bmw::press(open_action, 0);
     bmw::focus(home, false);
     bmw::lists.clear();
-    bmw::inside_model = focusHead;
-    bmw::focus(unitState(engine));
+    bmw::models.clear();
+    bmw::inside_model = focusUnit;
+    bmw::focus(home);
     assert(!bmw::inside_model);
-    assert(bmw::lists[model(unitState(head), list_row)].size() == unsigned(fault_limit));
-    assert(bmw::models[model(unitState(head), heading_row)] == "64 faults");
-    bmw::focus(unitState(head), false);
+    assert(list(unit_screen).size() == 1 && text(unit_screen, heading_row) == "Engine: 1 fault");
+    bmw::focus(unit_screen, false);
+}
+
+static void silentCds() {
+    bmw::focus(home);
+    const unsigned before = bmw::cds_gets;
+    for (unsigned i = 0; i < 12; ++i) fixture::tick();
+    const unsigned asked = bmw::cds_gets - before;
+    assert(asked >= 2 && asked <= 6);
 }
 
 #endif

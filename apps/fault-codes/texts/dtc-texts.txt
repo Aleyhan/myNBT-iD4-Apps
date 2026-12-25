@@ -46,7 +46,7 @@ A 24|Convertible top
 A 25|Front active roll bar
 A 26|Rear seat entertainment
 A 27|Gateway 2
-A 29|Stability control (DSC)
+A 29|Brakes (DSC)
 A 2A|Parking brake
 A 2B|Rear-axle steering
 A 2C|Parking assistant

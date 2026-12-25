@@ -6,9 +6,11 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "tools" / "build"))
 from idrive_page import build
+from lights import frames
 from page_layout import TEXTS, write
 
 
 if __name__ == "__main__":
-    build(HERE, "FaultCodes", ["entry.cpp", "page.cpp", "draw.cpp", "screen_calls.cpp", "operations.cpp",
-                              "records.cpp", "reader.cpp", "subscriptions.cpp", "timers.cpp"], TEXTS, (), layout=write)
+    build(HERE, "FaultCodes", ["entry.cpp", "page.cpp", "draw.cpp", "draw_detail.cpp", "screen_calls.cpp", "operations.cpp",
+                              "records.cpp", "result.cpp", "reader.cpp", "subscriptions.cpp", "timers.cpp"],
+          TEXTS, frames(), layout=write)

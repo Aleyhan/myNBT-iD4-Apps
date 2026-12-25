@@ -5,39 +5,46 @@
 #include <string.h>
 
 namespace faults {
-void Page::startRead(uint64_t now) {
+void Page::startRead(Kind kind, uint64_t now) {
     if (reader_.running()) {
-        journal::say("scan ignored action=read reason=reader_running op=%llu",
+        journal::say("scan ignored action=%s reason=reader_running op=%llu", kindName(kind),
                      (unsigned long long)reader_.operation.id);
         return;
     }
-    detail_origin_ = 0;
-    show_units_ = false;
-    memset(units_, 0, sizeof units_);
+    memset(&shown_, 0, sizeof shown_);
+    overview_ = Overview();
+    place_ = Overview::no_row;
     forgetLists();
-    for (unsigned i = 0; i < all; ++i) permission_.read(Unit(i), missing, false, 0);
-    const bool started = reader_.start(read_memory, all, now);
-    strcpy(read_line_, started ? "Starting diagnostic reader ..." : "Could not start the diagnostic reader.");
-    journal::launch(reader_.operation, read_memory, all, started);
+    permission_.forget();
+    const bool started = reader_.start(kind, kNoUnit, now);
+    strcpy(read_line_, started ? "Starting ..." : "Could not start the diagnostic reader.");
+    journal::launch(reader_.operation, kind, kNoUnit, started);
 }
 
-void Page::startClear(Unit unit, uint64_t now) {
-    char* message = clear_line_[unit];
+void Page::startClear(uint64_t now) {
+    const unsigned unit = place_ >= 0 ? shown_.unit[place_].address : unsigned(kNoUnit);
     const char* blocked = permission_.take(unit, now, reader_.running());
+    clear_id_ = 0;
     if (blocked) {
-        strcpy(message, blocked);
+        strcpy(clear_line_, blocked);
         journal::blocked(unit, blocked);
     } else if (!reader_.start(clear_memory, unit, now, permission_.until())) {
-        strcpy(message, "Could not start the diagnostic reader.");
+        strcpy(clear_line_, "Could not start the diagnostic reader.");
         journal::launch(reader_.operation, clear_memory, unit, false);
     } else {
         permission_.started(unit, now);
-        detail_origin_ = 0;
-        memset(&units_[unit], 0, sizeof units_[unit]);
-        forgetLists();
-        strcpy(message, "Starting diagnostic reader ...");
+        clear_id_ = reader_.operation.id;
+        fault_ = -1;
+        strcpy(clear_line_, "Starting ...");
         journal::launch(reader_.operation, clear_memory, unit, true);
     }
+}
+
+// the driver went to another screen of iDrive: its other pages may need the control units now
+void Page::leaveApp(uint64_t now) {
+    if (focused_ || now < left_ + absence_ms || !reader_.abandon()) return;
+    strcpy(read_line_, "Reading stopped.");
+    journal::say("scan stopped op=%llu reason=left_the_page", (unsigned long long)reader_.operation.id);
 }
 
 static const char unknown_clear[] = "Clear outcome unknown. Read again before clearing.";
@@ -48,51 +55,46 @@ static void clearOutcome(char* message, size_t capacity, const Result& result) {
     else if (!strcmp(outcome, "unknown") || !strcmp(outcome, "no-reply"))
         snprintf(message, capacity, "%s", unknown_clear);
     else if (!strcmp(outcome, "blocked-late")) snprintf(message, capacity, "Clear not sent: took too long.");
+    else if (!strcmp(outcome, "blocked-busy")) snprintf(message, capacity, "Not sent: another app uses the link.");
     else if (!strncmp(outcome, "refused-", 8)) snprintf(message, capacity, "Clear refused (%s).", outcome + 8);
     else if (!strncmp(outcome, "blocked-", 8)) snprintf(message, capacity, "Clear blocked (%s).", outcome + 8);
     else snprintf(message, capacity, "Clear outcome unavailable.");
 }
 
+void Page::take(const Operation& operation, const Result& result) {
+    if (operation.kind == clear_memory) shown_.replace(result, operation.unit);
+    else {
+        shown_ = result;
+        place_ = Overview::no_row;
+        if (result.ending == done) permission_.read(result, reader_.started());
+    }
+    overview_ = Overview(shown_);
+    forgetLists();
+}
+
 void Page::apply(ReaderEvent event) {
     const Operation& operation = reader_.operation;
     const Result& result = reader_.result;
-    const bool read = operation.kind == read_memory;
-    char* message = read ? read_line_ : clear_line_[operation.unit];
+    const bool read = operation.kind != clear_memory;
+    // the answer to an earlier clear says nothing about the attempt on the screen
+    char unseen[sizeof clear_line_];
+    char* message = read ? read_line_ : operation.id == clear_id_ ? clear_line_ : unseen;
     const size_t capacity = sizeof read_line_;
     const uint64_t now = page_runtime::now_ms(), elapsed = now > reader_.started() ? now - reader_.started() : 0;
-    switch (event) {
-    case timed_out:
-        strcpy(message, read ? "The reader did not finish within 120 seconds." : unknown_clear);
-        journal::unresolved(operation, "page_timeout", elapsed);
+    if (event != result_ready) {
+        const bool late = event == timed_out;
+        strcpy(message, !read ? unknown_clear : late ? "The reader did not finish in time."
+                                                     : "No complete result from the diagnostic reader.");
+        journal::unresolved(operation, late ? "page_timeout" : "no_valid_result", elapsed);
         return;
-    case invalid_result:
-        strcpy(message, read ? "No complete result from the diagnostic reader." : unknown_clear);
-        journal::unresolved(operation, "no_valid_result", elapsed);
-        return;
-    default:
-        journal::result(operation, result, elapsed);
     }
-    if (result.ending == locked) strcpy(message, "The diagnostic reader is busy.");
-    else if (result.ending == failed)
-        snprintf(message, capacity, "Diagnostic operation failed (%s).", result.reason);
+    journal::result(operation, result, elapsed);
+    if (!read && *result.outcome) clearOutcome(message, capacity, result);
+    else if (result.ending == locked) strcpy(message, "Another app uses the diagnostic link. Try again.");
+    else if (result.ending == failed && !strcmp(result.reason, "link"))
+        strcpy(message, "The head unit has no link to the other units.");
+    else if (result.ending == failed) snprintf(message, capacity, "Diagnostic operation failed (%s).", result.reason);
     else message[0] = 0;
-    if (!read && *result.outcome) {
-        char outcome[96];
-        clearOutcome(outcome, sizeof outcome, result);
-        if (*message) {
-            char fallback[sizeof read_line_];
-            strcpy(fallback, message);
-            snprintf(message, capacity, "%s %.63s", outcome, fallback);
-        } else strcpy(message, outcome);
-    }
-    if (read) show_units_ = true;
-    forgetLists();
-    for (unsigned i = 0; i < all; ++i) {
-        if (!read && i != unsigned(operation.unit)) continue;
-        units_[i] = result.units[i];
-        if (read && result.ending == done) {
-            permission_.read(Unit(i), units_[i].state, units_[i].identified, reader_.started());
-        }
-    }
+    take(operation, result);
 }
 }

@@ -12,7 +12,8 @@
 #include <string>
 
 namespace fixture {
-static unsigned reads, clears, polls, revokes;
+static unsigned reads, clears, polls, revokes, abandoned, operation, unit;
+static faults::Kind kind;
 static const char* result_text;
 static const char* progress_text;
 static faults::ReaderEvent next_event;
@@ -24,6 +25,7 @@ class Bundle {};
 static std::map<unsigned, FocusHandler> states, actions;
 static std::map<unsigned, std::string> models;
 static std::map<unsigned, bool> visibility;
+static std::map<unsigned, unsigned> images;
 static CdsDelegate cds[2];
 
 PluginApp::PluginApp(IDispatcher&, BasicString<char>, const Bundle&, const Bundle&) {}
@@ -51,6 +53,13 @@ void PluginApp::triggerEvent(unsigned, const Parcel&) {}
 bool PluginApp::updateModel(unsigned model, const char* text) {
     duringModel();
     models[model] = text;
+    return true;
+}
+
+ImageID::ImageID(unsigned id) : words_() { words_[0] = id; }
+bool PluginApp::updateModel(unsigned model, const ImageID& image) {
+    duringModel();
+    memcpy(&images[model], &image, sizeof(unsigned));
     return true;
 }
 
@@ -100,51 +109,5 @@ static void send(unsigned id, const char* text) {
 }
 }
 
-namespace faults {
-Reader::Reader(uint64_t) : operation(), result(), child_(0), started_(0), expired_(false) {}
-
-bool Reader::start(Kind kind, Unit unit, uint64_t now, uint64_t until) {
-    assert(!running() && (kind == read_memory || (until > now && until <= now + 2000)));
-    ++(kind == read_memory ? fixture::reads : fixture::clears);
-    const Operation next = {operation.id + 1, kind, unit, until};
-    operation = next;
-    started_ = now;
-    child_ = 1;
-    return true;
-}
-void Reader::revoke(uint64_t now) {
-    fixture::revokes += running() && operation.kind == clear_memory && now <= operation.until + 50;
-}
-static FILE* record(const char* text) {
-    FILE* file = tmpfile();
-    assert(file && fputs(text, file) >= 0);
-    rewind(file);
-    return file;
-}
-
-ReaderEvent Reader::poll(uint64_t) {
-    ++fixture::polls;
-    if (fixture::next_event != unchanged) {
-        child_ = 0;
-        const ReaderEvent event = fixture::next_event;
-        fixture::next_event = unchanged;
-        return event;
-    }
-    if (!running() || !fixture::result_text) return unchanged;
-    child_ = 0;
-    FILE* file = record(fixture::result_text);
-    fixture::result_text = 0;
-    const bool valid = parseResult(file, operation, result);
-    fclose(file);
-    return valid ? result_ready : invalid_result;
-}
-
-bool Reader::progress(Progress& out) const {
-    if (!running() || !fixture::progress_text) return false;
-    FILE* file = record(fixture::progress_text);
-    const bool valid = parseProgress(file, operation.id, out);
-    fclose(file);
-    return valid;
-}
-}
+#include "apps/fault-codes/page/test_page_reader.hpp"
 #endif

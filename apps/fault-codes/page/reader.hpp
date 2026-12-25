@@ -12,9 +12,11 @@ enum ReaderEvent { unchanged, timed_out, invalid_result, result_ready };
 class Reader {
 public:
     explicit Reader(uint64_t seed);
-    bool start(Kind kind, Unit unit, uint64_t now, uint64_t until = 0);
+    bool start(Kind kind, unsigned unit, uint64_t now, uint64_t until = 0);
     // a clear still waiting to be sent stops at once when the car moves or the page closes
     void revoke(uint64_t now);
+    // ends a read or a search, whose result nobody waits for any more; a clear is left alone
+    bool abandon();
     ReaderEvent poll(uint64_t now);
     bool progress(Progress& out) const;
     uint64_t started() const { return started_; }

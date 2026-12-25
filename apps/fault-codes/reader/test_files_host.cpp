@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // host tests for lock ownership, exact text matching and RAM record bytes
 #include "apps/fault-codes/reader/files.hpp"
-#include "apps/fault-codes/reader/texts.hpp"
+#include "apps/fault-codes/reader/units.hpp"
 #include <assert.h>
 #include <fstream>
 #include <iterator>
@@ -39,7 +39,7 @@ void lockBusy() {
         const Operation op = reading();
         assert(lockReader("reader.lock", started_ms + 550, busy, &op, "progress") < 0 && busy);
         assert(nowMs() - started_ms >= 550);
-        assert(bytes("progress") == "op 005 12 waiting-lock\n");
+        assert(bytes("progress") == "op 005 - waiting-lock 0 0\n");
         Operation clear = op;
         clear.action = "clear";
         const Millis clear_ms = nowMs();
@@ -71,47 +71,59 @@ void lockReleased() {
     }
     const Millis deadline_ms = nowMs() + 2000;
     while (access("progress", F_OK) && nowMs() < deadline_ms) usleep(1000);
-    assert(bytes("progress") == "op 005 12 waiting-lock\n");
+    assert(bytes("progress") == "op 005 - waiting-lock 0 0\n");
     assert(!close(fd));
     int status;
     assert(waitpid(child, &status, 0) == child && WIFEXITED(status) && !WEXITSTATUS(status));
 }
 
+Readings one(unsigned unit, const Reply& reply) { return Readings(1, Reading(unit, reply)); }
+
 void exactTexts(const char* source) {
     const uint8_t list[] = {0x59, 2, 0xFF, 0x18, 0, 1, 0xAD, 0x00, 0, 2, 0x2C};
-    Reply reply = decode(Request(kRead), list, sizeof list, true);
-    assert(lookup(source, kEngine, reply, nowMs() + 1000)[0x180001] == "Catalytic converter not cleaning well enough");
-    assert(lookup(source, kHead, reply, nowMs() + 1000)[0x180001].empty());
+    const Reply reply = decode(Request(kRead), list, sizeof list, true);
+    const Texts engine(source, one(kEngine, reply), nowMs() + 1000);
+    assert(engine.fault(kEngine, 0x180001) == "Catalytic converter not cleaning well enough");
+    assert(engine.fault(kHead, 0x180001).empty() && engine.name(kEngine) == "Engine");
+    assert(engine.name(0x00) == "Junction box" && engine.name(0x03) == "Unit 03");
 
-    const std::string dictionary = "U 12 00ABCD dmeA\r\nU 12 00ABCE dmeB\r\n"
-        "C 63 180001|wrong unit\r\nC 12,13 180001|shared\r\n"
-        "C dmeA 180001|A\t" + std::string(130, 'x') + "\r\nC dmeB 000002|B\r\n";
+    const std::string dictionary = "A 63|" + std::string(60, 'n') + "\r\nC 63 180001|head\r\nC 12,13 180001|A\t" +
+        std::string(130, 'x') + "\r\nC 12 180001|second\nC 12;13 000002|damaged\nC 1 000002|damaged\nA 12\n";
     assert(publish("dtc-texts.txt", dictionary));
-    const char* indices[] = {"00ABCD", "00ABCE", "00ABCF"};
-    for (unsigned i = 0; i < 3; ++i) {
-        std::copy(indices[i], indices[i] + 7, reply.variant);
-        const Texts texts = lookup("dtc-texts.txt", kEngine, reply, nowMs() + 1000);
-        assert(texts.at(0x180001) == (i ? "shared" : "A " + std::string(118, 'x')));
-        assert(texts.at(2) == (i == 1 ? "B" : ""));
-    }
+    Readings both = one(kEngine, reply);
+    both.push_back(Reading(kHead, reply));
+    const Texts texts("dtc-texts.txt", both, nowMs() + 1000);
+    assert(texts.fault(kEngine, 0x180001) == "A " + std::string(118, 'x'));
+    assert(texts.fault(kHead, 0x180001) == "head" && texts.fault(kEngine, 2).empty());
+    assert(texts.name(kHead) == std::string(40, 'n') && texts.name(kEngine) == "Unit 12");
     assert(!unlink("dtc-texts.txt"));
+}
+
+void unitFile() {
+    assert(loadUnits("units").empty());
+    Units units(1, 0x00);
+    addUnits(units, everyAddress());
+    assert(units.size() == everyAddress().size() && units[0] == 0 && units[1] == kEngine);
+    assert(saveUnits("units", units) && loadUnits("units") == units);
+    assert(publish("units", "units 1\n12\nF4\n") && loadUnits("units").empty());
+    assert(publish("units", "12\n") && loadUnits("units").empty());
+    assert(clearable(0x29) && clearable(kHead) && !clearable(0x01) && !clearable(0x30) && !clearable(kNoUnit));
 }
 
 void records() {
     Operation op = reading();
-    assert(progress("progress", op, 0, "identifying"));
-    assert(bytes("progress") == "op 005 - identifying\n");
-    assert(progress("progress", op, kHead, "reading"));
-    assert(bytes("progress") == "op 005 63 reading\n");
+    assert(progress("progress", op, 0, "reading", 3, 31));
+    assert(bytes("progress") == "op 005 00 reading 3 31\n");
     const uint8_t list[] = {0x59, 2, 0xFF, 0x18, 0, 1, 0xAD, 0};
     Reply reply = decode(Request(kRead), list, sizeof list, true);
     reply.total += 64;
     memcpy(reply.variant, "00ABCD", sizeof reply.variant);
-    const std::string result = op.header() + unitRecord(kEngine, reply, ".", nowMs() + 1000) +
-                               unitRecord(kHead, Reply(kNoReply), ".", nowMs() + 1000) + "end done\n";
+    const Texts none;
+    const std::string result = op.header() + unitRecord(Reading(kEngine, reply), none) +
+                               unitRecord(Reading(kHead, Reply(kNoReply)), none) + "end done\n";
     assert(publish("result", result));
-    assert(bytes("result") == "fault-codes 1\nop 005 read all\nunit 12 incomplete 1 00ABCD\n"
-                              "fault 12 180001 AD \nmore 12 64\nunit 63 no-reply 0 -\nend done\n");
+    assert(bytes("result") == "fault-codes 2\nop 005 read all\nunit 12 incomplete 1 1 FF 00ABCD Unit 12\n"
+                              "fault 12 180001 AD \nmore 12 64\nunit 63 no-reply 0 0 00 - Unit 63\nend done\n");
     assert(clearRecord(kEngine, Reply(kOk)) == "clear 12 cleared\n");
     assert(clearRecord(kHead, negative(0x33, 3, kRefused)) == "clear 63 refused-33\n");
     assert(clearRecord(kEngine, negative(0x22, 5, kRoutineRefused)) == "clear 12 blocked-routine-22\n");
@@ -133,5 +145,6 @@ int main(int argc, char** argv) {
     lockBusy();
     lockReleased();
     exactTexts(argv[1]);
+    unitFile();
     records();
 }

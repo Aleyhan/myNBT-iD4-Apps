@@ -42,10 +42,11 @@ bool publish(const char* path, const std::string& record) {
     return false;
 }
 
-bool progress(const char* path, const Operation& op, unsigned unit, const char* step) {
-    char address[3] = "-";
-    if (unit) snprintf(address, sizeof address, "%02X", unit);
-    return publish(path, "op " + op.id + " " + address + " " + step + "\n");
+bool progress(const char* path, const Operation& op, unsigned unit, const char* step, unsigned done, unsigned total) {
+    char address[4] = "-", count[32];
+    if (unit <= kLastUnit) snprintf(address, sizeof address, "%02X", unit);
+    snprintf(count, sizeof count, " %u %u\n", done, total);
+    return publish(path, "op " + op.id + " " + address + " " + step + count);
 }
 
 int lockReader(const char* path, Millis deadline_ms, bool& busy, const Operation* op, const char* progress_path) {
@@ -61,7 +62,7 @@ int lockReader(const char* path, Millis deadline_ms, bool& busy, const Operation
         if (errno == EINTR) continue;
         if (errno != EACCES && errno != EAGAIN) { contended = false; break; }
         if (clear) { busy = true; break; }
-        if (!contended && op && progress_path) progress(progress_path, *op, kEngine, "waiting-lock");
+        if (!contended && op && progress_path) progress(progress_path, *op, kNoUnit, "waiting-lock");
         contended = true;
         sleepUntil(std::min(deadline_ms, now_ms + kLockRetryMs));
     }

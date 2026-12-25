@@ -9,7 +9,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SOURCES = ("main.cpp", "scan.cpp", "protocol.cpp", "most_wire.cpp", "most_transport.cpp", "most_callbacks.cpp",
-           "hsfz.cpp", "files.cpp", "records.cpp", "texts.cpp")
+           "hsfz.cpp", "files.cpp", "records.cpp", "texts.cpp", "units.cpp")
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools/build"))
 import qnx_toolchain as qnx

@@ -17,6 +17,7 @@ public:
 
 private:
     static void* worker(void* self);
+    static bool mayLeave();
     static void registry(uint32_t id, const uint8_t* p, uint32_t size, void* self);
     static void link(most::LinkState state, void* self);
     static void receive(const most::View& m, most::MsgClass kind, void* self);

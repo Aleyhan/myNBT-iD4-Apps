@@ -69,7 +69,7 @@ Reply Hsfz::ask(const Request& req, Millis deadline_ms, Millis started_ms) {
         disconnect();
         return Reply(clear && clearLate(started_ms, nowMs()) ? kLate : kLink);
     }
-    ReplyWindow window(nowMs(), deadline_ms);
+    ReplyWindow window(nowMs(), deadline_ms, req.wait_ms);
     uint8_t frame[12] = {0, 0, 0, uint8_t(req.size + 2), 0, kData, kTester, kHead};
     std::copy(req.bytes, req.bytes + req.size, frame + 8);
     Reply reply(kLink);

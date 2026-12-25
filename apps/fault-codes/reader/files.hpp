@@ -3,8 +3,7 @@
 #ifndef FAULTS_FILES_HPP
 #define FAULTS_FILES_HPP
 
-#include "apps/fault-codes/reader/timing.hpp"
-#include <string>
+#include "apps/fault-codes/reader/texts.hpp"
 
 namespace faults {
 
@@ -15,18 +14,20 @@ struct Operation {
     unsigned unit;
     // a clear: the page's monotonic deadline for sending it, from the press and the stationary readings
     Millis until_ms;
-    Operation() : unit(0), until_ms(-1) {}
+    Operation() : unit(kNoUnit), until_ms(-1) {}
     bool clear() const { return action == "clear"; }
+    bool search() const { return action == "search"; }
     std::string header() const;
 };
 
 bool publish(const char* path, const std::string& record);
-bool progress(const char* path, const Operation& op, unsigned unit, const char* step);
+bool progress(const char* path, const Operation& op, unsigned unit, const char* step, unsigned done = 0,
+              unsigned total = 0);
 int lockReader(const char* path, Millis deadline_ms, bool& busy,
                const Operation* op = NULL, const char* progress_path = NULL);
 std::string outcome(const Reply& reply, bool clearing);
 std::string clearRecord(unsigned unit, const Reply& reply);
-std::string unitRecord(unsigned unit, const Reply& reply, const std::string& folder, Millis deadline_ms);
+std::string unitRecord(const Reading& reading, const Texts& texts);
 void logReply(const char* path, const Operation& op, unsigned unit, unsigned service,
               Millis start_ms, const Reply& reply);
 

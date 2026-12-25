@@ -11,8 +11,9 @@
 namespace faults {
 
 typedef long long Millis;
-enum { kReplyMs = 2000, kPendingMs = 5000, kSpacingMs = 250, kReadMs = 60000,
-       kClearSendMs = 2000, kClearMs = 30000, kWatchdogMs = 90000 };
+// kSpareMs: from the end of an operation's time until the watchdog ends the process
+enum { kPendingMs = 5000, kSpacingMs = 250, kReadMs = 240000, kClearSendMs = 2000, kClearMs = 30000,
+       kSpareMs = 30000 };
 
 inline Millis nowMs() {
     struct timespec time;
@@ -34,8 +35,8 @@ inline void sleepUntil(Millis end_ms) {
 
 class ReplyWindow {
 public:
-    ReplyWindow(Millis start_ms, Millis stop_ms)
-        : stop_ms_(stop_ms), due_ms_(std::min(start_ms + kReplyMs, stop_ms)), pending_(false) {}
+    ReplyWindow(Millis start_ms, Millis stop_ms, unsigned wait_ms = kReplyMs)
+        : stop_ms_(stop_ms), due_ms_(std::min(start_ms + wait_ms, stop_ms)), pending_(false) {}
     Millis due() const { return due_ms_; }
     bool advance(const Reply& reply, Millis at_ms) {
         if (reply.state != kPending || at_ms >= due_ms_) return false;

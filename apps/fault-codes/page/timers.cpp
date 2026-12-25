@@ -79,6 +79,7 @@ void Page::dispatch(unsigned slot) {
     ++timer_;
     const ReaderEvent event = reader_.poll(page_runtime::now_ms());
     if (event != unchanged) apply(event);
+    leaveApp(page_runtime::now_ms());
     const bool request = focused_ != 0;
     if (request) draw();
     // drawing lets go of the lock, so the page may have closed or lost focus meanwhile

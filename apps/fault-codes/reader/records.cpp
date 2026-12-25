@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // format the fault memory page's result records
 #include "apps/fault-codes/reader/files.hpp"
-#include "apps/fault-codes/reader/texts.hpp"
 #include <stdio.h>
 
 namespace faults {
@@ -16,7 +15,7 @@ std::string withNrc(const char* prefix, unsigned nrc) {
 }
 
 std::string Operation::header() const {
-    return "fault-codes 1\nop " + id + " " + action + " " + target + "\n";
+    return "fault-codes 2\nop " + id + " " + action + " " + target + "\n";
 }
 
 std::string outcome(const Reply& reply, bool clearing) {
@@ -38,19 +37,17 @@ std::string clearRecord(unsigned unit, const Reply& reply) {
     return prefix + outcome(reply, true) + "\n";
 }
 
-std::string unitRecord(unsigned unit, const Reply& reply, const std::string& folder, Millis deadline_ms) {
+std::string unitRecord(const Reading& reading, const Texts& texts) {
+    const unsigned unit = reading.unit;
+    const Reply& reply = reading.reply;
     char line[96];
-    const Texts texts = lookup(folder + "/dtc-texts.txt", unit, reply, deadline_ms);
-    snprintf(line, sizeof line, "unit %02X %s %u %s\n", unit, outcome(reply, false).c_str(),
-             unsigned(reply.faults.size()), reply.variant[0] ? reply.variant : "-");
-    std::string record = line;
+    snprintf(line, sizeof line, "unit %02X %s %u %u %02X %s ", unit, outcome(reply, false).c_str(),
+             unsigned(reply.faults.size()), reply.present, reply.available, reply.variant[0] ? reply.variant : "-");
+    std::string record = line + texts.name(unit) + "\n";
     for (size_t i = 0; i < reply.faults.size(); ++i) {
         const Fault& fault = reply.faults[i];
         snprintf(line, sizeof line, "fault %02X %06X %02X ", unit, fault.code, fault.status);
-        const Texts::const_iterator description = texts.find(fault.code);
-        record += line;
-        if (description != texts.end()) record += description->second;
-        record += '\n';
+        record += line + texts.fault(unit, fault.code) + "\n";
     }
     if (reply.total > reply.faults.size()) {
         snprintf(line, sizeof line, "more %02X %u\n", unit, reply.total - unsigned(reply.faults.size()));

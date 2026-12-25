@@ -14,7 +14,8 @@ template<class Value> bool Page::send(unsigned id, const Value& value, bool& ok)
     pthread_mutex_lock(&lock_);
     return visit == visit_ && !closing_;
 }
-template bool Page::send(unsigned, const bmw::DataTable<1>&, bool&);
+template bool Page::send(unsigned, const bmw::DataTableBase&, bool&);
+template bool Page::send(unsigned, const bmw::ImageID&, bool&);
 
 bool Page::property(unsigned id, unsigned key, const bmw::Parcel& value) {
     const unsigned visit = visit_;
@@ -26,15 +27,40 @@ bool Page::property(unsigned id, unsigned key, const bmw::Parcel& value) {
 
 // false when the visit ended during the call
 bool Page::row(unsigned state, unsigned index, const char* text, bool hide_empty) {
-    if (drawn_[index] && !strcmp(shown_[index], text)) return true;
+    if (drawn_[index] && !strcmp(texts_[index], text)) return true;
     bool ok = false;
     if (!send(model(state, index), text, ok)) return false;
     drawn_[index] = ok;
-    if (ok) snprintf(shown_[index], sizeof shown_[index], "%s", text);
-    if (!hide_empty) return true;
+    if (ok) snprintf(texts_[index], sizeof texts_[index], "%s", text);
+    return !hide_empty || reveal(state, index, *text != 0);
+}
+
+bool Page::reveal(unsigned state, unsigned index, bool visible) {
     static bmw::Parcel show(true), hide(false);
-    return property(component(state, index), 3, *text ? show : hide) &&
-           property(component(state, index), 1, *text ? show : hide);
+    return property(component(state, index), 3, visible ? show : hide) &&
+           property(component(state, index), 1, visible ? show : hide);
+}
+
+// a button has a fixed text, so only its state is kept
+bool Page::button(unsigned state, unsigned index, bool visible) {
+    if (drawn_[index] && (*texts_[index] != 0) == visible) return true;
+    if (!reveal(state, index, visible)) return false;
+    drawn_[index] = true;
+    strcpy(texts_[index], visible ? "shown" : "");
+    return true;
+}
+
+void Page::forgetLists() {
+    listed_ = false;
+    ++lists_;
+}
+
+bool Page::drawList(unsigned state, const bmw::DataTableBase& rows) {
+    const unsigned lists = lists_;
+    bool ok = false;
+    if (!send(model(state, list_row), rows, ok)) return false;
+    listed_ = ok && lists == lists_;
+    return true;
 }
 
 // a second caller only asks for another pass, which the drawing thread makes for the screen focused by then
@@ -47,9 +73,10 @@ void Page::draw() {
     do {
         again_ = false;
         if (focused_ == home) drawHome(focused_);
-        else if (isUnit(focused_)) drawUnit(focused_);
+        else if (focused_ == unit_screen) drawUnit(focused_);
+        else if (focused_ == confirm_screen) drawConfirm(focused_);
         else if (focused_ == detail) drawDetail(focused_);
-        else if (isResult(focused_)) drawResult(focused_);
+        else if (focused_ == result_screen) drawResult(focused_);
     } while (again_ && !closing_);
     drawing_ = false;
 }

@@ -1,125 +1,127 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// native string models for summaries and clear results, and Richtext lists for faults and their details
+// what each screen says: iDrive wraps the rows of its Richtext lists, so whole descriptions are shown
 #include "apps/fault-codes/page/page.hpp"
 #include "platform/idrive/data_table.hpp"
-#include <ctype.h>
 #include <string.h>
 
 namespace faults {
-static void summary(const UnitResult& entry, char* text, size_t capacity) {
-    switch (entry.state) {
-    case ok:
-        if (entry.omitted) snprintf(text, capacity, "%u faults shown, %u more", entry.count, entry.omitted);
-        else if (entry.count) snprintf(text, capacity, "%u %s", entry.count, entry.count == 1 ? "fault" : "faults");
-        else snprintf(text, capacity, "no pending or confirmed faults");
-        break;
-    case no_reply: snprintf(text, capacity, "no reply"); break;
-    case refused: snprintf(text, capacity, "refused (%s)", entry.refusal); break;
-    case incomplete: snprintf(text, capacity, "incomplete response (%u listed)", entry.count); break;
-    case busy: snprintf(text, capacity, "diagnostic reader busy"); break;
-    default: snprintf(text, capacity, "no reading");
+static const char* plural(unsigned count, const char* one, const char* many) { return count == 1 ? one : many; }
+
+static void summary(const Result& result, unsigned place, char* text, size_t capacity) {
+    const UnitResult& unit = result.unit[place];
+    const unsigned count = unit.count + unit.omitted;
+    switch (unit.state) {
+    case no_reply: snprintf(text, capacity, "no reply"); return;
+    case refused: snprintf(text, capacity, "refused to answer (%s)", unit.refusal); return;
+    case busy: snprintf(text, capacity, "not read"); return;
+    default: break;
+    }
+    if (!count) snprintf(text, capacity, unit.state == ok ? "no faults" : "incomplete answer");
+    else {
+        const int used = snprintf(text, capacity, "%u %s%s", count, plural(count, "fault", "faults"),
+                                  unit.state == incomplete ? " or more" : "");
+        if (unit.present && size_t(used) < capacity)
+            snprintf(text + used, capacity - used, ", %u present", unit.present);
     }
 }
 
-static void progressLine(const Progress& progress, char* text, size_t capacity) {
+static void progressLine(const Progress& progress, const Result& result, char* text, size_t capacity) {
     static const char* const steps[] = {
-        "Waiting for diagnostic reader ...", "Identifying", "Reading", "Clearing", "Reading again"
+        "Waiting for the diagnostic link ...", "Asking the car for its control units ...", "", "", "Clearing ...",
+        "Reading again ..."
     };
-    if (progress.step == waiting_lock || progress.unit == all) {
-        snprintf(text, capacity, "%s%s", steps[progress.step], progress.step == waiting_lock ? "" : " ...");
-        return;
-    }
-    char unit[32];
-    snprintf(unit, sizeof unit, "%s", unitName(progress.unit));
-    unit[0] = char(tolower(unit[0]));
-    snprintf(text, capacity, "%s %s ...", steps[progress.step], unit);
+    if (progress.step != reading && progress.step != identifying) snprintf(text, capacity, "%s", steps[progress.step]);
+    else if (progress.total) snprintf(text, capacity, "Reading %u of %u ...", progress.done + 1, progress.total);
+    else snprintf(text, capacity, result.units ? "Reading again ..." : "Reading ...");
 }
 
-static const char* description(const Fault& fault) {
-    return fault.text[0] ? fault.text : "Description unavailable";
-}
+static const char* description(const Fault& fault) { return fault.text[0] ? fault.text : "Description unavailable"; }
+static const char* presence(const Fault& fault) { return fault.status & 1 ? "Present" : "Stored"; }
 
 bool Page::drawHome(unsigned state) {
-    char text[160];
-    for (unsigned i = 0; i < all; ++i) {
-        char status[96];
-        summary(units_[i], status, sizeof status);
-        snprintf(text, sizeof text, "%s  %s", unitName(Unit(i)), status);
-        if (!row(state, i + 1, show_units_ ? text : "", true)) return false;
-    }
+    char text[160] = "";
     Progress progress;
-    if (reader_.operation.kind == read_memory && reader_.progress(progress)) progressLine(progress, text, sizeof text);
-    else snprintf(text, sizeof text, "%s", read_line_);
-    return row(state, 3, text, true);
+    if (reader_.running() && reader_.operation.kind != clear_memory && reader_.progress(progress))
+        progressLine(progress, shown_, text, sizeof text);
+    else if (*read_line_) snprintf(text, sizeof text, "%s", read_line_);
+    else if (overview_.faulty) {
+        snprintf(text, sizeof text, "%u%s %s in %u of %u units", overview_.faults, overview_.partial ? "+" : "",
+                 plural(overview_.faults, "fault", "faults"), overview_.faulty, shown_.units);
+    } else if (shown_.units) snprintf(text, sizeof text, "No faults in %u units", overview_.clean);
+    if (!row(state, heading_row, text, true)) return false;
+    if (!button(state, search_row, shown_.units && !reader_.running())) return false;
+    if (!listed_) {
+        bmw::DataTable<1> rows;
+        for (unsigned i = 0; i < overview_.rows; ++i) {
+            const int place = overview_.unit(int(i));
+            char status[64];
+            if (place >= 0) summary(shown_, unsigned(place), status, sizeof status);
+            // beside the car a unit with present faults takes two lines, broken after its count
+            char* comma = place >= 0 ? strstr(status, ", ") : 0;
+            if (comma) comma[0] = '\n', memmove(comma + 1, comma + 2, strlen(comma + 1));
+            if (place >= 0) snprintf(text, sizeof text, "%s: %s", shown_.unit[place].name, status);
+            else snprintf(text, sizeof text, "%u %s without faults", overview_.clean,
+                          plural(overview_.clean, "unit", "units"));
+            rows.put(i, 0, text);
+        }
+        if (!drawList(state, rows)) return false;
+    }
+    return drawLights();
 }
 
-void Page::forgetLists() {
-    memset(listed_, 0, sizeof listed_);
-    detailed_ = false;
-    ++lists_;
+bool Page::drawLights() {
+    Light shown[zones];
+    light(shown_, shown);
+    for (unsigned i = 0; i < zones; ++i) {
+        if (lit_[i] == int(shown[i])) continue;
+        bool ok = false;
+        if (!send(first_light + i, bmw::ImageID(light_images + shown[i]), ok)) return false;
+        lit_[i] = ok ? int(shown[i]) : -1;
+    }
+    return true;
 }
 
 bool Page::drawUnit(unsigned state) {
-    const Unit unit = stateUnit(state, unit_base);
-    const UnitResult& entry = units_[unit];
-    char text[160];
-    if (!listed_[unit]) {
-        // iDrive wraps each row of a Richtext list, so the whole description is shown
-        bmw::DataTable<1> rows;
-        for (unsigned i = 0; i < entry.count && i < unsigned(fault_limit); ++i) {
-            const Fault& fault = entry.faults[i];
-            snprintf(text, sizeof text, "%s %s. %s", fault.code, description(fault), presence(fault.status));
-            rows.put(i, 0, text);
+    char text[160] = "Not read", notice[160] = "", status[64];
+    bmw::DataTable<1> rows;
+    const UnitResult* unit = place_ >= 0 ? &shown_.unit[place_] : 0;
+    if (unit) {
+        summary(shown_, unsigned(place_), status, sizeof status);
+        snprintf(text, sizeof text, "%s: %s", unit->name, status);
+        for (unsigned i = 0; !listed_ && i < unit->count; ++i) {
+            const Fault& fault = shown_.fault[unit->first + i];
+            char line[160];
+            snprintf(line, sizeof line, "%s %s. %s", fault.code, description(fault), presence(fault));
+            rows.put(i, 0, line);
         }
-        const unsigned lists = lists_;
-        bool ok = false;
-        if (!send(model(state, list_row), rows, ok)) return false;
-        listed_[unit] = ok && lists == lists_;
+        if (unit->omitted) snprintf(notice, sizeof notice, "%u of them are not listed.", unit->omitted);
+        else if (!clearable(unit->address) && unit->count) strcpy(notice, "Have these cleared by a workshop.");
+    } else if (place_ == Overview::clean_row) {
+        snprintf(text, sizeof text, "%u %s without faults", overview_.clean, plural(overview_.clean, "unit", "units"));
+        for (unsigned i = 0, n = 0; !listed_ && i < shown_.units; ++i)
+            if (Overview::isClean(shown_, i)) rows.put(n++, 0, shown_.unit[i].name);
     }
-    summary(entry, text, sizeof text);
-    if (!row(state, heading_row, text)) return false;
-    if (entry.omitted) snprintf(text, sizeof text, "%u additional faults were omitted by the reader.", entry.omitted);
-    else text[0] = 0;
-    return row(state, notice_row, text, true);
+    if (!listed_ && !drawList(state, rows)) return false;
+    const bool clear = unit && unit->state == ok && unit->count && clearable(unit->address);
+    return row(state, heading_row, text) && row(state, notice_row, notice, true) && button(state, clear_row, clear);
+}
+
+bool Page::drawConfirm(unsigned state) {
+    return row(state, heading_row, place_ >= 0 ? shown_.unit[place_].name : "No unit");
 }
 
 bool Page::drawResult(unsigned state) {
-    const Unit unit = stateUnit(state, result_base);
-    char text[160];
+    char text[160], status[64] = "";
     Progress progress;
-    if (reader_.operation.kind == clear_memory && reader_.operation.unit == unit && reader_.progress(progress))
-        progressLine(progress, text, sizeof text);
-    else snprintf(text, sizeof text, "%s", *clear_line_[unit] ? clear_line_[unit] : "No clear request to show.");
-    if (!row(state, 0, text)) return false;
-    if (units_[unit].state) summary(units_[unit], text, sizeof text);
+    const bool own = clear_id_ && reader_.running() && reader_.operation.id == clear_id_;
+    if (own && reader_.progress(progress)) progressLine(progress, shown_, text, sizeof text);
+    else snprintf(text, sizeof text, "%s", *clear_line_ ? clear_line_ : "No clear request to show.");
+    if (!row(state, heading_row, text)) return false;
+    // the unit is named only under its own verdict
+    if (!drawn_[heading_row]) return true;
+    if (place_ >= 0 && !own) summary(shown_, unsigned(place_), status, sizeof status);
+    if (*status) snprintf(text, sizeof text, "%s: %s", shown_.unit[place_].name, status);
     else text[0] = 0;
-    return row(state, 1, text, true);
-}
-
-bool Page::drawDetail(unsigned) {
-    if (detailed_) return true;
-    const Unit unit = isUnit(detail_origin_) ? stateUnit(detail_origin_, unit_base) : all;
-    const Fault* fault = unit != all && detail_index_ < units_[unit].count ? &units_[unit].faults[detail_index_] : 0;
-    char text[512];
-    if (!fault) snprintf(text, sizeof text, "Fault unavailable");
-    else {
-        static const char* const labels[] = {
-            "Test failed now", "Pending", "Confirmed", "Failed since last clear", "Warning lamp requested"
-        };
-        static const unsigned masks[] = {1, 4, 8, 32, 128};
-        int used = snprintf(text, sizeof text, "%s  %s\n%s", fault->code, unitName(unit), description(*fault));
-        for (unsigned i = 0; i < 5 && used > 0 && unsigned(used) < sizeof text; ++i) {
-            used += snprintf(text + used, sizeof text - used, "\n%s: %s", labels[i],
-                             fault->status & masks[i] ? "Yes" : "No");
-        }
-    }
-    // one Richtext cell: iDrive wraps the description and keeps the line breaks
-    bmw::DataTable<1> lines;
-    lines.put(0, 0, text);
-    const unsigned lists = lists_;
-    bool ok = false;
-    if (!send(model(detail, list_row), lines, ok)) return false;
-    detailed_ = ok && lists == lists_;
-    return true;
+    return row(state, notice_row, text, true);
 }
 }
