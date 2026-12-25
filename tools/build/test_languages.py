@@ -57,7 +57,7 @@ class Lookup(unittest.TestCase):
     def test_numbers(self):
         self.assertEqual(pattern("17.6 of 200"), "#.# of #")
         polish = Language("pl", "fault-codes")
-        self.assertEqual(polish.say("13 faults in 6 of 14 units"), "Błędy: 13, sterowniki: 6 z 14")
+        self.assertEqual(polish.say("13 faults, 6 of 14 units"), "Błędy: 13, ster.: 6/14")
         self.assertEqual(polish.say("Engine 2"), "Silnik 2")
 
     def test_capitals_and_words_of_one_app(self):

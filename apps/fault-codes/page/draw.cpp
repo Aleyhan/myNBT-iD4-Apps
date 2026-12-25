@@ -32,7 +32,7 @@ static void summary(const Result& result, unsigned place, const char* gap, char*
 
 static void progressLine(const Progress& progress, const Result& result, char* text, size_t capacity) {
     static const char* const steps[] = {
-        "Waiting for the diagnostic link ...", "Asking the car for its control units ...", "", "", "Clearing ...",
+        "Waiting for the link ...", "Finding control units ...", "", "", "Clearing ...",
         "Reading again ..."
     };
     if (progress.step != reading && progress.step != identifying) snprintf(text, capacity, "%s", steps[progress.step]);
@@ -63,8 +63,8 @@ bool Page::drawHome(unsigned state) {
     else if (*read_line_) snprintf(text, sizeof text, "%s", read_line_);
     else if (overview_.faulty) {
         const char* const sentence = overview_.partial ?
-            plural(overview_.faults, "%u+ fault in %u of %u units", "%u+ faults in %u of %u units") :
-            plural(overview_.faults, "%u fault in %u of %u units", "%u faults in %u of %u units");
+            plural(overview_.faults, "%u+ fault, %u of %u units", "%u+ faults, %u of %u units") :
+            plural(overview_.faults, "%u fault, %u of %u units", "%u faults, %u of %u units");
         snprintf(text, sizeof text, sentence, overview_.faults, overview_.faulty, shown_.units);
     } else if (shown_.units) snprintf(text, sizeof text, "No faults in %u units", overview_.clean);
     if (!row(state, heading_row, Said(text).text, true)) return false;

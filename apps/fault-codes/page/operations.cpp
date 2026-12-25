@@ -17,7 +17,7 @@ void Page::startRead(Kind kind, uint64_t now) {
     forgetLists();
     permission_.forget();
     const bool started = reader_.start(kind, kNoUnit, now);
-    strcpy(read_line_, started ? "Starting ..." : "Could not start the diagnostic reader.");
+    strcpy(read_line_, started ? "Starting ..." : "Reading did not start.");
     journal::launch(reader_.operation, kind, kNoUnit, started);
 }
 
@@ -29,7 +29,7 @@ void Page::startClear(uint64_t now) {
         strcpy(clear_line_, blocked);
         journal::blocked(unit, blocked);
     } else if (!reader_.start(clear_memory, unit, now, permission_.until())) {
-        strcpy(clear_line_, "Could not start the diagnostic reader.");
+        strcpy(clear_line_, "Reading did not start.");
         journal::launch(reader_.operation, clear_memory, unit, false);
     } else {
         permission_.started(unit, now);
@@ -88,17 +88,17 @@ void Page::apply(ReaderEvent event) {
     const uint64_t now = page_runtime::now_ms(), elapsed = now > reader_.started() ? now - reader_.started() : 0;
     if (event != result_ready) {
         const bool late = event == timed_out;
-        strcpy(message, !read ? unknown_clear : late ? "The reader did not finish in time."
-                                                     : "No complete result from the diagnostic reader.");
+        strcpy(message, !read ? unknown_clear : late ? "Reading took too long."
+                                                     : "No complete result.");
         journal::unresolved(operation, late ? "page_timeout" : "no_valid_result", elapsed);
         return;
     }
     journal::result(operation, result, elapsed);
     if (!read && *result.outcome) clearOutcome(message, capacity, result);
-    else if (result.ending == locked) strcpy(message, "Another app uses the diagnostic link. Try again.");
+    else if (result.ending == locked) strcpy(message, "Link in use. Try again.");
     else if (result.ending == failed && !strcmp(result.reason, "link"))
-        strcpy(message, "The head unit has no link to the other units.");
-    else if (result.ending == failed) failure(message, capacity, "Diagnostic operation failed", result.reason);
+        strcpy(message, "No link to the units.");
+    else if (result.ending == failed) failure(message, capacity, "Error", result.reason);
     else message[0] = 0;
     take(operation, result);
 }

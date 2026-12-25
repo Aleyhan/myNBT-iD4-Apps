@@ -45,7 +45,7 @@ static void readPage() {
            "unit 12 ok 2 1 7F 0F1810 Engine\nfault 12 A1B201 AD \nfault 12 A1B202 28 Text\n"
            "unit 40 ok 0 0 FF 0F0990 Keys\nunit 18 ok 1 0 FF 0F14B0 Gearbox\nfault 18 4E9100 28 Oil\n"
            "unit 30 ok 1 0 FF 0F0710 Steering\nfault 30 480001 28 Angle\nend done\n");
-    assert(text(home, heading_row) == "4 faults in 3 of 5 units" && visible(home, search_row));
+    assert(text(home, heading_row) == "4 faults, 3 of 5 units" && visible(home, search_row));
     assert(list(home).size() == 5 && list(home)[0] == "Engine: 2 faults\n1 present");
     assert(list(home)[1] == "Gearbox: 1 fault");
     assert(list(home)[3] == "1 unit without faults" && list(home)[4] == "Head unit: no reply");
@@ -105,7 +105,7 @@ static void clearPage() {
     bmw::focus(result_screen);
     assert(fixture::clears == 1 && text(result_screen, heading_row) == "Fault memory cleared.");
     bmw::focus(home);
-    assert(text(home, heading_row) == "3 faults in 2 of 5 units" && lamp(zone_gearbox) == dark);
+    assert(text(home, heading_row) == "3 faults, 2 of 5 units" && lamp(zone_gearbox) == dark);
     assert(list(home)[2] == "2 units without faults");
 }
 

@@ -11,17 +11,17 @@ static void failures() {
     assert(fixture::kind == search_units && list(home).empty());
     fixture::result_text = "fault-codes 2\nop 1 search all\nunit 12 ok 0 0 FF - Engine\nend done\n";
     fixture::tick();
-    assert(list(home).empty() && text(home, heading_row) == "No complete result from the diagnostic reader.");
+    assert(list(home).empty() && text(home, heading_row) == "No complete result.");
     bmw::press(read_action);
     fixture::next_event = timed_out;
     fixture::tick();
-    assert(text(home, heading_row) == "The reader did not finish in time.");
+    assert(text(home, heading_row) == "Reading took too long.");
     bmw::press(read_action);
     answer("unit 63 ok 0 0 FF 000DED Head unit\nend failed link\n");
-    assert(text(home, heading_row) == "The head unit has no link to the other units." && list(home).size() == 1);
+    assert(text(home, heading_row) == "No link to the units." && list(home).size() == 1);
     bmw::press(read_action);
     answer("end busy\n");
-    assert(text(home, heading_row) == "Another app uses the diagnostic link. Try again.");
+    assert(text(home, heading_row) == "Link in use. Try again.");
 }
 
 static void revokedClear() {
@@ -52,7 +52,7 @@ static void anotherClear() {
     bmw::press(read_action);
     answer("unit 12 incomplete 1 0 0C 0F1810 Engine\nfault 12 A1B201 08 A\nunit 18 ok 1 0 FF 0F14B0 Gearbox\n"
            "fault 18 4E9100 28 B\nunit 63 ok 1 0 FF 000DED Head unit\nfault 63 B70001 08 C\nend done\n");
-    assert(text(home, heading_row) == "3+ faults in 3 of 3 units" && list(home)[0] == "Engine: 1 fault or more");
+    assert(text(home, heading_row) == "3+ faults, 3 of 3 units" && list(home)[0] == "Engine: 1 fault or more");
     stationary();
     open(1);
     confirmClear();
