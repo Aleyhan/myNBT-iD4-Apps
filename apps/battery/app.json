@@ -1,0 +1,22 @@
+{
+  "name": "Battery",
+  "description": "Charge, voltage, current, temperature and what the alternator does, for petrol and diesel engines.",
+  "image": "docs/images/battery.png",
+  "styles": [
+    { "id": "basic", "name": "Basic", "image": "docs/images/battery.png" },
+    { "id": "gauges", "name": "M Gauges", "image": "docs/images/battery-gauges.png" },
+    { "id": "bars", "name": "M Bars", "image": "docs/images/battery-bars.png" },
+    { "id": "classic", "name": "Classic", "image": "docs/images/battery-classic.png" }
+  ],
+  "order": 13,
+  "since": "1.4.0",
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/battery"
+}

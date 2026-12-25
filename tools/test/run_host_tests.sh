@@ -155,6 +155,16 @@ for style in basic gauges bars classic; do
     g++ -std=c++11 $F -DSTYLE_$flag "$FILTER/$style/test_${style}_host.cpp" -o filter_style
     run filter_style
 done
+BATTERY="$ROOT/apps/battery"
+g++ -std=c++03 $F "$BATTERY/battery/test_readings_host.cpp" -o test_battery_readings
+run test_battery_readings
+g++ -std=c++11 $F -pthread $DIDS "$BATTERY/page/test_battery_page_host.cpp" "$BATTERY/reader/files.cpp" -o test_battery_page
+run test_battery_page
+for style in basic gauges bars classic; do
+    flag=$(echo "$style" | tr 'a-z' 'A-Z')
+    g++ -std=c++11 $F -DSTYLE_$flag "$BATTERY/$style/test_${style}_host.cpp" -o battery_style
+    run battery_style
+done
 FAULTS="$ROOT/apps/fault-codes/page"
 g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" "$FAULTS/result.cpp" \
     -o test_fault_records_host

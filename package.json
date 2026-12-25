@@ -79,7 +79,10 @@
       "docs/images/fault-codes.png",
       "docs/images/xdrive.png",
       "docs/images/mhd.png",
-      "docs/images/exhaust-flap.png"
+      "docs/images/battery.png",
+      "docs/images/battery-gauges.png",
+      "docs/images/battery-bars.png",
+      "docs/images/battery-classic.png"
     ],
     "extraResources": [
       { "from": "build/payload", "to": "payload" },

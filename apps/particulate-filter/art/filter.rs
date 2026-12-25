@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // ray-marched cutaway of a particulate filter: the empty filter, and where and how brightly its channels can glow
-// rustc -O filter.rs && ./filter 720 300 4 22 19 2.98 -0.06 out && python pack.py out 720 300
+// rustc -O filter.rs && ./filter 720 300 4 22 19 2.98 -0.06 out &&
+// python <root>/platform/sport-page/panel/pack_section.py out 720 300 filter.png glow.png
 use std::{env, fs, thread};
 type V = [f32; 3];
 fn add(a: V, b: V) -> V { [a[0]+b[0], a[1]+b[1], a[2]+b[2]] }
