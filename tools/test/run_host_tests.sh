@@ -167,6 +167,14 @@ for style in basic gauges bars classic; do
     g++ -std=c++11 $F -DSTYLE_$flag "$BATTERY/$style/test_${style}_host.cpp" -o battery_style
     run battery_style
 done
+CYLINDERS="$ROOT/apps/cylinder-balance"
+for t in balance/test_readings_host classic/test_classic_host; do
+    g++ -std=c++03 $F "$CYLINDERS/$t.cpp" -o cylinders_test
+    run cylinders_test
+done
+g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$CYLINDERS/page/test_balance_page_host.cpp" \
+    "$CYLINDERS/reader/files.cpp" -o test_balance_page
+run test_balance_page
 FAULTS="$ROOT/apps/fault-codes/page"
 g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" "$FAULTS/result.cpp" \
     -o test_fault_records_host

@@ -408,7 +408,16 @@
     "Torque Nm": "Couple Nm",
     "Torque (Nm)": "Couple (Nm)",
     "Torque lb-ft": "Couple lb-ft",
-    "Torque (lb-ft)": "Couple (lb-ft)"
+    "Torque (lb-ft)": "Couple (lb-ft)",
+    "Cylinder balance": "Équilibre des cylindres",
+    "Fuel correction": "Correction dose",
+    "Rough running": "Irrégularité",
+    "Cylinder #": "Cylindre #",
+    "No cylinders": "Aucun cylindre",
+    "Engine off": "Moteur arrêté",
+    "Only at idle": "Au ralenti seulement",
+    "Engine cold": "Moteur froid",
+    "Average at idle": "Moyenne au ralenti"
   },
   "apps": {
     "trip-and-fuel": {

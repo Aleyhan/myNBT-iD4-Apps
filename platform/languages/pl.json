@@ -408,7 +408,16 @@
     "Torque Nm": "Moment Nm",
     "Torque (Nm)": "Moment (Nm)",
     "Torque lb-ft": "Moment lb-ft",
-    "Torque (lb-ft)": "Moment (lb-ft)"
+    "Torque (lb-ft)": "Moment (lb-ft)",
+    "Cylinder balance": "Praca cylindrów",
+    "Fuel correction": "Korekta dawki",
+    "Rough running": "Nierówna praca",
+    "Cylinder #": "Cylinder #",
+    "No cylinders": "Brak cylindrów",
+    "Engine off": "Silnik nie pracuje",
+    "Only at idle": "Tylko na biegu jałowym",
+    "Engine cold": "Silnik zimny",
+    "Average at idle": "Średnia z biegu jałowego"
   },
   "apps": {
     "boost-sport": {

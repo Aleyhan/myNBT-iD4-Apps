@@ -423,7 +423,16 @@
     "Torque Nm": "Момент Нм",
     "Torque (Nm)": "Момент (Нм)",
     "Torque lb-ft": "Момент lb-ft",
-    "Torque (lb-ft)": "Момент (lb-ft)"
+    "Torque (lb-ft)": "Момент (lb-ft)",
+    "Cylinder balance": "Работа цилиндров",
+    "Fuel correction": "Коррекция дозы",
+    "Rough running": "Неровная работа",
+    "Cylinder #": "Цилиндр #",
+    "No cylinders": "Нет цилиндров",
+    "Engine off": "Двигатель выключен",
+    "Only at idle": "Только на холостых",
+    "Engine cold": "Двигатель холодный",
+    "Average at idle": "Среднее на холостых"
   },
   "apps": {
     "boost-sport": {

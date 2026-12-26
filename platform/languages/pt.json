@@ -408,7 +408,16 @@
     "Torque Nm": "Binário Nm",
     "Torque (Nm)": "Binário (Nm)",
     "Torque lb-ft": "Binário lb-ft",
-    "Torque (lb-ft)": "Binário (lb-ft)"
+    "Torque (lb-ft)": "Binário (lb-ft)",
+    "Cylinder balance": "Equilíbrio dos cilindros",
+    "Fuel correction": "Correção da dose",
+    "Rough running": "Irregularidade",
+    "Cylinder #": "Cilindro #",
+    "No cylinders": "Sem cilindros",
+    "Engine off": "Motor desligado",
+    "Only at idle": "Só ao ralenti",
+    "Engine cold": "Motor frio",
+    "Average at idle": "Média ao ralenti"
   },
   "apps": {
     "boost-sport": {

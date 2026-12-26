@@ -8,7 +8,8 @@ const CHANNELS = 'channels';
 const TABLES = 'channels.sgbd';
 const UNITS = { '12': 'Engine', '18': 'Gearbox' };
 
-// values: the logical value names in the order of the app's reader table
+// values: the logical value names in the order of the app's reader table; a list of names takes the first one that the
+// chosen table has
 // builtin: per control unit address, non-empty when the reader has a built-in table that an install must override, '' when it has none
 // maxBytes: the widest reply that the app's page takes
 // Every choice starts as Not selected; detection or the user picks a table, and Not selected reads nothing.
@@ -19,10 +20,13 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
   const usable = (name, value) => value && value.bytes >= 1 && value.bytes <= maxBytes &&
     (value.unit ?? '') === (VALUES[name].unit ?? '') && Number.isFinite(value.mul) && value.div;
 
+  const addressOf = entry => VALUES[[entry].flat()[0]].ecu;
+
   // a value of the table in the reader's line format, or '-' when the table lacks it
-  function line(name, table) {
-    const value = PROFILES[table]?.values[name];
-    if (!usable(name, value)) return '-';
+  function line(entry, table) {
+    const name = [entry].flat().find(each => usable(each, PROFILES[table]?.values[each]));
+    if (!name) return '-';
+    const value = PROFILES[table].values[name];
     const row = [VALUES[name].ecu, value.did, value.bytes, value.mul, value.div, value.add, value.signed ? 1 : 0];
     return row.concat(value.at === undefined ? listed(table) ? 'list' : [] : '@' + value.at).join(' ');
   }
@@ -30,7 +34,7 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
   const options = ecu => [
     { value: '', label: 'Not selected' },
     ...Object.entries(PROFILES).filter(([table, profile]) => profile.ecu === ecu &&
-      values.some(name => VALUES[name].ecu === ecu && line(name, table) !== '-'))
+      values.some(name => addressOf(name) === ecu && line(name, table) !== '-'))
       .map(([table]) => ({ value: table, label: tableLabel(table) })),
   ];
 
@@ -55,7 +59,7 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
     const selected = units.some(ecu => chosen[ecu]);
     if (!used && !selected) return { channels: null, tables: null };
     // a unit left on Not selected reads none of its values; it never falls back to a built-in table
-    const lines = values.map(name => line(name, chosen[VALUES[name].ecu]));
+    const lines = values.map(name => line(name, chosen[addressOf(name)]));
     // a chosen table that has none of the app's values is a mistake; all Not selected is the off state
     if (selected && lines.every(text => text === '-')) {
       throw new InstallError('The chosen tables have none of the app\'s values.');
@@ -106,7 +110,7 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
     const result = { ...defaults };
     for (const { key: ecu, options } of settingsFields) {
       const matches = options.map(option => option.value).filter(table =>
-        values.every((name, i) => VALUES[name].ecu !== ecu || line(name, table) === lines[i]));
+        values.every((name, i) => addressOf(name) !== ecu || line(name, table) === lines[i]));
       if (!matches.length) return null;
       if (matches.length === 1) result[ecu] = matches[0];
       else if (matches.includes(detected[ecu])) result[ecu] = detected[ecu];

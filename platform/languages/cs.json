@@ -408,7 +408,16 @@
     "Torque Nm": "Moment Nm",
     "Torque (Nm)": "Moment (Nm)",
     "Torque lb-ft": "Moment lb-ft",
-    "Torque (lb-ft)": "Moment (lb-ft)"
+    "Torque (lb-ft)": "Moment (lb-ft)",
+    "Cylinder balance": "Chod válců",
+    "Fuel correction": "Korekce dávky",
+    "Rough running": "Neklidný chod",
+    "Cylinder #": "Válec #",
+    "No cylinders": "Bez válců",
+    "Engine off": "Motor vypnutý",
+    "Only at idle": "Jen při volnoběhu",
+    "Engine cold": "Motor studený",
+    "Average at idle": "Průměr při volnoběhu"
   },
   "apps": {
     "engine-temperatures": {

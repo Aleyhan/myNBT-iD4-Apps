@@ -408,7 +408,16 @@
     "Torque Nm": "Par motor Nm",
     "Torque (Nm)": "Par motor (Nm)",
     "Torque lb-ft": "Par motor lb-ft",
-    "Torque (lb-ft)": "Par motor (lb-ft)"
+    "Torque (lb-ft)": "Par motor (lb-ft)",
+    "Cylinder balance": "Equilibrio de cilindros",
+    "Fuel correction": "Corrección dosis",
+    "Rough running": "Marcha irregular",
+    "Cylinder #": "Cilindro #",
+    "No cylinders": "Sin cilindros",
+    "Engine off": "Motor apagado",
+    "Only at idle": "Solo al ralentí",
+    "Engine cold": "Motor frío",
+    "Average at idle": "Media al ralentí"
   },
   "apps": {
     "boost-sport": {

@@ -423,7 +423,16 @@
     "Torque Nm": "Момент Нм",
     "Torque (Nm)": "Момент (Нм)",
     "Torque lb-ft": "Момент lb-ft",
-    "Torque (lb-ft)": "Момент (lb-ft)"
+    "Torque (lb-ft)": "Момент (lb-ft)",
+    "Cylinder balance": "Робота циліндрів",
+    "Fuel correction": "Корекція подачі",
+    "Rough running": "Нерівна робота",
+    "Cylinder #": "Циліндр #",
+    "No cylinders": "Немає циліндрів",
+    "Engine off": "Двигун вимкнено",
+    "Only at idle": "Лише на холостих",
+    "Engine cold": "Двигун холодний",
+    "Average at idle": "Середнє на холостих"
   },
   "apps": {
     "boost-sport": {

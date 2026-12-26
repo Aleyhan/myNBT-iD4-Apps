@@ -408,7 +408,16 @@
     "Torque Nm": "Drehmoment Nm",
     "Torque (Nm)": "Drehmoment (Nm)",
     "Torque lb-ft": "Drehmoment lb-ft",
-    "Torque (lb-ft)": "Drehmoment (lb-ft)"
+    "Torque (lb-ft)": "Drehmoment (lb-ft)",
+    "Cylinder balance": "Zylinderlauf",
+    "Fuel correction": "Mengenkorrektur",
+    "Rough running": "Laufunruhe",
+    "Cylinder #": "Zylinder #",
+    "No cylinders": "Keine Zylinder",
+    "Engine off": "Motor aus",
+    "Only at idle": "Nur im Leerlauf",
+    "Engine cold": "Motor kalt",
+    "Average at idle": "Mittel im Leerlauf"
   },
   "apps": {
     "boost-sport": {

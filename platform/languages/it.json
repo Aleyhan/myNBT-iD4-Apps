@@ -408,7 +408,16 @@
     "Torque Nm": "Coppia Nm",
     "Torque (Nm)": "Coppia (Nm)",
     "Torque lb-ft": "Coppia lb-ft",
-    "Torque (lb-ft)": "Coppia (lb-ft)"
+    "Torque (lb-ft)": "Coppia (lb-ft)",
+    "Cylinder balance": "Equilibrio cilindri",
+    "Fuel correction": "Correzione dose",
+    "Rough running": "Irregolarità",
+    "Cylinder #": "Cilindro #",
+    "No cylinders": "Nessun cilindro",
+    "Engine off": "Motore spento",
+    "Only at idle": "Solo al minimo",
+    "Engine cold": "Motore freddo",
+    "Average at idle": "Media al minimo"
   },
   "apps": {
     "trip-and-fuel": {

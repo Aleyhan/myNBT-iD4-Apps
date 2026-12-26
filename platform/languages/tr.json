@@ -408,7 +408,16 @@
     "Torque Nm": "Tork Nm",
     "Torque (Nm)": "Tork (Nm)",
     "Torque lb-ft": "Tork lb-ft",
-    "Torque (lb-ft)": "Tork (lb-ft)"
+    "Torque (lb-ft)": "Tork (lb-ft)",
+    "Cylinder balance": "Silindir dengesi",
+    "Fuel correction": "Yakıt düzeltmesi",
+    "Rough running": "Düzensiz çalışma",
+    "Cylinder #": "Silindir #",
+    "No cylinders": "Silindir yok",
+    "Engine off": "Motor kapalı",
+    "Only at idle": "Yalnızca rölantide",
+    "Engine cold": "Motor soğuk",
+    "Average at idle": "Rölanti ortalaması"
   },
   "apps": {
     "g-force": {

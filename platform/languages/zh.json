@@ -409,7 +409,16 @@
     "Torque Nm": "扭矩 Nm",
     "Torque (Nm)": "扭矩 (Nm)",
     "Torque lb-ft": "扭矩 lb-ft",
-    "Torque (lb-ft)": "扭矩 (lb-ft)"
+    "Torque (lb-ft)": "扭矩 (lb-ft)",
+    "Cylinder balance": "各缸平衡",
+    "Fuel correction": "喷油修正",
+    "Rough running": "运转不稳",
+    "Cylinder #": "#缸",
+    "No cylinders": "缸数未知",
+    "Engine off": "发动机未运转",
+    "Only at idle": "仅限怠速",
+    "Engine cold": "发动机未热",
+    "Average at idle": "怠速平均值"
   },
   "apps": {
     "g-force": {

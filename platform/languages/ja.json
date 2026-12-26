@@ -409,7 +409,16 @@
     "Torque Nm": "トルク Nm",
     "Torque (Nm)": "トルク (Nm)",
     "Torque lb-ft": "トルク lb-ft",
-    "Torque (lb-ft)": "トルク (lb-ft)"
+    "Torque (lb-ft)": "トルク (lb-ft)",
+    "Cylinder balance": "気筒バランス",
+    "Fuel correction": "噴射補正量",
+    "Rough running": "回転ムラ",
+    "Cylinder #": "#番気筒",
+    "No cylinders": "気筒数不明",
+    "Engine off": "エンジン停止中",
+    "Only at idle": "アイドル時のみ",
+    "Engine cold": "エンジン冷間",
+    "Average at idle": "アイドル平均"
   },
   "apps": {
     "trip-and-fuel": {

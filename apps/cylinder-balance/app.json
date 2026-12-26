@@ -1,0 +1,16 @@
+{
+  "name": "Cylinder balance",
+  "description": "How evenly the cylinders work at idle: the fuel correction of a diesel, the rough running of a petrol engine.",
+  "image": "docs/images/cylinder-balance.png",
+  "order": 14,
+  "since": "1.4.0",
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/cylinder-balance"
+}
