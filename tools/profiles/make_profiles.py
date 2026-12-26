@@ -9,7 +9,10 @@ import re
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = ROOT / "platform/ecu-profiles"
 WIDTHS = {"char": 1, "int": 2, "integer": 2, "long": 4}
-UNITS = {"gradc": "c", "degc": "c", "°c": "c", "1/min": "rpm", "u/min": "rpm"}
+UNITS = {"gradc": "c", "degc": "c", "°c": "c", "1/min": "rpm", "u/min": "rpm", "mg/hub": "mg/stroke"}
+# the cylinders in the order they fire, which the tables count from 0
+FIRING = {4: (1, 3, 4, 2), 6: (1, 5, 3, 6, 2, 4), 8: (1, 5, 4, 8, 6, 3, 7, 2)}
+ROUGHNESS = re.compile(r"(?:\[(\d)\] ?)?Laufunruhe Zylinder (?:logisch \d, physikalisch )?(\d)")
 # what one unit of the table is worth in the unit an app asks for
 FACTORS = {("bar", "mpa"): 0.1, ("hpa", "mpa"): 0.0001, ("kpa", "hpa"): 10}
 
@@ -86,6 +89,22 @@ def read_value(table, key, value, table_rows, did):
     return {"did": row["ID"][2:].upper(), **coded, "unit": wanted, "source": source}
 
 
+def cylinder(table, key, value, table_rows):
+    """how unevenly one cylinder turns the engine; a table without the place in the firing order names no cylinder for sure"""
+    found = {}
+    for row in table_rows:
+        named = ROUGHNESS.fullmatch(row.get("INFO", ""))
+        place = named and (named[1] or re.sub(r"ER_CYL\[(\d)\]", r"\1", signal(row)))
+        if named and place.isdigit():
+            found[int(place)] = int(named[2]), row
+    if not found or unit(found[0][1]["EINHEIT"]) != value["unit"]:
+        return None
+    if [found[i][0] for i in sorted(found)] != list(FIRING.get(len(found), ())):
+        raise SystemExit(f"{table} {key}: the cylinders are not in the firing order")
+    row = next((row for number, row in found.values() if number == value["cylinder"]), None)
+    return row and {"did": row["ID"][2:].upper(), **encoding(row), "unit": value["unit"], "source": signal(row)}
+
+
 def block(table, key, value, table_rows, text):
     """a value in the long reply of one request; its place follows from the results listed before it"""
     for row in table_rows:
@@ -129,6 +148,8 @@ def profile(table, text, values, ecu, absent, chosen, has, direct):
             read_value(table, key, value, table_rows, chosen.get(key))
         if not reading and "block" in value:
             reading = block(table, key, value, table_rows, text)
+        if "cylinder" in value:
+            reading = cylinder(table, key, value, table_rows)
         if reading:
             found[key] = reading
         elif not value.get("optional"):

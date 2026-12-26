@@ -17,7 +17,7 @@ Metric shows °C and imperial shows °F.
 | Coolant | CDS `engine.temperature`, member `engine` | −40 to 200 | 40–160 | 118 |
 | Oil | The engine's own sensor, ECU 0x12 (table below), otherwise the same CDS property, member `oil` | −40 to 200 | 40–160 | 151 |
 | Gearbox oil | ECU 0x18, DID DA12, signed big-endian word − 48; double-clutch gearbox: DID DE30, signed word at byte 24 | −40 to 180 | 40–160 | 121 |
-| Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 (N55; a diesel gives the reading after the intercooler) | −40 to 143 | 0–90 | 65 |
+| Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 (N55; a diesel gives the reading after the intercooler, an N63 before the TU the one before the throttle of bank 1) | −40 to 143 | 0–90 | 65 |
 
 Choose the style in Apps Manager when installing the page. **Basic** is the default. It shows segmented bars
 and a status beside each main temperature. On the full screen, WARM AFTER times the warm-up from the first
@@ -47,6 +47,7 @@ iDrive's value follows the gauge in the instrument cluster, which can read more 
 | Engine control units | DID | What the table calls it | Conversion |
 |---|---|---|---|
 | N55 (MEVD17.2 with index `0F1910`, N55_ALP), N20, N13, S55, N63TU, S63TU, B38, B48, B58 | 4425 | temperature in the oil sump | signed word ÷ 10 |
+| Early N55 (`0F13F0`), N54, N52, N63 before the TU, N74 | 4408 | temperature of the oil sensor | signed word ÷ 10 |
 | N47, N57, B47, B57 | 4517 | filtered oil temperature | word ÷ 100 − 100 |
 
 On an F11 530d 4517 gave what ISTA shows. In replies from petrol cars 4425 is a few degrees below the general oil value
@@ -55,9 +56,8 @@ of 4566 has no offset, unlike its neighbours.
 
 The oil stays blank until the sensor answers, so the gauge does not jump from one value to the other. When it says
 nothing for four seconds, answers zero degrees or refuses, the page shows iDrive's value. The same happens fifteen seconds after
-the last answer. The tables of the early N55 (`0F13F0`), N54 and N52 have no sump temperature, and their general oil
-value is close to iDrive's. Performance and Tuning Health
-show iDrive's value, so they can differ from this page.
+the last answer. The oil sensor behind 4408 sits in the oil pan. Nobody has compared its value in a car yet.
+Performance and Tuning Health show iDrive's value, so they can differ from this page.
 
 ## Data and verification
 

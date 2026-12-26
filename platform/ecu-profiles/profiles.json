@@ -333,6 +333,76 @@
      "add": 0.0,
      "unit": "min",
      "source": "T4histshort"
+    },
+    "correction_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "correction_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "correction_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "correction_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "correction_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "correction_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "cylinders": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
     }
    },
    "direct": false
@@ -669,6 +739,76 @@
      "add": 0.0,
      "unit": "min",
      "source": "T4histshort"
+    },
+    "correction_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "correction_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "correction_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "correction_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "correction_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "correction_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "cylinders": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
     }
    },
    "direct": false
@@ -1005,6 +1145,76 @@
      "add": 0.0,
      "unit": "min",
      "source": "T4histshort"
+    },
+    "correction_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "correction_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "correction_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "correction_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "correction_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "correction_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "cylinders": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
     }
    },
    "direct": false
@@ -1341,6 +1551,76 @@
      "add": 0.0,
      "unit": "min",
      "source": "T4histshort"
+    },
+    "correction_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "correction_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "correction_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "correction_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "correction_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "correction_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "cylinders": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
     }
    },
    "direct": false
@@ -1677,6 +1957,76 @@
      "add": 0.0,
      "unit": "min",
      "source": "T4histshort"
+    },
+    "correction_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "correction_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "correction_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "correction_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "correction_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "correction_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.003052,
+     "div": 1.0,
+     "add": -100.0,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "cylinders": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
     }
    },
    "direct": false
@@ -2016,6 +2366,76 @@
      "add": 0.0,
      "unit": "min",
      "source": "T4histshort"
+    },
+    "correction_1": {
+     "did": "5591",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -327.67,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_0"
+    },
+    "correction_2": {
+     "did": "5592",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -327.67,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_1"
+    },
+    "correction_3": {
+     "did": "5593",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -327.67,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_2"
+    },
+    "correction_4": {
+     "did": "5594",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -327.67,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_3"
+    },
+    "correction_5": {
+     "did": "5595",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -327.67,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_4"
+    },
+    "correction_6": {
+     "did": "5596",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.01,
+     "div": 1.0,
+     "add": -327.67,
+     "unit": "mg/stroke",
+     "source": "FBC_qDvtCylPhys_5"
+    },
+    "cylinders": {
+     "did": "5956",
+     "bytes": 1,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "Epm_numCyl"
     }
    }
   },
@@ -2709,6 +3129,16 @@
      "unit": "c",
      "source": "toel_w"
     },
+    "oil_sensor": {
+     "did": "4408",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "oztemp_w"
+    },
     "battery_voltage": {
      "did": "402B",
      "at": 2,
@@ -2791,6 +3221,76 @@
      "add": 0.0,
      "unit": "min",
      "source": "t4hstshort"
+    },
+    "oil_pressure": {
+     "did": "586F",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poel_w"
+    },
+    "roughness_1": {
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_2": {
+     "did": "4A31",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_3": {
+     "did": "4A32",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_4": {
+     "did": "4A33",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_5": {
+     "did": "4A34",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_6": {
+     "did": "4A35",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
     }
    }
   },
@@ -3009,6 +3509,56 @@
      "add": 0.0,
      "unit": "min",
      "source": "t4hstshort"
+    },
+    "oil_pressure": {
+     "did": "586F",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poel_w"
+    },
+    "roughness_1": {
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_2": {
+     "did": "4A35",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_3": {
+     "did": "4A34",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_4": {
+     "did": "4A32",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
     }
    }
   },
@@ -3227,6 +3777,56 @@
      "add": 0.0,
      "unit": "min",
      "source": "t4hstshort"
+    },
+    "oil_pressure": {
+     "did": "586F",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poel_w"
+    },
+    "roughness_1": {
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_2": {
+     "did": "4A35",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_3": {
+     "did": "4A34",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_4": {
+     "did": "4A32",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
     }
    }
   },
@@ -3445,6 +4045,76 @@
      "add": 0.0,
      "unit": "min",
      "source": "t4hstshort"
+    },
+    "oil_pressure": {
+     "did": "586F",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poel_w"
+    },
+    "roughness_1": {
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_2": {
+     "did": "4A31",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_3": {
+     "did": "4A32",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_4": {
+     "did": "4A33",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_5": {
+     "did": "4A34",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_6": {
+     "did": "4A35",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
     }
    }
   },
@@ -3511,6 +4181,16 @@
      "unit": "",
      "source": "LAMB_SP_KWP[1]"
     },
+    "charge_air": {
+     "did": "4816",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "TANS_I"
+    },
     "rpm": {
      "did": "4807",
      "bytes": 2,
@@ -3550,6 +4230,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "TOEL"
+    },
+    "oil_sensor": {
+     "did": "4408",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "OZ_TEMPAKT"
     },
     "battery_voltage": {
      "did": "402B",
@@ -3633,6 +4323,86 @@
      "add": 0.0,
      "unit": "min",
      "source": "T4HISTSHORT"
+    },
+    "segment_1": {
+     "did": "4A30",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[0]"
+    },
+    "segment_2": {
+     "did": "4A46",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[7]"
+    },
+    "segment_3": {
+     "did": "4A33",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[5]"
+    },
+    "segment_4": {
+     "did": "4A32",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[2]"
+    },
+    "segment_5": {
+     "did": "4A34",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[1]"
+    },
+    "segment_6": {
+     "did": "4A31",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[4]"
+    },
+    "segment_7": {
+     "did": "4A45",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[6]"
+    },
+    "segment_8": {
+     "did": "4A35",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[3]"
     }
    }
   },
@@ -3699,6 +4469,16 @@
      "unit": "",
      "source": "LAMB_SP_KWP[1]"
     },
+    "charge_air": {
+     "did": "4816",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "TANS_I"
+    },
     "rpm": {
      "did": "4807",
      "bytes": 2,
@@ -3738,6 +4518,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "TOEL"
+    },
+    "oil_sensor": {
+     "did": "4408",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "OZ_TEMPAKT"
     },
     "battery_voltage": {
      "did": "402B",
@@ -3801,6 +4591,86 @@
      "add": 0.0,
      "unit": "min",
      "source": "T4HISTSHORT"
+    },
+    "segment_1": {
+     "did": "4A30",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[0]"
+    },
+    "segment_2": {
+     "did": "4A46",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[7]"
+    },
+    "segment_3": {
+     "did": "4A33",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[5]"
+    },
+    "segment_4": {
+     "did": "4A32",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[2]"
+    },
+    "segment_5": {
+     "did": "4A34",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[1]"
+    },
+    "segment_6": {
+     "did": "4A31",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[4]"
+    },
+    "segment_7": {
+     "did": "4A45",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[6]"
+    },
+    "segment_8": {
+     "did": "4A35",
+     "bytes": 4,
+     "signed": true,
+     "mul": 0.2384185791015625,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[3]"
     }
    }
   },
@@ -3867,6 +4737,16 @@
      "unit": "",
      "source": "LAMB_SP_KWP[1]"
     },
+    "charge_air": {
+     "did": "4A2B",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "TANS"
+    },
     "rpm": {
      "did": "4807",
      "bytes": 2,
@@ -3906,6 +4786,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "TOEL"
+    },
+    "oil_sensor": {
+     "did": "4408",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "OZ_TEMPAKT"
     },
     "battery_voltage": {
      "did": "402B",
@@ -3989,6 +4879,66 @@
      "add": 0.0,
      "unit": "min",
      "source": "T4HISTSHORT"
+    },
+    "segment_1": {
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[0]"
+    },
+    "segment_2": {
+     "did": "4A31",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[4]"
+    },
+    "segment_3": {
+     "did": "4A32",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[2]"
+    },
+    "segment_4": {
+     "did": "4A33",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[5]"
+    },
+    "segment_5": {
+     "did": "4A34",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[1]"
+    },
+    "segment_6": {
+     "did": "4A35",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[3]"
     }
    }
   },
@@ -4065,6 +5015,16 @@
      "unit": "",
      "source": "LAMB_SP_KWP[1]"
     },
+    "charge_air": {
+     "did": "4A2B",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "TANS"
+    },
     "rpm": {
      "did": "4807",
      "bytes": 2,
@@ -4104,6 +5064,16 @@
      "add": 0.0,
      "unit": "c",
      "source": "TOEL"
+    },
+    "oil_sensor": {
+     "did": "4408",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "OZ_TEMPAKT"
     },
     "battery_voltage": {
      "did": "402B",
@@ -4263,6 +5233,16 @@
      "unit": "c",
      "source": "TOEL"
     },
+    "oil_sensor": {
+     "did": "4408",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.10000000149011612,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "OZ_TEMPAKT"
+    },
     "battery_voltage": {
      "did": "402B",
      "at": 2,
@@ -4345,6 +5325,66 @@
      "add": 0.0,
      "unit": "min",
      "source": "T4HISTSHORT"
+    },
+    "segment_1": {
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[0]"
+    },
+    "segment_2": {
+     "did": "4A31",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[4]"
+    },
+    "segment_3": {
+     "did": "4A32",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[2]"
+    },
+    "segment_4": {
+     "did": "4A33",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[5]"
+    },
+    "segment_5": {
+     "did": "4A34",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[1]"
+    },
+    "segment_6": {
+     "did": "4A35",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "µs",
+     "source": "ER_CYL[3]"
     }
    }
   },
@@ -4563,6 +5603,76 @@
      "add": 0.0,
      "unit": "min",
      "source": "t4hstshort"
+    },
+    "oil_pressure": {
+     "did": "586F",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poel_w"
+    },
+    "roughness_1": {
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.0063159349374473095,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_2": {
+     "did": "4A31",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.0063159349374473095,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_3": {
+     "did": "4A32",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.0063159349374473095,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_4": {
+     "did": "4A33",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.0063159349374473095,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_5": {
+     "did": "4A34",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.0063159349374473095,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_6": {
+     "did": "4A35",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.0063159349374473095,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
     }
    }
   },
@@ -4781,6 +5891,86 @@
      "add": 0.0,
      "unit": "min",
      "source": "t4hstshort"
+    },
+    "roughness_1": {
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_2": {
+     "did": "4A46",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_3": {
+     "did": "4A44",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_4": {
+     "did": "4A32",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_5": {
+     "did": "4A34",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_6": {
+     "did": "4A43",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_7": {
+     "did": "4A45",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_8": {
+     "did": "4A35",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
     }
    }
   },
@@ -4999,6 +6189,76 @@
      "add": 0.0,
      "unit": "min",
      "source": "t4hstshort"
+    },
+    "oil_pressure": {
+     "did": "586F",
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "hpa",
+     "source": "poel_w"
+    },
+    "roughness_1": {
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_2": {
+     "did": "4A31",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_3": {
+     "did": "4A32",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_4": {
+     "did": "4A33",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_5": {
+     "did": "4A34",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_6": {
+     "did": "4A35",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00631593,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
     }
    }
   },
@@ -5217,6 +6477,86 @@
      "add": 0.0,
      "unit": "min",
      "source": "t4hstshort"
+    },
+    "roughness_1": {
+     "did": "4A30",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_2": {
+     "did": "4A46",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_3": {
+     "did": "4A44",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_4": {
+     "did": "4A32",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_5": {
+     "did": "4A34",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_6": {
+     "did": "4A43",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_7": {
+     "did": "4A45",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
+    },
+    "roughness_8": {
+     "did": "4A35",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.00710545,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "1/s²",
+     "source": "lutskzyl_w"
     }
    }
   }
