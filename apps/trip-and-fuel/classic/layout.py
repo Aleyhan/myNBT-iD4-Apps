@@ -28,7 +28,7 @@ class Panel(ClassicPage):
         for i, (y, (value, name)) in enumerate(zip(ROWS, COLUMNS)):
             self.word(67 + i, (NAME, y), (name, NAMES), LEFT, 150)
             self.word(70 + i, (VALUE, y), (value, VALUES), RIGHT, (84, 78, 124)[i])
-            self.word(73 + i, (UNIT, y), (value + 10, VALUES), LEFT, 90, colour="grey")
+            self.unit(73 + i, (UNIT, y), (value + 10, VALUES), 90)
         # little fuel left, in the place of the white number
         self.word(76, *GAUGES[1], MIDDLE, 120, colour="orange")
         return self.save(target)

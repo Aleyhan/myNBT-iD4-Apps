@@ -12,7 +12,7 @@ from sport_panel import Panel
 
 LEFT, MIDDLE, RIGHT = 3, 4, 5  # alignment, centred between top and bottom
 LINE = 50  # the height iDrive gives a line of text
-MARGIN = 16  # and what it leaves free left of it
+MARGIN = 16  # and what it leaves free left of it, but not in every car (issue #66)
 RULE = 63533, 353, 8  # the thin line between the entries of the main menu, a picture of the head unit
 AWAY = (split_screen.HIDDEN, 0)
 WIDE = "3"  # property 24 of a page: over the whole width, without the menu it came from
@@ -66,9 +66,12 @@ class ClassicPage(Panel):
                 return AWAY
             x, y = spot
             return x - MARGIN - {LEFT: 0, MIDDLE: width // 2, RIGHT: width}[align], y - LINE // 2
-        # iDrive ends right-aligned text a MARGIN beyond the label (issue #66), so that label is this much narrower
-        box = width if align == RIGHT else width + MARGIN
-        self.words.append((model, corner(full), corner(split), align, box, colour))
+        self.words.append((model, corner(full), corner(split), align, width + MARGIN, colour))
+
+    # the unit after a value: a MARGIN further right, so that it is clear of the value in a car that leaves none
+    def unit(self, model, full, split, width):
+        full, split = (spot and (spot[0] + MARGIN, spot[1]) for spot in (full, split))
+        self.word(model, full, split, LEFT, width, "grey")
 
     def rule(self, model, full, split):
         image, width, height = RULE

@@ -29,7 +29,7 @@ class Panel(ClassicPage):
         for i, (y, (value, name)) in enumerate(zip(ROWS, COLUMNS)):
             self.word(67 + i, (NAME, y), (name, NAMES), LEFT, 200)
             self.word(70 + i, (VALUE, y), (value, VALUES), RIGHT, 76)
-            self.word(73 + i, (UNIT, y), (value + 10, VALUES), LEFT, 110, colour="grey")
+            self.unit(73 + i, (UNIT, y), (value + 10, VALUES), 110)
         # a temperature that is too high, in the place of the white one
         for i in (1, 2):
             self.word(75 + i, (VALUE, ROWS[i]), (COLUMNS[i][0], VALUES), RIGHT, 76, colour="orange")
