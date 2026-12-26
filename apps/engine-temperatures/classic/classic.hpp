@@ -6,8 +6,9 @@
 #include "platform/sport-page/classic.hpp"
 
 namespace sport_page {
-struct ThermalPanel : ClassicSet<31, 58, 32>, ThermalState {
-    enum Word { scales, values = 15, units = 18, names = 21, air_name = 24, air_value, engine_name, state, warnings };
+struct ThermalPanel : ClassicSet<31, 58, manual_gearbox ? 29 : 32>, ThermalState {
+    enum Word { scales, values = 15, units = 18, names = 21, air_name = 24, air_value,
+                engine_name = manual_gearbox ? 24 : 26, state, warnings };
 
     bool fahrenheit;
     explicit ThermalPanel(bool f) : fahrenheit(f) {}
@@ -16,14 +17,17 @@ struct ThermalPanel : ClassicSet<31, 58, 32>, ThermalState {
     void gearboxRate(const Sample&) {}
     int shown(int celsius) const { return fahrenheit ? units::fahrenheit(celsius) : celsius; }
 
-    State row(unsigned i, const char* name, int celsius, bool valid, int red) {
-        const int low = fahrenheit ? 100 : 40, step = fahrenheit ? 60 : 30;
+    void scale(unsigned i, const char* name, int celsius, bool valid, int red, int low, int step) {
         for (int j = 0; j < 5; ++j) whole(scales + 5*i + j, low + j*step, true);
-        at(31 + i) = 55000;
+        at(31 + i) = backdrops;
         const int offset = valid ? shown(celsius) - low : 0;
-        gauge(34 + 8*i, 55001, level(offset, 4*step, dial::count), valid);
+        gauge(34 + 8*i, backdrops + 1, level(offset, 4*step, dial::count), valid);
         word(names + i, name);
         degrees(values + i, warnings + i, units + i, celsius, valid, red, fahrenheit);
+    }
+
+    State row(unsigned i, const char* name, int celsius, bool valid, int red) {
+        scale(i, name, celsius, valid, red, fahrenheit ? 100 : 40, fahrenheit ? 60 : 30);
         return status(celsius, valid, red);
     }
 
@@ -37,6 +41,8 @@ struct ThermalPanel : ClassicSet<31, 58, 32>, ThermalState {
     }
 
     void diagnostics(const Sample& air, const Sample& gearbox) {
+        const int low = fahrenheit ? 40 : 0, step = fahrenheit ? 40 : 25;
+        if (manual_gearbox) return scale(2, "Charge air", air.value, air.stamp != 0, air_hot, low, step);
         row(2, "Gearbox", gearbox.value, gearbox.stamp != 0, gearbox_hot);
         word(air_name, "Charge air");
         const bool high = air.stamp && air.value >= air_hot;

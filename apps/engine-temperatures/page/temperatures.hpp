@@ -41,6 +41,9 @@ class Temperatures : public StyledScreen<ThermalPanel> {
     uint64_t now_ms, oil_until_ms;
     ThermalPanel panel;
 
+    // never asked: what the car lacks and, in a manual car, the gearbox
+    unsigned absent() const { return channels.absent() | (manual_gearbox ? 1u << Channels::gearbox : 0); }
+
     // The engine's own oil sensor takes the place of iDrive's value, which follows the gauge in the cluster. While its
     // answer is due the oil stays blank; an engine without one keeps iDrive's value.
     SportData measured(SportData data) const {
@@ -57,7 +60,7 @@ public:
 
     void enter() {
         channels.load(TEMP_CHANNELS);
-        refused = channels.absent();
+        refused = absent();
         for (unsigned i = 0; i < Channels::count; ++i) {
             replies[i] = Reply();
             samples[i] = Sample();
@@ -71,7 +74,7 @@ public:
     // the install's channels file in place of the built-in table; for tests and enter()
     void useChannels(const TempChannels& table) {
         channels = table;
-        refused = channels.absent();
+        refused = absent();
     }
 
     unsigned wantedDids(uint64_t now) const {
