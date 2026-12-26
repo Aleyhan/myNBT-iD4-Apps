@@ -14,9 +14,9 @@ UNITS = {"gradc": "c", "degc": "c", "°c": "c", "1/min": "rpm", "u/min": "rpm"}
 FACTORS = {("bar", "mpa"): 0.1, ("hpa", "mpa"): 0.0001, ("kpa", "hpa"): 10}
 
 
-def rows(text):
-    """the SG_FUNKTIONEN rows as dictionaries keyed by the table's own column names"""
-    start = text.find("### SG_FUNKTIONEN")
+def rows(text, table="SG_FUNKTIONEN"):
+    """the rows of a table as dictionaries keyed by the table's own column names"""
+    start = text.find(f"### {table}\n")
     if start < 0:
         return []
     lines = []
@@ -86,6 +86,24 @@ def read_value(table, key, value, table_rows, did):
     return {"did": row["ID"][2:].upper(), **coded, "unit": wanted, "source": source}
 
 
+def block(table, key, value, table_rows, text):
+    """a value in the long reply of one request; its place follows from the results listed before it"""
+    for row in table_rows:
+        fields = rows(text, row.get("RES_TABELLE", "").upper()) if row.get("SERVICE") == "22" else []
+        at = 0
+        for field in fields:
+            if field["RESULTNAME"] in value["block"]:
+                coded = encoding(field)
+                if not coded or unit(field["EINHEIT"]) != value.get("unit", "") or field["L/H"] != "high":
+                    raise SystemExit(f"{table} {key}: {field['RESULTNAME']} cannot be decoded")
+                return {"did": row["ID"][2:].upper(), "at": at, **coded, "unit": value["unit"], "source": field["RESULTNAME"]}
+            width = WIDTHS.get(field["DATENTYP"].split()[-1].lower())
+            if not width:
+                break
+            at += width
+    return None
+
+
 def part(table, key, value, text):
     """a value at a place inside the long reply of a job, once the limits that the job states agree with its scale"""
     inside, wide = value["inside"], 256 ** value["inside"]["bytes"]
@@ -109,6 +127,8 @@ def profile(table, text, values, ecu, absent, chosen, has, direct):
         # the temporary list takes single values only, so units that need it give their own rows
         reading = part(table, key, value, text) if direct and "inside" in value else \
             read_value(table, key, value, table_rows, chosen.get(key))
+        if not reading and "block" in value:
+            reading = block(table, key, value, table_rows, text)
         if reading:
             found[key] = reading
         elif not value.get("optional"):

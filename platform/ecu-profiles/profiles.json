@@ -2021,7 +2021,19 @@
   },
   "DKG_10": {
    "ecu": "18",
-   "values": {}
+   "values": {
+    "gearbox_oil": {
+     "did": "DE30",
+     "at": 24,
+     "bytes": 2,
+     "signed": true,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "c",
+     "source": "STAT_KUPPLUNGSOELTEMPERATUR_WERT"
+    }
+   }
   },
   "DME8FF_R": {
    "ecu": "12",

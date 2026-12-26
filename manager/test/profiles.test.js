@@ -26,6 +26,9 @@ test('known tables at their own address give a profile, one without DIDs no valu
   assert.deepEqual(profilesFor([unit('toString')])['12'].values, {});
   assert.ok(profilesFor([unit('GSB231', '18')])['18'].values.gearbox_oil);
   assert.equal(profilesFor([unit('GKEHY23', '18')])['18'].values.gearbox_oil.did, 'DA12');
+  // the double-clutch gearbox gives its oil sump only inside its long reply of live values
+  const { did, at, bytes, signed, add } = PROFILES.DKG_10.values.gearbox_oil;
+  assert.deepEqual([did, at, bytes, signed, add], ['DE30', 24, 2, true, 0]);
 });
 
 test('a pressure the reader cannot scale is not offered', () => {

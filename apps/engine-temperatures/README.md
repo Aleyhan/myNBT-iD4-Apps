@@ -16,7 +16,7 @@ Metric shows °C and imperial shows °F.
 |---|---|---|---|---|
 | Coolant | CDS `engine.temperature`, member `engine` | −40 to 200 | 40–160 | 118 |
 | Oil | The engine's own sensor, ECU 0x12 (table below), otherwise the same CDS property, member `oil` | −40 to 200 | 40–160 | 151 |
-| Gearbox oil | ECU 0x18, DID DA12, signed big-endian word − 48 | −40 to 180 | 40–160 | 121 |
+| Gearbox oil | ECU 0x18, DID DA12, signed big-endian word − 48; double-clutch gearbox: DID DE30, signed word at byte 24 | −40 to 180 | 40–160 | 121 |
 | Charge air | ECU 0x12, DID 580F, byte × 0.75 − 48 (N55; a diesel gives the reading after the intercooler) | −40 to 143 | 0–90 | 65 |
 
 Choose the style in Apps Manager when installing the page. **Basic** is the default. It shows segmented bars
@@ -65,7 +65,8 @@ Coolant and iDrive's oil use the built-in CDS feed on any engine and expire at f
 diagnostic reader cannot start or every request is refused. The DIDs and scales of the diagnostic readings
 come from the engine and gearbox control unit tables that **Detect control units** finds in the Apps Manager, or
 that you choose there. A value the table lacks is never asked. Without a channels file the page uses the N55B30
-MEVD17.2 and 8HP values. Gearbox DID DA12 has no vehicle reading to confirm its format or conversion.
+MEVD17.2 and 8HP values. Gearbox DID DA12 has no vehicle reading to confirm its format or conversion. An M4 answered DE30 with the coolant and
+engine oil next to the sump exactly where the table puts them; the sump itself was not compared.
 Charge air rounds to whole degrees with ties away from zero.
 
 The page asks its [reader](../../platform/sport-reader/README.md) for each missing value or one older than

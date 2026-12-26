@@ -15,6 +15,8 @@ Manager finds the DID for the car it is connected to.
 - A value with `inside` stands at a place in the long reply of a job, which every table describes with its limits: the
   battery sensor's voltage, current and temperature in `402B`. The generator compares the limits with the scale. Units
   that answer only through the temporary list give the same values by their `signals`, one by one.
+- A value with `block` is a named result in a long reply whose parts the table lists one after another, such as the oil
+  sump of the double-clutch gearbox in `DE30`. Its place is the width of all the results before it.
 - `tables.json` lists the tables the profiles are made from. `absent` gives the reason when a table lacks a value,
   `unlisted` when a unit that detection can name has no profile, `chosen` the DID where one signal has several, and
   `indirect` the units that give their values only through the [temporary list](../diagnostic-list/README.md).
