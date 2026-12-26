@@ -39,6 +39,7 @@ Status exchange(Transport& tunnel, unsigned mask, int out, const volatile sig_at
         const Status status = tunnel.poll(mask, samples, updated, event);
         if (status != kOk || updated) diagnostics.log(stderr, event, status);
         if (status != kOk || (updated && unitSilent(event))) return failed(status, event);
+        if (updated && event.error && passing(event.nrc)) samples.refuse(mask);
         if (complete(samples, mask)) {
             // the next reader starts no sooner than the minimum gap after this exchange
             hold(kGapMs + 1);

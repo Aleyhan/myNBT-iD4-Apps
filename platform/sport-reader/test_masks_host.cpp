@@ -103,31 +103,6 @@ void testLogs() {
     assert(!remove("sport-reader-trace.tmp"));
 }
 
-void testRefusal() {
-    const uint8_t hu[] = {0xF0, 0x63, 0x7F, 0x31, 0x31};
-    uint8_t ecu[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 3, 0x7F, 0x22, 0x31};
-    Session first;
-    assert(first.queue(3, 1000) && first.begin(3, 1000) && first.event().id == 0x4807);
-    first.sent(true, 1001);
-    Session ambiguous(first);
-    ambiguous.receive(hu, sizeof hu, 1010);
-    assert(ambiguous.status() == kExchange);
-    first.receive(ecu, sizeof ecu, 1010);
-    Samples out;
-    char text[recordBytes];
-    assert(first.take(out, 1010) && first.status() == kOk && out.refused == 1);
-    assert(out.format(text, sizeof text) > 0 && !strcmp(text, "S3 1 0 0 0 0 0 0 0 0\n"));
-    assert(!first.queue(3, 1260) && first.queue(3, 1261) && first.begin(3, 1261));
-    assert(first.event().id == 0x4AB1);
-    first.sent(true, 1262);
-    ecu[11] = 0x78;
-    first.receive(ecu, sizeof ecu, 1300);
-    reply(first, 4000);
-    assert(first.take(out, 4001) && out.raw[kSpeed] == 160 && out.refused == 1);
-    first.restrictTo(0);
-    assert(!first.queue(1, 5000) && first.queue(3, 5100) && first.metric() == kSpeed);
-}
-
 void testRanges() {
     Session s;
     assert(s.queue(8, 1000) && s.begin(8, 1000));
@@ -145,6 +120,5 @@ int main() {
     testRevocation();
     testLogs();
     testRanges();
-    testRefusal();
     puts("Sport reader mask checks passed");
 }

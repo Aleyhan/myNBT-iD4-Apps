@@ -59,7 +59,8 @@ The reply must match the outstanding ECU, and a positive response must match its
 A channel marked `@<n>` in the channels file stands n bytes into a longer reply; channels of one reply are read together.
 The reader waits at least 250 ms after both the reply and the send return. A pending response (0x78)
 extends the deadline from two to five seconds from the send without another request. A final ECU refusal
-disables only that channel for the process lifetime, including across idle periods. A head unit refusal,
+disables only that channel for the process lifetime, including across idle periods; after busy (0x21) or wrong
+conditions (0x22) the channel is asked again in its next turn. A head unit refusal,
 conflicting route, duplicate, malformed frame, blocked send or timeout ends the session.
 One head unit refusal is an exception: with 0x25 it gives up a control unit that did not answer it, for example one that
 sleeps until the engine runs. That and a list that gets no usable answer end only their own turn: the reader stays quiet

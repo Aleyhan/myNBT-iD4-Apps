@@ -6,6 +6,9 @@
 namespace sport {
 enum { kUnitSilent = 0x25 };  // the head unit gave a control unit up that did not answer
 
+// busy or wrong conditions, for example before the engine runs: the value is asked for again in its next turn
+inline bool passing(unsigned nrc) { return nrc == 0x21 || nrc == 0x22; }
+
 inline const char* nrcName(unsigned nrc) {
     switch (nrc) {
         case 0x10: return "general_reject";

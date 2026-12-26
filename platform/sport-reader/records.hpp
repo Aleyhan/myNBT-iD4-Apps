@@ -79,7 +79,8 @@ public:
             // the control unit refused: one value stops for this reader, two of a list are asked one by one
             stamp(stream);
             fprintf(stream, "diag refused ecu=%02X did=%04X nrc=%02X name=%s elapsed_ms=%lld action=%s", ecu,
-                    event.id, event.nrc, nrcName(event.nrc), event.elapsed_ms, pair ? "read_alone" : "disable_channel");
+                    event.id, event.nrc, nrcName(event.nrc), event.elapsed_ms,
+                    pair ? "read_alone" : passing(event.nrc) ? "ask_again" : "disable_channel");
             finish(stream, event);
             return;
         }

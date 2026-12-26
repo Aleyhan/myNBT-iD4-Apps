@@ -107,7 +107,7 @@ public:
         if (!check(now_ms) || phase_ != kReading || sending_ || !received_) return false;
         phase_ = kReady;
         due_ms_ = now_ms + (lost_ ? kPendingMs : kGapMs) + 1;
-        rotation_.done(group_, event_.error && !lost_, lost_);
+        rotation_.done(group_, event_.error && !lost_ && !passing(event_.nrc), lost_);
         out.refuse(rotation_.refused());
         for (unsigned i = 0; !event_.error && i < group_.count(); ++i)
             if (!(dropped_ & bit(group_.index(i)))) out.set(group_.index(i), reply_ms_, group_.raw(i));

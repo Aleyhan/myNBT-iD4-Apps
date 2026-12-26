@@ -45,7 +45,7 @@ run test_words_host
 g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_notice_host.cpp" -o test_notice_host
 run test_notice_host
 SPORT="$ROOT/apps/boost-sport"
-for t in test_reader_host test_masks_host; do
+for t in test_reader_host test_masks_host test_refusals_host; do
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" "$SPORT/reader/files.cpp" -o "$t"
     run "$t"
 done
