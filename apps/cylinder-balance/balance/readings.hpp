@@ -49,6 +49,7 @@ public:
 
     void refuse(unsigned i) {
         if (i < channels) refused_ |= 1u << i;
+        if (i < places) cylinder_[i] = Mean();
     }
 
     // false for a reply that no engine can mean
@@ -60,7 +61,10 @@ public:
             if (good) fitted_ = unsigned(value);
             return good;
         }
-        if (!allowed(raw, value)) return false;
+        if (!allowed(raw, value)) {
+            cylinder_[i] = Mean();
+            return false;
+        }
         if (idle_ && ms >= idle_from_ + settle_ms) cylinder_[i].add(value, ms);
         return true;
     }
@@ -100,7 +104,9 @@ public:
 private:
     bool running() const { return car_.rpm.valid && car_.rpm.number >= running_rpm; }
 
-    void clear() { memset(cylinder_, 0, sizeof cylinder_); }
+    void clear() {
+        for (unsigned i = 0; i < places; ++i) cylinder_[i] = Mean();
+    }
 
     // the ends of a number's range stand for a missing signal
     bool allowed(unsigned raw, double value) const {

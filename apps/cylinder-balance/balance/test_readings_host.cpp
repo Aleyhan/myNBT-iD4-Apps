@@ -58,8 +58,12 @@ static void idle() {
     assert(!v.cylinder[1].valid && v.range == 10 && v.farthest() == 5);
     r.expire(car(780, 0, 40), 6200);
     assert(r.view().state == View::cold);
-    // a missing signal gives the ends of the range
+    // a missing signal gives the ends of the range and takes the mean away, as a refusal does
     assert(!r.reply(1, 0, 6300) && !r.reply(1, 65535, 6300) && !r.view().cylinder[1].valid);
+    assert(r.reply(1, 32766, 6310) && r.view().cylinder[1].valid && !r.reply(1, 0, 6320));
+    assert(!r.view().cylinder[1].valid && r.reply(2, 32766, 6330) && r.view().cylinder[2].valid);
+    r.refuse(2);
+    assert(!r.view().cylinder[2].valid && r.wanted() == 59);
     r.expire(car(780, 0, 90), 15600);
     assert(!r.view().cylinder[0].valid && r.view().cylinder[5].valid);
     // driving, revving and the end of the engine take everything away, and the next idle starts afresh

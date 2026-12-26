@@ -11,6 +11,7 @@ struct Mean {
     unsigned stored, next;
     uint64_t stamp;
 
+    Mean() : sample(), stored(0), next(0), stamp(0) {}
     void add(double value, uint64_t ms) {
         sample[next] = value;
         next = (next + 1) % samples;
