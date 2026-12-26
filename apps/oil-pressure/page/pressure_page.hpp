@@ -12,7 +12,7 @@ class PressurePage : public StyledScreen<Models> {
 public:
     enum { log_ms = 10000 };
 
-    PressurePage() : rpm_(), oil_(), units_(units::metric_units()), seen_(0), logged_ms_(0) {}
+    PressurePage() : units_(units::metric_units()), seen_(0), logged_ms_(0) {}
 
     unsigned readings() const { return SPORT_RPM | SPORT_OIL; }
     void units(const units::Choice& choice) { units_ = choice; }
@@ -20,7 +20,6 @@ public:
     void enter() {
         seen_ = 0;
         logged_ms_ = 0;
-        rpm_ = oil_ = oil::Value();
         sport::ChannelScale scales[oil::channels];
         useChannels(sport::readChannels(OIL_PRESSURE_CHANNELS, scales, oil::channels) ? scales : 0);
     }
@@ -49,13 +48,12 @@ public:
     }
 
     void expire(uint64_t now) {
-        readings_.car(rpm_, oil_, now);
+        readings_.tick(now);
         record(now);
     }
 
     void select(const SportData& data, unsigned* ids) {
-        rpm_ = reported(data, SPORT_RPM, data.rpm);
-        oil_ = reported(data, SPORT_OIL, data.oil);
+        readings_.car(reported(data, SPORT_RPM, data.rpm), reported(data, SPORT_OIL, data.oil));
         render(readings_.view(), ids);
     }
     void blank(unsigned* ids) { render(oil::View(), ids); }
@@ -87,7 +85,6 @@ private:
         show(set, ids);
     }
 
-    oil::Value rpm_, oil_;
     units::Choice units_;
     unsigned seen_;
     uint64_t logged_ms_;

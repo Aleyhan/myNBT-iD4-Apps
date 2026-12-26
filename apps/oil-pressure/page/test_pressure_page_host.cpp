@@ -11,7 +11,6 @@ struct Shown : PressurePage {
     unsigned ids[max_images];
     void draw(uint64_t ms, int rpm) {
         const SportData data = {rpm, 0, 0, 0, 88, SPORT_RPM | SPORT_OIL};
-        select(data, ids);
         expire(ms);
         select(data, ids);
     }
@@ -40,8 +39,11 @@ int main() {
     p.didReply(oil::pressure, 2816, 6500);
     p.didReply(oil::sensor, 0x8000, 6600);
     p.draw(6700, 700);
-    assert(!strcmp(p.text(Models::value), "1.8") && !strcmp(p.text(Models::values), "1.8"));
+    assert(!strcmp(p.text(Models::value), "1.8") && !strcmp(p.text(Models::values + 1), "1.8"));
     assert(!strcmp(p.text(Models::values + 2), "88") && logged("channel 2 raw=32768 rejected"));
+    p.draw(8300, 700);
+    p.draw(9900, 700);
+    assert(!strcmp(p.text(Models::values), "1.8"));
     p.draw(11100, 700);
     assert(logged("lowest=182 highest=182 rpm=700 celsius=88"));
     p.didRefused(oil::sensor);

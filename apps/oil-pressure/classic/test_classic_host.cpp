@@ -37,7 +37,8 @@ int main() {
     Models i;
     i.select(v, imperial);
     assert(says(i, Models::value, "58") && says(i, Models::marks + 4, "120") && says(i, Models::unit, "psi"));
-    assert(says(i, Models::values + 2, "199"));
+    // the pointer stands at the number that is written, 58 of 120
+    assert(says(i, Models::values + 2, "199") && i.ids[4] == dial::image(55001, 3, 23));
     v.state = oil::View::off;
     i.select(v, imperial);
     assert(says(i, Models::state, "Engine off"));

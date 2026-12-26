@@ -7,6 +7,7 @@
 using namespace oil;
 
 static const char* const n55 = "12 586F 2 1 1 0 1\n12 4201 2 0.0390625 1 0 0\n12 4425 2 0.1 1 0 1\n";
+enum { air = 25574 };  // 999 hPa
 
 static Value known(int number) {
     const Value v = {number, true};
@@ -19,43 +20,74 @@ static void install(Readings& r) {
     r.useChannels(scales);
 }
 
+// one look of the page: replies first, then the time, then what iDrive reports
+static void look(Readings& r, uint64_t ms, int rpm, unsigned hpa) {
+    if (hpa) r.reply(pressure, hpa, ms - 10);
+    r.tick(ms);
+    r.car(known(rpm), known(80));
+}
+
 static void standing() {
     Readings r;
     assert(!r.wanted(1000) && r.view().state == View::unset);
     install(r);
     assert(r.wanted(1000) == 7 && r.view().state == View::waiting);
     // an M2 with its engine off: 999 hPa of oil in 999 hPa of air
-    assert(r.reply(pressure, 0x03E7, 1000) && !r.view().now.valid && r.reply(ambient, 25574, 1100));
-    r.car(known(0), known(60), 1200);
+    assert(r.reply(pressure, 0x03E7, 1000) && !r.view().now.valid && r.reply(ambient, air, 1100));
+    look(r, 1200, 0, 0);
     assert(r.view().state == View::off && r.view().now.number == 0 && !r.view().lowest.valid);
-    assert(r.wanted(1200) == 5 && r.wanted(31100) == 7);
+    assert(r.wanted(1200) == 5 && r.wanted(31100) == 7 && !r.view().highest.valid);
 }
 
 static void running() {
     Readings r;
     install(r);
-    r.reply(ambient, 25574, 900);
-    r.car(known(700), known(80), 1000);
-    // the first seconds after the start are no lowest value
-    assert(r.reply(pressure, 1200, 2000) && r.view().state == View::running && !r.view().lowest.valid);
-    assert(r.reply(pressure, 0x0B00, 7000) && r.reply(pressure, 0x153C, 7300) && r.reply(pressure, 3000, 7600));
-    r.car(known(2500), known(80), 7700);
-    View v = r.view();
-    assert(v.now.number == 200 && v.lowest.number == 182 && v.highest.number == 444);
-    // the engine's own oil sensor comes before what iDrive says, unless it answers zero
-    assert(v.celsius.number == 80 && r.reply(sensor, 931, 7800) && r.view().celsius.number == 93);
-    assert(r.wanted(7900) == 1 && !r.reply(sensor, 0, 8000) && r.view().celsius.number == 80);
-    r.car(known(2500), known(80), 10200);
+    r.reply(ambient, air, 900);
+    look(r, 1000, 700, 0);
+    // the peak of a start counts, the low pressure before it does not
+    look(r, 1300, 700, 1200);
+    look(r, 1600, 900, 0x153C);
+    assert(r.view().state == View::running && r.view().highest.number == 444 && !r.view().lowest.valid);
+    for (uint64_t ms = 1900; ms <= 12000; ms += 300) look(r, ms, 700, ms < 9000 ? 2816 : 3400);
+    assert(r.view().now.number == 240 && r.view().lowest.number == 182 && r.view().highest.number == 444);
+    // the pressure falls before the engine speed does, and that is no lowest value
+    look(r, 12300, 700, 1800);
+    look(r, 12600, 600, 1010);
+    look(r, 12900, 0, 1000);
+    assert(r.view().state == View::off && r.view().lowest.number == 182);
+    for (uint64_t ms = 13200; ms <= 24000; ms += 300) look(r, ms, 700, 3400);
+    assert(r.view().lowest.number == 182);
+    r.tick(26600);
     assert(r.view().state == View::waiting && r.view().lowest.number == 182);
-    assert(!r.reply(pressure, 0x8000, 10300) && !r.reply(pressure, 0x7FFF, 10300) && !r.view().now.valid);
+    assert(!r.reply(pressure, 0x8000, 26700) && !r.reply(pressure, 0x7FFF, 26700) && !r.view().now.valid);
     r.refuse(pressure);
-    assert(!(r.wanted(10400) & 1));
+    assert(!(r.wanted(26800) & 1));
     r.reset();
-    assert(!r.view().lowest.valid && (r.wanted(10500) & 1));
+    assert(!r.view().lowest.valid && (r.wanted(26900) & 1));
+}
+
+// the engine's own sensor comes before what iDrive says; it must not cost the pressure its turns
+static void oilSensor() {
+    Readings r;
+    install(r);
+    r.reply(ambient, air, 900);
+    look(r, 1000, 700, 2816);
+    assert(r.view().celsius.number == 80 && r.reply(sensor, 931, 1100) && r.view().celsius.number == 93);
+    assert(!(r.wanted(1200) & 4) && (r.wanted(6200) & 4));
+    // zero degrees: nothing there, and not asked again at once
+    assert(!r.reply(sensor, 0, 6300) && r.view().celsius.number == 80 && !(r.wanted(6400) & 4));
+    for (uint64_t ms = 6600; ms <= 18000; ms += 300) look(r, ms, 700, 2816);
+    assert(r.wanted(18000) == 1);
+    Readings quiet;
+    install(quiet);
+    // before the pressure answers nothing is given up, because the whole car may be asleep
+    for (uint64_t ms = 1000; ms <= 20000; ms += 500) look(quiet, ms, 0, 0);
+    assert(quiet.wanted(20000) == 7);
 }
 
 int main() {
     standing();
     running();
+    oilSensor();
     puts("oil pressure readings verified");
 }

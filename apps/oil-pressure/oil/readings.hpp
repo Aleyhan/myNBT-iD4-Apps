@@ -2,6 +2,7 @@
 // the replies of the engine control unit: the absolute oil pressure, the air pressure and the oil sensor
 #ifndef APPS_OIL_PRESSURE_OIL_READINGS_HPP
 #define APPS_OIL_PRESSURE_OIL_READINGS_HPP
+#include "apps/oil-pressure/oil/extremes.hpp"
 #include "apps/oil-pressure/oil/view.hpp"
 #include "platform/sport-channels/sport-channels.hpp"
 
@@ -12,9 +13,7 @@ enum Channel { pressure, ambient, sensor, channels };
 class Readings {
 public:
     enum { fresh_ms = 2500, ambient_ms = 120000, sensor_ms = 15000 };
-    enum { ambient_every_ms = 30000, sensor_every_ms = 5000 };
-    // the pressure builds up after the start, so the first seconds are no lowest value
-    enum { running_rpm = 500, settle_ms = 5000 };
+    enum { ambient_every_ms = 30000, sensor_every_ms = 5000, sensor_patience_ms = 6000, running_rpm = 500 };
 
     Readings() { useChannels(0); }
 
@@ -25,12 +24,14 @@ public:
 
     void reset() {
         for (unsigned i = 0; i < channels; ++i) {
-            stamp_[i] = 0;
+            stamp_[i] = answered_[i] = 0;
             value_[i] = 0;
             refused_[i] = !scale_[i].present;
         }
-        lowest_ = highest_ = rpm_ = idrive_oil_ = Value();
-        now_ms_ = running_from_ = 0;
+        extremes_ = Extremes();
+        rpm_ = idrive_oil_ = Value();
+        now_ms_ = sensor_from_ = 0;
+        untold_ = false;
     }
 
     bool loaded() const { return scale_[pressure].present && scale_[ambient].present; }
@@ -38,8 +39,8 @@ public:
     unsigned wanted(uint64_t now) const {
         if (!loaded()) return 0;
         unsigned mask = refused_[pressure] ? 0 : 1u << pressure;
-        if (!refused_[ambient] && due(ambient, now, ambient_every_ms)) mask |= 1u << ambient;
-        if (!refused_[sensor] && due(sensor, now, sensor_every_ms)) mask |= 1u << sensor;
+        if (!refused_[ambient] && due(ambient, now)) mask |= 1u << ambient;
+        if (!refused_[sensor] && due(sensor, now)) mask |= 1u << sensor;
         return mask;
     }
 
@@ -54,43 +55,55 @@ public:
         const double value = sport::scaled(scale_[i], raw);
         if (ms > now_ms_) now_ms_ = ms;
         const bool good = allowed(i, value);
-        // zero degrees is a sensor that is not there
+        answered_[i] = ms;
         stamp_[i] = good ? ms : 0;
         value_[i] = good ? value : 0;
-        if (good && i == pressure && running_from_ && ms >= running_from_ + settle_ms) keep();
+        untold_ = untold_ || (good && i == pressure);
         return good;
     }
 
-    // engine speed and the oil temperature that iDrive reports
-    void car(const Value& rpm, const Value& oil, uint64_t now) {
+    // A silent sensor costs the pressure five seconds each time, so it is given up while the pressure answers.
+    void tick(uint64_t now) {
         now_ms_ = now;
+        const bool asked = loaded() && !refused_[sensor] && due(sensor, now);
+        if (!asked || !answered_[pressure]) sensor_from_ = 0;
+        else if (!sensor_from_) sensor_from_ = now;
+        else if (now >= sensor_from_ + sensor_patience_ms) refuse(sensor);
+    }
+
+    // engine speed and the oil temperature that iDrive reports, at the time of the last tick
+    void car(const Value& rpm, const Value& oil) {
         rpm_ = rpm;
         idrive_oil_ = oil;
-        const bool running = rpm.valid && rpm.number >= running_rpm;
-        if (!running) running_from_ = 0;
-        else if (!running_from_) running_from_ = now;
+        extremes_.engine(running(), now_ms_);
+        if (untold_) extremes_.sample(relative(), stamp_[pressure]);
+        untold_ = false;
     }
 
     View view() const {
         View v = View();
         v.now = relative();
-        v.lowest = lowest_;
-        v.highest = highest_;
+        v.lowest = extremes_.lowest();
+        v.highest = extremes_.highest();
         v.rpm = rpm_;
         v.celsius = idrive_oil_;
         if (fresh(sensor, sensor_ms)) {
             const Value own = {int(value_[sensor] < 0 ? value_[sensor] - 0.5 : value_[sensor] + 0.5), true};
             v.celsius = own;
         }
-        v.state = !loaded() ? View::unset : rpm_.valid && !running_from_ ? View::off :
+        v.state = !loaded() ? View::unset : rpm_.valid && !running() ? View::off :
                   v.now.valid ? View::running : View::waiting;
         return v;
     }
 
 private:
-    bool due(unsigned i, uint64_t now, uint64_t every) const { return !stamp_[i] || now >= stamp_[i] + every; }
+    bool running() const { return rpm_.valid && rpm_.number >= running_rpm; }
+    bool due(unsigned i, uint64_t now) const {
+        return !answered_[i] || now >= answered_[i] + (i == ambient ? ambient_every_ms : sensor_every_ms);
+    }
     bool fresh(unsigned i, uint64_t limit) const { return stamp_[i] && now_ms_ <= stamp_[i] + limit; }
 
+    // zero degrees is a sensor that is not there
     static bool allowed(unsigned i, double value) {
         if (i == sensor) return value > -50 && value < 200 && (value > 0.004 || value < -0.004);
         return i == ambient ? value > 500 && value < 1200 : value > 500 && value < 15000;
@@ -104,18 +117,12 @@ private:
         return v;
     }
 
-    void keep() {
-        const Value v = relative();
-        if (!v.valid) return;
-        if (!lowest_.valid || v.number < lowest_.number) lowest_ = v;
-        if (!highest_.valid || v.number > highest_.number) highest_ = v;
-    }
-
     sport::ChannelScale scale_[channels];
-    uint64_t stamp_[channels], now_ms_, running_from_;
+    uint64_t stamp_[channels], answered_[channels], now_ms_, sensor_from_;
     double value_[channels];
-    bool refused_[channels];
-    Value lowest_, highest_, rpm_, idrive_oil_;
+    bool refused_[channels], untold_;
+    Extremes extremes_;
+    Value rpm_, idrive_oil_;
 };
 }
 #endif

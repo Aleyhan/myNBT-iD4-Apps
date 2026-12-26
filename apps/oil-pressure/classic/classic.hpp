@@ -28,7 +28,8 @@ struct Models : ClassicSet<31, 42, 20> {
         static const char* const states[oil::View::states] = {"", "No engine set", "Waiting", "Engine off", ""};
         const char* const unit_name = u.psi ? "psi" : "bar";
         at(31) = 55000;
-        gauge(32, 55001, level(v.now.number, bar_end, dial::count), v.now.valid);
+        const int shown = u.psi ? psi(v.now.number) : v.now.number;
+        gauge(32, 55001, level(shown, u.psi ? psi_end : bar_end, dial::count), v.now.valid);
         for (unsigned i = 0; i < 3; ++i) at(40 + i) = rule;
         for (int i = 0; i < 5; ++i) whole(marks + i, u.psi ? psi_end * i / 4 : bar_end / 100 * i / 4, true);
         pressure(value, v.now, u.psi);
