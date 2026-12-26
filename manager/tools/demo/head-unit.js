@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // pretend apps, search, adapters and SSH session; nothing here opens a network connection
 const fs = require('node:fs/promises');
-const { join } = require('node:path');
+const { basename, join } = require('node:path');
 const { InstallError } = require('#nbt/errors');
 const { describe, summary, UNITS } = require('#nbt/identify');
 const { settings, installed, intoSlot, startFrom, withoutSlot, restarted, stateOf, setState, wait } = require('./state');
@@ -54,7 +54,8 @@ function demoApp(app) {
       log('[demo] removed slot ' + slot.toUpperCase());
       return setState(app.id, withoutSlot(stateOf(app.id), slot));
     },
-    loadPayload: async () => ({ providers: [], files: {} }),
+    loadPayload: async folder => ({ providers: [], files: {},
+      style: app.styles && (app.styles.find(({ id }) => id === basename(folder)) ?? app.styles[0]).id }),
     loadPackage: version => ({ providers: version, files: [] }),
     async status(_nbt, log) {
       await wait(200);
@@ -148,10 +149,8 @@ async function restart(_session, _localAddress, log) {
   log('The head unit is restarting.');
 }
 
-async function connect({ host, port, user, verifyHostKey }, log, onClose) {
+async function connect({ host, port, user }, log, onClose) {
   await wait(700);
-  const key = { type: 'demo', fingerprint: 'SHA256:' + (settings.connect === 'key' ? 'B' : 'A').repeat(43) };
-  await verifyHostKey(key, new AbortController().signal);
   if (settings.connect === 'password') throw new InstallError('Login failed for ' + user + ' (demo).');
   if (settings.connect === 'unreachable') throw new InstallError('No connection to ' + host + ':' + port + ' (demo)');
   log('SSH ' + user + '@' + host + ':' + port + '  demo head unit, nothing is sent');

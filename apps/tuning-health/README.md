@@ -20,6 +20,10 @@ red line. The markers stop at the scale ends.
 Boost spans 0–2 bar (0–29 psi), rail pressure 0–200 bar and lambda 0.60–1.40. The numbers keep their
 decoded values beyond the scale. Boost and lambda use hundredths below 10 and whole units from 10 up.
 
+A diesel has its own scales: 0–3 bar (0–43.5 psi), 0–2500 bar and lambda 1–4. The page knows it by its rail pressure
+channel, which reaches 3000 bar. Its lambda has no target. The warnings and the summary below are a petrol engine's, so a
+diesel shows the differences without a verdict.
+
 A warning appears when the pair differs by more than 0.15 bar for boost, 15 bar for rail pressure or 0.05 for
 lambda. Basic turns the bar and difference red. Its summary requires three complete comparisons. A boost target
 at the encoding ceiling prevents an ON TARGET verdict. Both M styles turn the actual number red.
@@ -33,13 +37,18 @@ The scales and thresholds use the original metric readings.
 
 ## Signals and precision
 
+The table shows the N55. Other units use other DIDs and scales, taken from their own table: a diesel's charge air is the
+reading after the intercooler, and the Siemens units give the pressure before the throttle as boost. The DDE7 diesels
+give their values through a [temporary list](../../platform/diagnostic-list/README.md). The Manager says when a detected
+unit has no values.
+
 | Reading | Source | Decoding and display |
 |---|---|---|
 | Boost actual | DME `4205` | U16 × 0.078125 hPa absolute, measured before the throttle |
 | Boost target | DME `4AB0` | U16 × 0.0390625 hPa absolute |
 | Ambient | DME `4201` | U16 × 0.0390625 hPa absolute, polled every 10 s at nominal cadence |
 | Rail actual and target | DME `58EF` and `4AC4` | U16 × 0.005 bar, filtered actual, rounded to whole bar |
-| Lambda actual and target | DME `582C` and `5816` | U16 ÷ 4096, rounded to 0.01 |
+| Lambda actual and target | DME `5889` and `5816` | U16 ÷ 4096, rounded to 0.01 |
 | Charge air | DME `580F` | U8 × 0.75 − 48 °C, rounded to 1 °C |
 | Oil and coolant | Page `SportData` | Independent CDS validity bits and whole °C, accepted from −40 to 200 °C |
 

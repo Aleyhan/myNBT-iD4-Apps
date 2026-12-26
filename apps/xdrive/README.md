@@ -30,25 +30,30 @@ each question once. One failed check or missing answer means that nothing is sen
 
 | Check | Off | On |
 | --- | --- | --- |
-| Known DSC, transfer case and gearbox (below) | yes | yes |
+| Known DSC and gearbox (below) | yes | yes |
+| Known transfer case | yes | not asked |
 | Selector in P, 0 km/h | yes | yes |
 | Engine between 400 and 2000 rpm, or READY in the plug-in hybrid | yes | yes |
 | DSC reports the function as on (Off) or off (On) | yes | yes |
-| Transfer case follows DSC, without emergency controller or protection | yes | not asked |
+| Transfer case follows DSC and reports no emergency controller, unknown position or protection | yes | not asked |
 | Every measurement at most 2 seconds old, speed read last | yes | yes |
-| Less than 5 seconds since the last press | yes | yes |
+| Less than 5 seconds since the program was started | yes | yes |
 
 Leaving the page, closing the wait, a fault of the page or a road speed above zero cancels a change that has not left
 yet; one that has left cannot be called back. Unless DSC refuses it, the program then waits 0.7 seconds and reads DSC
 and the transfer case once. If the result is uncertain, the page shows **Change not confirmed.** until fresh readings
 confirm either drive or a later switch succeeds. Look at the state before trying again.
 
+When a control unit does not name itself, the program ends before it has sent anything, and the page starts it once
+more under the same **Please wait**. **On** does without the transfer case: DSC alone takes the car back to all-wheel
+drive, so a silent transfer case can leave **Change not confirmed.** but never keeps xDrive off.
+
 The table describes the function as valid for the **current ignition cycle**, so xDrive should be on again after the
 ignition was off. This has not been confirmed on a car. The state on the page tells.
 
-The Manager reads the function before it uninstalls the app and refuses while xDrive is off, because the page is what
-switches it on again. When the car gives no answer, for example with the ignition off, it says so, and the next
-**Uninstall** goes ahead. From then on the page refuses **Off** until the restart that ends the removal; **On** keeps
+The Manager reads the function before it uninstalls the app. While xDrive is off it refuses, because the page is what
+switches it on again, and when the car gives no answer, for example with the ignition off, it says so. Either way the
+next **Uninstall** goes ahead. From then on the page refuses **Off** until the restart that ends the removal; **On** keeps
 working.
 
 ## Supported cars
@@ -71,8 +76,9 @@ Owners report switching both ways with DSC `0F1BD0`, `0F1860` and `0F1620` and g
 `0F1F20`: F10, F11, F15, F25, F32 and F34. The other indices rest on the table's description alone. For `0F18F0`, `0F1F30`,
 `0F1970`, `0F1C50`, `0F1CE0`, `0F14B8` and `0F1F20` the table name comes from NBTxDrive's list.
 
-A manual or double-clutch gearbox cannot report P, so those cars show **Not supported in this car.** So do front-wheel
-based models and cars with a different transfer case.
+A manual gearbox has no control unit that could report P, so those cars are not supported: a press shows **No answer:
+gearbox.** Cars with a double-clutch gearbox, front-wheel based models and cars with a different transfer case show
+**Not supported in this car.**
 
 ## The car render
 
@@ -105,16 +111,21 @@ that the clutch is mechanically open.
 While the page is visible, its [Sport reader](../../platform/sport-reader/README.md) reads the
 [fixed channels](reader/files.cpp): the three software indices first, then `DBE1` and `4002` in turn. It cannot write.
 `DBE1` and `4002` expire after 1800 ms.
+The transfer case can stay silent until the engine runs. The page then shows **Start the engine.** and keeps asking about
+every eight seconds, so it has the car soon after the start. With the engine running a press names the unit that is
+silent.
 
 For a change the page ends its reader, which first waits for the answer it still expects, and then starts `nbt_xdrive
-on|off <until_ms> <id>`. When the reader needs longer than 1.5 seconds, nothing is sent. Both take the lock that
+on|off <until_ms> <id>`. After a question without an answer the reader
+keeps the tunnel for up to eight seconds; when it needs longer than nine, nothing is sent. Both take the lock that
 every diagnostic reader uses. When a question got no answer, the program keeps the lock five seconds longer, as the
 reader does. It leaves one line, `<id> <outcome>`, in `/fs/ram3/xdrive-outcome`, and the page starts its reader again
 when the program has ended.
 
 **Save logs** in the Manager collects the page log and the reader log. The reader log holds every question of a
 change with its time and the first 32 bytes of the answer, and afterwards the torque, service and actuator state of
-the transfer case and the fault memories of DSC and transfer case. No VIN is read.
+the transfer case. The fault memories are not read: DSC leaves that question open, and the tunnel is busy after it.
+`none` in the page log means that nothing was read. No VIN is read.
 
 ## Build and check
 

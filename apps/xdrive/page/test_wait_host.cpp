@@ -91,7 +91,7 @@ static void hung(XDrive& page) {
     assert(!bmw::ticks[230] && !bmw::ticks[231] && bmw::models[200] == Dark);
     popup(wait_popup, false);
     popup(reason_popup, true);
-    step(7000);
+    step(11000);
     assert(taskRunning && readers == starts && access(files.want, F_OK));
     expect(page, simulated_ms, "No xDrive data.", Doubt, Neither, Dark);
     taskRunning = false;
@@ -116,7 +116,7 @@ static void busy(XDrive& page) {
     step();
     popup(wait_popup, true);
     step();
-    step(1500);
+    step(9000);
     step();
     assert(tasks == 3 && page.popup() == reason_popup && !strcmp(page.text(5), "Diagnosis is busy."));
     assert(!strcmp(page.text(1), "") && !page.tick(0) && !page.tick(1));

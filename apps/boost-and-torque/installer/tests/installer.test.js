@@ -14,7 +14,7 @@ const { boostPayload } = require('./payload');
 
 const quiet = () => {};
 const petrol = '12 4205 0.078125 4201 0.0390625\n';
-const diesel = '12 4841 0.091554 4CF0 0.030518\n';
+const diesel = '12 4841 0.091554 4CF0 0.030518 list\n';
 
 async function setup(t) {
   const root = await fs.mkdtemp(join(__dirname, 'head-unit-'));
@@ -77,7 +77,7 @@ test('a detected table and manual replacements write the reader line and restore
   const detected = app.fromProfile({ 12: { table: 'MEVD172', name: 'MEVD17.2' } });
   await install({ ...detected.settings, units: 'imperial' });
   assert.equal(await fs.readFile(file('dids'), 'latin1'), petrol);
-  const replacements = [['MEVD172Y', petrol], ['D73N57E0', diesel], ['MSV90', '12 4205 0.0829175 4201 0.0829175\n']];
+  const replacements = [['MEVD172Y', petrol], ['D73N57E0', diesel], ['MSD87', '12 4A2C 0.0390625 4201 0.0829175\n']];
   for (const [table, line] of replacements) {
     await install({ 12: table });
     assert.equal(await fs.readFile(file('dids'), 'latin1'), line);
@@ -94,7 +94,10 @@ test('unverified or interrupted writes cannot identify a table by a shared line 
   const { fake, file, install, status } = await setup(t);
   await install({ 12: 'MEVD172' });
   await fs.writeFile(file('dids'), diesel);
-  assert.equal((await status()).dids[12], '');
+  assert.equal((await status()).dids[12], 'MEVD172');
+  // the line 1.3.0 wrote for the Siemens unit
+  assert.equal(matchTable(parseProfile('12 4205 0.0829175 4201 0.0829175\n'), 'MSD87', null), 'MSD87');
+  assert.equal(matchTable(parseProfile('12 4205 0.0829175 4201 0.0829175\n'), 'MSV90', null), '');
   assert.equal(matchTable(parseProfile(diesel), null, 'D72N47A0'), 'D72N47A0');
   assert.equal(matchTable(parseProfile(diesel), null, 'MSD87'), '');
   await fs.writeFile(file('dids'), petrol);

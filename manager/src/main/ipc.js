@@ -4,6 +4,7 @@ const { randomUUID } = require('node:crypto');
 const { ipcMain, net, shell } = require('electron');
 const { join } = require('node:path');
 const { DEFAULT_HOST, connect } = require('#nbt/ssh');
+const { BUILT_IN_PASSWORD } = require('#nbt/built-in-password');
 const { discover, isLinkLocal, listAdapters } = require('#nbt/discover');
 const { InstallError } = require('#nbt/errors');
 const { DISCLAIMER_CHECKS, consentStore } = require('./consent');
@@ -11,6 +12,7 @@ const { discoverApps } = require('./apps');
 const { checkPageUpdate } = require('#nbt/page-update');
 const { chosenStyle, styleFolder } = require('#nbt/style-choice');
 const { exclusive, removal } = require('#nbt/operations');
+const { checkEngineTable } = require('#nbt/table-check');
 const { restartHeadUnit } = require('#nbt/restart');
 const { identify } = require('#nbt/identify');
 const { profilesFor, suggestions } = require('#nbt/profiles');
@@ -18,8 +20,7 @@ const { releaseStore } = require('./releases');
 const { silent } = require('./session-log');
 const { downloadLogs } = require('./download-logs');
 const { RELEASES_PAGE } = require('./updater');
-const { hostKeys } = require('./host-keys');
-const { askHostKey, askForceClose } = require('./host-key-dialog');
+const { askForceClose } = require('./force-close-dialog');
 const { checkAccess } = require('#nbt/access');
 const { sshState, unlockSsh, restoreSsh, forceCloseSsh } = require('#nbt/enet/index');
 const { validRecord } = require('#nbt/enet/state');
@@ -72,12 +73,11 @@ const pick = (object, keys) => Object.fromEntries(keys.map(key => [key, object[k
 
 function registerHandlers({ root, payload, userData, apps = discoverApps(root), connectHeadUnit = connect,
   findHeadUnit = discover, adapters = listAdapters, restart = restartHeadUnit, lock = exclusive, manage = removal,
-  identifyUnits = identify, hostPrompt = askHostKey, probeSshState = sshState, openSsh = unlockSsh, closeSsh = restoreSsh,
-  forceClose = forceCloseSsh, confirmForceClose = askForceClose,
+  identifyUnits = identify, probeSshState = sshState, openSsh = unlockSsh, closeSsh = restoreSsh,
+  forceClose = forceCloseSsh, confirmForceClose = askForceClose, builtInPassword = BUILT_IN_PASSWORD,
   downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
   updates = null, quit = () => {}, journal = silent }) {
   const consent = consentStore(userData);
-  const keys = hostKeys(userData, hostPrompt);
   const logs = journal.folder ?? join(userData, 'logs');
   const sshStateDir = join(userData, 'ssh-state');
   let transport;
@@ -106,7 +106,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       const started = Date.now();
       try {
         const { password, ...rest } = args !== null && typeof args === 'object' ? args : { value: args };
-        const shown = ['installer:connect', 'installer:check-access', 'installer:forget-host-key'].includes(channel)
+        const shown = ['installer:connect', 'installer:check-access'].includes(channel)
           ? connectionLog(rest) : rest;
         journal.write(`> ${channel.replace('installer:', '')} ${JSON.stringify(shown)}`);
         const value = await action(args, { log, send, event });
@@ -123,14 +123,13 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     });
   }
 
-
   handle('installer:initialize', async () => ({
     consent: await consent.read(),
     version: require(join(root, 'package.json')).version,
     host: DEFAULT_HOST,
     apps: [...apps.values()].map(app => ({
       ...pick(app, ['id', 'name', 'description', 'image', 'engine', 'controlUnit', 'settingsFields', 'settingsTitle', 'settingsNote', 'payloadFolder',
-        'authors', 'project', 'updated', 'releases', 'styles']),
+        'authors', 'project', 'updated', 'changed', 'order', 'isNew', 'releases', 'styles']),
       fileCount: typeof app.fileCount === 'function' ? app.fileCount(join(payload, app.payloadFolder ?? app.id)) : app.fileCount,
     })),
   }));
@@ -277,11 +276,13 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     session.close();
   }, true);
 
+  const detectUnits = (session, log) => lock(session,
+    () => identifyUnits(session, join(payload, 'identify', 'nbt_identify'), log), log);
+
   handle('installer:identify', async (_args, { log }) => {
     const session = transport;
     if (!session) throw new InstallError('Connect to the head unit first.');
-    const { units, stopped } = await lock(session,
-      () => identifyUnits(session, join(payload, 'identify', 'nbt_identify'), log), log);
+    const { units, stopped } = await detectUnits(session, log);
     return { units, stopped, suggestions: suggestions(apps, profilesFor(units)) };
   }, true);
 
@@ -315,7 +316,6 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   }
 
   async function login(options, { log, event, send }, checking) {
-    const key = keys.login(options, event.sender);
     let session;
     let lost = false;
     const close = () => {
@@ -325,11 +325,10 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
       transport = null;
       send('installer:disconnected');
     };
-    const remote = await connectHeadUnit({ ...options, verifyHostKey: key.verifyHostKey }, log, close);
+    const remote = await connectHeadUnit(options, log, close);
     try {
       if (lost || event.sender.isDestroyed()) throw new InstallError('SSH error: Connection lost.');
       const result = await checkAccess(remote);
-      if (!lost) await key.remember();
       if (lost || event.sender.isDestroyed()) throw new InstallError('SSH error: Connection lost.');
       if (checking) return result;
       session = journal.watch(remote);
@@ -343,12 +342,6 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   function requireOffline() {
     if (transport) throw new InstallError('Disconnect from the head unit first.');
   }
-
-  // offered by the window only after a login that was refused because the key changed; manage asks before forgetting
-  handle('installer:forget-host-key', async (args, { event }) => {
-    requireOffline();
-    return keys.manage(args, event.sender);
-  }, true);
 
   handle('installer:check-access', async (args, context) => {
     requireOffline();
@@ -502,7 +495,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   handle('installer:connect', async (args, context) => {
     const { log } = context;
     pendingForceClose = null;
-    const options = connectionOptions(args);
+    const options = connectionOptions(args.builtInPassword === true ? { ...args, password: builtInPassword } : args);
     transport?.close();
     transport = null;
     const session = await login(options, context, false);
@@ -558,6 +551,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     }
     switch (operation) {
       case 'install': {
+        await checkEngineTable(transport, settings, () => detectUnits(transport, log), log);
         const { providers, files } = await bundle(app, { version, style }, log, send);
         send('installer:progress', { step: 'connect' });
         const state = await manager.write(operation, () => app.install(nbt, providers, files, log, (step, copied) =>

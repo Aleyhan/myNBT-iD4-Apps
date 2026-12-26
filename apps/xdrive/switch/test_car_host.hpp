@@ -11,8 +11,9 @@ using namespace xdrive;
 static struct Car {
     uint8_t function, request, off_request, gear, speed, refusal;
     unsigned writes, dsc, delay_ms;
-    bool keeps, mute_write, cancel_at_speed, cancel_in_send, mute_after, split;
+    bool keeps, mute_write, cancel_at_speed, cancel_in_send, mute_after, split, of_2012;
     unsigned mute, pending;  // a DID that gets no answer, and one whose unit only asks for more time
+    uint8_t silent_unit, service_flags;
 } car;
 
 static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q) {
@@ -32,7 +33,7 @@ static std::vector<uint8_t> reply(uint8_t unit, const uint8_t* q) {
         GIVE(uint8_t(index >> 16), uint8_t(index >> 8), uint8_t(index));
     } else if (id == 0xDBE1) GIVE(car.function);
     else if (id == 0x4002) GIVE(9, 0xC4, car.request, 0x0F);
-    else if (id == 0x4004) GIVE(2, 0);
+    else if (id == 0x4004) GIVE(2, car.service_flags);
     else if (id == 0xDA27) GIVE(0, car.gear, 0, 0, 0, 0);
     else if (q[0] == 1 && q[1] == 0x0C) GIVE(0x0A, 0x6C);
     else if (q[0] == 1) {
@@ -56,8 +57,8 @@ void DsiClient::setCallbacks(AttachedCb a, DataCb d, void* user) {
     dataCb_ = d;
     user_ = user;
 }
-bool DsiClient::open(const char*, const char*, int, int) {
-    attachedCb_(this, user_);
+bool DsiClient::open(const char*, const char*, int, int minor) {
+    if (!car.of_2012 || minor < 4) attachedCb_(this, user_);
     return true;
 }
 bool DsiClient::sendRequest(uint32_t id, const std::vector<uint8_t>& p) {
@@ -76,7 +77,7 @@ bool DsiClient::sendRequest(uint32_t id, const std::vector<uint8_t>& p) {
     if (car.delay_ms) usleep(car.delay_ms * 1000);
     const std::vector<uint8_t> uds = reply(m.data[6], &m.data[9]);
     const unsigned did = m.data[9] == 0x22 ? (m.data[10] << 8) | m.data[11] : 0;
-    if ((write && car.mute_write) || (did && did == car.mute)) return true;
+    if ((write && car.mute_write) || (did && did == car.mute) || m.data[6] == car.silent_unit) return true;
     if (did == 0xDBE1 && car.mute_after && car.writes) return true;
     const uint8_t later[] = {0xF0, 0x63, 0x7F, 0x31, 0x78};
     const uint8_t routine[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, m.data[6], 0, uint8_t(uds.size())};

@@ -33,6 +33,9 @@ done
 g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread -Wl,--wrap=clock_gettime "$P/reader/test_most_transport_host.cpp" \
     "$P/reader/most_transport.cpp" "$P/reader/most_transport_events.cpp" -o test_most_transport_host
 run test_most_transport_host
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$P/reader/test_list_host.cpp" \
+    "$P/reader/most_transport.cpp" "$P/reader/most_transport_events.cpp" -o test_boost_list_host
+run test_boost_list_host
 gcc -std=gnu99 $F "$ROOT/platform/session-log/test_log_host.c" "$ROOT/platform/session-log/lines.c" -o test_log_host
 run test_log_host
 g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_page_watch_host.cpp" -o test_page_watch_host -lrt
@@ -44,8 +47,20 @@ for t in test_reader_host test_masks_host; do
     g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" "$SPORT/reader/files.cpp" -o "$t"
     run "$t"
 done
-g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/test_channels_host.cpp" -o test_channels_host
-run test_channels_host
+for t in test_channels_host test_silent_unit_host; do
+    g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" "$ROOT/platform/sport-reader/$t.cpp" -o "$t"
+    run "$t"
+done
+for t in test_list_host test_list_losses_host; do
+    g++ -std=c++11 $F "$ROOT/platform/sport-reader/$t.cpp" -o "$t"
+    run "$t"
+done
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$ROOT/platform/sport-reader/test_list_transport_host.cpp" \
+    "$ROOT/platform/sport-reader/transport.cpp" -o test_list_transport_host
+run test_list_transport_host
+g++ -std=c++11 $F -I"$ROOT/platform/most-dsi" -pthread "$ROOT/platform/sport-reader/test_link_host.cpp" \
+    "$ROOT/platform/most-dsi/most/client.cpp" -o test_link_host
+run test_link_host
 for t in test_dids_host test_values_host test_poll_host test_value_host test_feeds_host test_mixed_host \
          test_units_host test_native_host test_task_host test_popup_host; do
     channels=4
@@ -123,8 +138,23 @@ g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_fahrenheit_host.cpp" "$TEMPS/
 run test_fahrenheit
 g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_channels_host.cpp" "$TEMPS/reader/files.cpp" -o temps_channels
 run temps_channels
+g++ -std=c++11 $F -pthread $DIDS "$TEMPS/page/test_oil_host.cpp" "$TEMPS/reader/files.cpp" -o temps_oil
+run temps_oil
 g++ -std=c++11 $F -pthread "$TEMPS/page/test_replies_host.cpp" -o test_replies
 run test_replies
+FILTER="$ROOT/apps/particulate-filter"
+for t in test_regeneration_host test_watching_host test_readings_host; do
+    g++ -std=c++03 $F "$FILTER/filter/$t.cpp" -o "$t"
+    run "$t"
+done
+g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$FILTER/page/test_filter_page_host.cpp" \
+    "$FILTER/reader/files.cpp" -o test_filter_page
+run test_filter_page
+for style in basic gauges bars classic; do
+    flag=$(echo "$style" | tr 'a-z' 'A-Z')
+    g++ -std=c++11 $F -DSTYLE_$flag "$FILTER/$style/test_${style}_host.cpp" -o filter_style
+    run filter_style
+done
 FAULTS="$ROOT/apps/fault-codes/page"
 g++ -std=c++03 $F "$FAULTS/test_records_host.cpp" "$FAULTS/records.cpp" -o test_fault_records_host
 run test_fault_records_host
@@ -140,7 +170,7 @@ done
 sh "$ROOT/apps/fault-codes/reader/test_host.sh"
 XDRIVE="$ROOT/apps/xdrive"
 sed 's|/fs/ram3/||' "$XDRIVE/ram_files.h" > xdrive_ram_files.h
-for t in test_status_host test_control_host test_hints_host test_wait_host; do
+for t in test_status_host test_control_host test_hints_host test_retry_host test_wait_host; do
     g++ -std=c++11 $F -pthread -include xdrive_ram_files.h "$XDRIVE/page/$t.cpp" -o "$t"
     run "$t"
 done

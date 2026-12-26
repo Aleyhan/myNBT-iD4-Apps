@@ -9,7 +9,7 @@ using page_runtime::now_ms;
 // true when every question was answered, so that nothing can come late
 static bool run(const char* expected, bool on, unsigned writes, unsigned time_ms = 5000) {
     Tunnel* tunnel = new Tunnel;
-    assert(tunnel->open(now_ms() + 1000));
+    assert(tunnel->open(now_ms() + 4000));
     Operation operation(*tunnel, on, now_ms() + time_ms);
     const std::string outcome = operation.run();
     // a way lost while sending is noticed by either thread, and nothing has left in both cases
@@ -29,6 +29,21 @@ static void park(uint8_t function, uint8_t request) {
     car.off_request = 0xE8;
     car.gear = 1;
     car.dsc = 0x0F1BD0;
+}
+
+// a transfer case that reports 0210 is ready, one that protects itself is not
+static void serviceStates() {
+    park(1, 0x20);
+    car.service_flags = 0x10;
+    run("done", false, 1);
+    park(1, 0x20);
+    car.service_flags = 0x30;
+    run("blocked-transfer-case-protected", false, 0);
+    // a head unit whose MOST server is a version older costs a second and no more
+    park(1, 0x20);
+    car.of_2012 = true;
+    run("done", false, 1);
+    run("done", true, 2);
 }
 
 static void unclearOutcomes() {
@@ -61,6 +76,7 @@ static void unclearOutcomes() {
     park(1, 0x20);
     car.delay_ms = 400;
     run("late", false, 0, 9000);
+    serviceStates();
 }
 
 int main() {
@@ -93,6 +109,17 @@ int main() {
     park(0, 0xE8);
     car.mute = 0x4004;
     run("done", true, 1);
+    // without the transfer case only the way back is open, and its result stays unconfirmed
+    park(1, 0x20);
+    car.silent_unit = transfer_case;
+    assert(!run("no-answer", false, 0));
+    car.function = 0;
+    run("unconfirmed", true, 1);
+    assert(car.function == 1);
+    car = Car();
+    park(0, 0xE8);
+    car.silent_unit = gearbox;
+    assert(!run("no-answer", true, 0));
     park(1, 0x20);
     car.pending = 0x4004;
     const uint64_t from = now_ms();

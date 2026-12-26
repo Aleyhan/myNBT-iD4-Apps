@@ -17,7 +17,7 @@ const quiet = () => {};
 const app = sportDescriptor(paths, null, quiet, channels);
 const files = Object.fromEntries(paths.PAYLOAD.map(name => [name, Buffer.from(name)]));
 const selected = { 12: 'MEVD172Y', 18: 'GSB231' };
-const legacy = '12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n';
+const legacy = '12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n12 4425 2 0.1 1 0 1\n';
 
 async function setup(t, dids) {
   const root = await fs.mkdtemp(join(tmpdir(), 'sport-channels-'));
@@ -73,13 +73,25 @@ test('only matching F150 replies resolve older channels, within the current conn
   const state = await app.status(remote, line => lines.push(line));
   assert.ok(lines.some(line => line.includes('ECU 18 matches multiple tables')));
   assert.deepEqual(state.dids, { 12: '', 18: '', units: 'automatic' });
-  assert.ok(state.ambiguous[12].includes('MEVD172Y') && state.ambiguous[12].includes('MEVD172'));
-  assert.deepEqual(state.ambiguous[18].sort(), ['GKEHY23', 'GSB231', 'GSZFB1']);
+  assert.ok(state.ambiguous[12].includes('MEVD172Y') && state.ambiguous[12].includes('MEVD1724'));
+  assert.deepEqual(state.ambiguous[18].sort(),
+    ['GKEB23TU', 'GKEG3HY', 'GKEHY23', 'GS100A', 'GSB231', 'GSZFB1', 'GSZFBHY1']);
   await detect(remote, 9);
   assert.deepEqual(await remote.readChannels(), selected);
   assert.deepEqual(await app.status(app.remote(new FakeHeadUnit(root)), quiet), state);
   const partial = channels.match(legacy, null, { 12: 'D72N47A0', 18: 'GSB231' });
   assert.deepEqual(partial, { 12: '', 18: 'GSB231', ambiguous: { 12: state.ambiguous[12] } });
+});
+
+test('a table choice outlives a change of the values behind it', async t => {
+  const { remote, path } = await setup(t, selected);
+  // another address, and a file from before the app read a third value
+  for (const text of [legacy.replace('580F', '580E'), legacy.replace(/12 4425.*\n/, '')]) {
+    await fs.writeFile(path(CHANNELS), text);
+    assert.deepEqual(await remote.readChannels(), selected);
+  }
+  await fs.unlink(path(TABLES));
+  assert.equal(await remote.readChannels(), null);
 });
 
 test('explicit tables outrank conflicting identification and a cleared selection removes their identity', async t => {
@@ -95,15 +107,14 @@ test('explicit tables outrank conflicting identification and a cleared selection
 test('a failed table write cannot leave a stale choice for identical channels', async t => {
   const { remote } = await setup(t, selected);
   remote.transport.corrupt = TABLES;
-  const settings = remote.prepareSettings({ dids: { 12: 'MEVD172', 18: 'GKEHY23' } });
+  const settings = remote.prepareSettings({ dids: { 12: 'MEVD1724', 18: 'GKEHY23' } });
   await assert.rejects(remote.writeSettings(settings), /Read-back mismatch/);
   assert.deepEqual(await remote.readChannels(), channels.match(legacy));
   assert.ok((await remote.readChannels()).ambiguous[18].includes('GSB231'));
 });
 
-test('missing, corrupt and mismatched table names cannot select an unrelated profile', () => {
-  const stale = channels.prepareFiles({ 12: 'D72N47A0', 18: 'GSB231' }).tables;
-  for (const data of ['{', 'null', '{"12":"GSB231"}', stale.toString()]) {
+test('missing and corrupt table names cannot select an unrelated profile', () => {
+  for (const data of ['{', 'null', '{"12":"GSB231"}', '{"12":"NOPE","18":""}\n']) {
     assert.deepEqual(channels.match(legacy, data), channels.match(legacy));
   }
   assert.equal(channels.match(legacy + '-\n'), null);

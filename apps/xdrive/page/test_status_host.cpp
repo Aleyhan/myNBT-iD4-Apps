@@ -30,14 +30,15 @@ static void states() {
     read(page, 6000, 0, 0x60);
     expect(page, 6000, "Transfer case fallback.", "", Off, Dark);
     live = SportData();
-    expect(page, 9000, "No xDrive data.", "", Neither, Dark);
+    expect(page, 9000, "Checking...", "", Neither, Dark);
+    expect(page, 10100, "No xDrive data.", "", Neither, Dark);
     page.enter();
-    page.expire(10000);
-    identify(page, 10001, 0x0F2100);
-    assert(!page.wantedDids(10010));
-    expect(page, 10010, "Not supported in this car.", "", Neither, Dark);
-    page.press(OffButton, 10020);
-    assert(!page.task(10020));
+    page.expire(11000);
+    identify(page, 11001, 0x0F2100);
+    assert(!page.wantedDids(11010));
+    expect(page, 11010, "Not supported in this car.", "", Neither, Dark);
+    page.press(OffButton, 11020);
+    assert(!page.task(11020));
 }
 
 // a missed reader cycle keeps the last On or Off on the screen; a longer silence still gives up
@@ -52,22 +53,23 @@ static void holds() {
     // the readings age out but the drive stays, even past the point a fresh visit would call it no data
     expect(page, 303000, Rwd, "", Off, Rear);
     assert(!strcmp(page.text(2), "RWD"));
-    expect(page, 306500, Rwd, "", Off, Rear);
+    // one answer the transfer case missed: three seconds, five of quiet and the next round
+    expect(page, 310000, Rwd, "", Off, Rear);
     // a fresh reading starts the hold again
-    read(page, 306800, 0, 0xE8);
-    expect(page, 306800, Rwd, "", Off, Rear);
-    expect(page, 309000, Rwd, "", Off, Rear);
+    read(page, 310500, 0, 0xE8);
+    expect(page, 310500, Rwd, "", Off, Rear);
+    expect(page, 320000, Rwd, "", Off, Rear);
     // the whole hold window with nothing more degrades to no data
-    expect(page, 313000, "No xDrive data.", "", Neither, Dark);
+    expect(page, 321000, "No xDrive data.", "", Neither, Dark);
     // On holds the same way
-    read(page, 314000, 1, 0x20);
-    expect(page, 314000, Awd, "", On, Both);
-    expect(page, 316000, Awd, "", On, Both);
+    read(page, 324000, 1, 0x20);
+    expect(page, 324000, Awd, "", On, Both);
+    expect(page, 326000, Awd, "", On, Both);
     assert(!strcmp(page.text(2), "AWD"));
     // a reading that is neither plain On nor Off ends the hold at once
-    read(page, 316500, 1, 0xE0);
-    expect(page, 316500, "Start the engine.", "", On, Dark);
-    expect(page, 318400, "No xDrive data.", "", Neither, Dark);
+    read(page, 326500, 1, 0xE0);
+    expect(page, 326500, "Start the engine.", "", On, Dark);
+    expect(page, 328400, "No xDrive data.", "", Neither, Dark);
 }
 
 static void retryOn() {

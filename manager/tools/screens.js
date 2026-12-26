@@ -38,14 +38,12 @@ async function screenshots() {
     await fakePayload(join(payload, 'boost-and-torque/bars'), 'bars');
     let discovery = null;
     let logins = 0;
+    let refuse = false;
     let unit = null;
     const enet = { huIp: '169.254.199.99', vin: 'WBAXX1234567890AB', identity: ['HWEL'] };
-    const prompts = [];
-    const fingerprint = 'SHA256:' + 'A'.repeat(43);
     registerHandlers({
       root, payload, userData: consent, downloads: demoDownloads(), updates: demoUpdates(),
       adapters: () => [],
-      hostPrompt: async (_sender, details) => { prompts.push(details); return true; },
       probeSshState: async () => {
         if (!unit) throw new Error('No ENET gateway answered (screens).');
         return { ...enet, ...unit };
@@ -67,10 +65,10 @@ async function screenshots() {
       },
       confirmForceClose: async () => true,
       findHeadUnit: async () => discovery,
-      connectHeadUnit: async ({ user, host, port, verifyHostKey }, log) => {
+      connectHeadUnit: async ({ user, host, port }, log) => {
         logins++;
-        await verifyHostKey({ fingerprint, type: 'ssh-rsa' }, new AbortController().signal);
-        log('SSH ' + user + '@' + host + ':' + port + '  host key ssh-rsa ' + fingerprint);
+        if (refuse) throw new Error('Login failed: wrong user or password.');
+        log('SSH ' + user + '@' + host + ':' + port);
         return {
           execute(command, how) {
             if (command === 'uname -s; uname -m; uname -r') {
@@ -193,23 +191,24 @@ async function screenshots() {
     await click('ssh-unlock');
     await until("document.querySelector('#ssh-unlock-confirm').open");
     await save('ssh-open-question');
+    assert.equal(logins, 0);
+    refuse = true;
     await click('ssh-unlock-confirm-button');
+    await until("document.querySelector('#connection-notice strong').textContent === 'Enter the SSH password'");
     await status('Unit unlocked');
     assert.equal(await evaluate('document.activeElement.id'), 'password');
     for (const id of ['host', 'port', 'user', 'adapter', 'ssh-unlock', 'ssh-restore', 'ssh-force-close']) {
       assert.equal(await shown(id), false, id);
     }
-    await save('unit-unlocked');
-    assert.equal(logins, 0);
+    await save('password-refused');
+    assert.equal(logins, 1);
 
-    const signIn = async () => {
-      await evaluate(password + ".value = 'secret'");
-      await click('connect');
-      await status('Connected');
-      assert.equal(await evaluate(password + '.value'), '');
-    };
-    await signIn();
-    assert.deepEqual(prompts.map(prompt => prompt.action), ['confirm']);
+    refuse = false;
+    await evaluate(password + ".value = 'secret'");
+    await click('connect');
+    await status('Connected');
+    assert.equal(await evaluate(password + '.value'), '');
+    assert.equal(logins, 2);
     assert.ok(await shown('ssh-restore'));
     await save('connected-not-installed');
 
@@ -252,8 +251,9 @@ async function screenshots() {
     await save('disconnected-again');
 
     await click('auto-connect');
-    await status('Unit unlocked');
-    await signIn();
+    await status('Connected');
+    assert.equal(logins, 3);
+    await until("!document.querySelector('#ssh-restore').disabled");
     await click('ssh-restore');
     await until("document.querySelector('#ssh-restore-confirm').open");
     await save('ssh-close-question');

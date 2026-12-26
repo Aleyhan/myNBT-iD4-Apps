@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the channels file of a Sport app, written from the DID profile of the chosen control unit tables
 const { InstallError } = require('./errors');
-const { PROFILES } = require('./profiles');
+const { PROFILES, emptyNote, listed } = require('./profiles');
 const VALUES = require('../../../platform/ecu-profiles/values.json').values;
 const NAMES = require('../../../platform/ecu-identify/variants.json').variants;
 
@@ -15,20 +15,21 @@ function tableName(table) {
 
 // values: the logical value names in the order of the app's reader table
 // builtin: per control unit address, non-empty when the reader has a built-in table that an install must override, '' when it has none
+// maxBytes: the widest reply that the app's page takes
 // Every choice starts as Not selected; detection or the user picks a table, and Not selected reads nothing.
-function sportChannels(values, builtin) {
+function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
   const units = Object.keys(builtin);
   const defaults = Object.fromEntries(units.map(ecu => [ecu, '']));
   const used = units.some(ecu => builtin[ecu]);
-  // the reader's record carries replies of up to two bytes
-  const usable = (name, value) => value && value.bytes >= 1 && value.bytes <= 2 &&
+  const usable = (name, value) => value && value.bytes >= 1 && value.bytes <= maxBytes &&
     (value.unit ?? '') === (VALUES[name].unit ?? '') && Number.isFinite(value.mul) && value.div;
 
   // a value of the table in the reader's line format, or '-' when the table lacks it
   function line(name, table) {
     const value = PROFILES[table]?.values[name];
     if (!usable(name, value)) return '-';
-    return [VALUES[name].ecu, value.did, value.bytes, value.mul, value.div, value.add, value.signed ? 1 : 0].join(' ');
+    const row = [VALUES[name].ecu, value.did, value.bytes, value.mul, value.div, value.add, value.signed ? 1 : 0];
+    return row.concat(listed(table) ? 'list' : []).join(' ');
   }
 
   const options = ecu => [
@@ -72,27 +73,30 @@ function sportChannels(values, builtin) {
 
   const prepare = settings => prepareFiles(settings).channels;
 
-  // each detected control unit on its own: its table, or Not available when the table has none of the app's
-  // values; a unit that did not answer is left out, and units that all answered without values say so
+  // each detected control unit on its own: its table, or Not selected and a note when the table has none of the
+  // app's values; a unit that did not answer is left out
   function fromProfile(profiles) {
     const settings = {};
+    const notes = [];
     const found = units.filter(ecu => profiles?.[ecu]?.table);
     for (const ecu of found) {
       const table = profiles[ecu].table;
       const offered = settingsFields.find(field => field.key === ecu).options.some(o => o.value === table);
       settings[ecu] = offered ? table : '';
+      notes.push(emptyNote(profiles[ecu], offered));
     }
     if (!found.length) return null;
     const list = key => found.map(ecu => profiles[ecu][key]).join(', ');
-    return { table: list('table'), name: list('name'), settings };
+    const note = notes.filter(Boolean).join(' ');
+    return { table: list('table'), name: list('name'), settings, ...(note && { note }) };
   }
 
-  function savedTables(text, tables) {
+  // the names are written after the channels, so they also stand when a table's values have changed since
+  function savedTables(tables) {
     if (!tables) return null;
     try {
       const chosen = JSON.parse(tables);
-      const files = prepareFiles(chosen);
-      return files.tables?.toString() === tables && files.channels?.toString() === text ? chosen : null;
+      return prepareFiles(chosen).tables?.toString() === tables ? chosen : null;
     } catch {
       return null;
     }
@@ -100,7 +104,7 @@ function sportChannels(values, builtin) {
 
   function match(text, tables, detected = {}) {
     if (text == null) return { ...defaults };
-    const saved = savedTables(text, tables);
+    const saved = savedTables(tables);
     if (saved) return saved;
     const lines = text.split('\n');
     if (lines.pop() !== '' || lines.length !== values.length || (!used && lines.every(s => s === '-'))) return null;

@@ -10,7 +10,9 @@
   <script defer src="explain.js"></script>
   <script defer src="disclaimer.js"></script>
   <script defer src="units.js"></script>
+  <script defer src="detected-tables.js"></script>
   <script defer src="release-state.js"></script>
+  <script defer src="app-order.js"></script>
   <script defer src="releases.js"></script>
   <script defer src="slots.js"></script>
   <script defer src="styles.js"></script>
@@ -35,7 +37,7 @@
           <button type="button" class="primary choice" id="auto-connect">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>
             <strong>Auto-connect</strong>
-            <span>Finds the address and checks the unit</span>
+            <span>Finds the unit and signs in</span>
           </button>
           <button type="button" class="choice" id="manual">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>
@@ -44,7 +46,7 @@
           </button>
         </div>
         <label id="address-field" hidden>
-          <span class="label">Address <span class="hint" tabindex="0" aria-label="About the address" data-tip="The NBT's IP address is usually 169.254.199.99. Search finds the unit on the ENET cable, or any SSH server there. Verify its fingerprint before you sign in."></span></span>
+          <span class="label">Address <span class="hint" tabindex="0" aria-label="About the address" data-tip="The NBT's IP address is usually 169.254.199.99. Search can find any SSH server on the link. Check the address before you sign in."></span></span>
           <span class="field">
             <input id="host" required spellcheck="false">
             <button type="button" class="search" id="search" aria-label="Find the head unit"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button>
@@ -87,7 +89,6 @@
       <p class="found restarted" id="restarted" role="status" hidden>Restart sent. Connect again once the head unit is back.</p>
       <div class="message" id="connection-notice" role="status" hidden>
         <strong></strong><span></span>
-        <button type="button" class="link" id="forget-key" hidden>Forget this key</button>
         <button type="button" class="close" aria-label="Dismiss">×</button>
       </div>
       <details class="drawer" id="log-panel">
@@ -278,10 +279,7 @@
     <h2 id="ssh-note-title">Check your SSH access</h2>
     <p>The Manager signs in to your NBT over SSH. <strong>Auto-connect</strong> finds the unit and checks whether SSH is
       open. The check changes nothing on the head unit.</p>
-    <p class="ssh-note-warning"><strong>Verify the SSH fingerprint before you sign in.</strong>
-      Compare it with a trusted record for this head unit. If you are unsure, cancel the connection.</p>
-    <p>REMOTE_HMI and TERMINAL_UI also have to be on in the HU_NBT coding. Without them the apps install but don't show
-      up in iDrive.</p>
+    <p>REMOTE_HMI also has to be on in the HU_NBT coding. Without it the apps install but don't show up in iDrive.</p>
     <div class="disclaimer-buttons">
       <button type="button" class="primary" id="ssh-note-ok">OK</button>
     </div>

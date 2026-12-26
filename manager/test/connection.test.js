@@ -34,10 +34,6 @@ function setup({ state = locked, answer = true, server = null } = {}) {
     forceCloseSsh: call('force-close', () => world.forceClose ?? { huIp: UNIT, port: 'refused' }),
     disconnect: call('disconnect', () => world.disconnect),
     search: call('search', () => world.server),
-    forgetHostKey: async endpoint => {
-      world.calls.push(['forget', endpoint]);
-      return { forgotten: world.answer };
-    },
     cancelSearch: () => world.calls.push(['cancel']),
   };
   const ui = {
@@ -102,25 +98,50 @@ test('Auto-connect on a locked unit offers Open SSH and no login', async () => {
   assert.deepEqual(world.names(), ['state']);   // read-only
 });
 
-test('Auto-connect on an unlocked unit goes straight to the password with fixed login details', async () => {
+test('Auto-connect on an unlocked unit signs in with the built-in password and asks for none', async () => {
   const { world, connection, view } = setup({ state: { ...unlocked, huIp: '169.254.44.77' } });
+  assert.equal(connection.signsIn(), false);
   await connection.autoConnect();
   assert.equal(view().screen, 'auto-unlocked');
-  assert.deepEqual([view().askToOpen, view().login], [false, true]);
+  assert.deepEqual([view().askToOpen, view().login, view().password, connection.signsIn()], [false, true, false, true]);
   assert.deepEqual(view().status, { state: 'connected', text: 'Unit unlocked · 169.254.44.77' });
   assert.deepEqual(connection.loginOptions({ user: 'someone', password: 'x' }),
-    { host: '169.254.44.77', port: 22, user: 'root', password: 'x', localAddress: '' });
+    { host: '169.254.44.77', port: 22, user: 'root', localAddress: '', builtInPassword: true });
   assert.deepEqual(world.names(), ['state']);
 });
 
-test('a confirmed Open SSH advances to the password by itself', async () => {
+test('a confirmed Open SSH signs in by itself after Auto-connect, but not in Manual', async () => {
   const { world, connection, view } = setup();
   await connection.autoConnect();
+  assert.equal(connection.signsIn(), false);
   await connection.open();
   assert.deepEqual(world.asked, ['ssh-unlock']);
   assert.deepEqual(world.names(), ['state', 'unlock']);
   assert.equal(view().screen, 'auto-unlocked');
-  assert.equal(view().login, true);
+  assert.deepEqual([view().login, view().password, connection.signsIn()], [true, false, true]);
+
+  const manual = setup();
+  manual.connection.manual();
+  await manual.connection.check();
+  await manual.connection.open();
+  assert.deepEqual([manual.view().login, manual.view().password, manual.connection.signsIn()], [true, true, false]);
+});
+
+test('a refused built-in password brings up the password field until the next Auto-connect', async () => {
+  const { world, connection, view } = setup({ state: unlocked });
+  await connection.autoConnect();
+  connection.loginFailed('No connection to 169.254.199.99:22.');
+  assert.deepEqual([view().password, connection.signsIn()], [false, true]);
+  connection.loginFailed('Login failed: wrong user or password.');
+  assert.equal(world.notices.at(-1)[0], 'Enter the SSH password');
+  assert.deepEqual([view().login, view().password, connection.signsIn()], [true, true, false]);
+  assert.deepEqual(connection.loginOptions({ user: 'someone', password: 'own' }),
+    { host: UNIT, port: 22, user: 'root', password: 'own', localAddress: '' });
+  connection.loginFailed('Login failed: wrong user or password.');
+  assert.equal(world.notices.at(-1)[1], 'error');
+  connection.back();
+  await connection.autoConnect();
+  assert.deepEqual([view().password, connection.signsIn()], [false, true]);
 });
 
 test('a refused Open SSH sends nothing', async () => {
@@ -169,7 +190,8 @@ test('Manual shows the full login and sends what was typed', () => {
   const { connection, view } = setup();
   connection.manual();
   assert.equal(view().screen, 'manual');
-  assert.deepEqual([view().login, view().askToOpen], [true, false]);
+  assert.deepEqual([view().login, view().password, view().askToOpen], [true, true, false]);
+  assert.equal(connection.signsIn(), false);
   type(connection, ' 169.254.1.2 ', '31');
   assert.deepEqual(connection.loginOptions({ user: 'admin', password: 'x' }),
     { host: '169.254.1.2', port: 31, user: 'admin', password: 'x', localAddress: '' });
@@ -627,34 +649,13 @@ test('a scan result stays valid when only another adapter appeared', async () =>
   assert.deepEqual([view().target.host, view().target.port, view().adapter], ['169.254.44.88', '31', ENET.address]);
 });
 
-const KEY_CHANGED = 'SSH host key changed. Verify the unit independently. No password was sent.';
-
-test('only a login refused for a changed key offers to forget it', () => {
+test('a login error shows as a plain notice', () => {
   const { world, connection } = setup();
-  const options = { host: UNIT, port: 31, user: 'root', password: 'secret' };
-  connection.loginFailed(KEY_CHANGED, options);
-  assert.deepEqual(world.notices.at(-1)[3], { host: UNIT, port: 31, message: KEY_CHANGED });
-  for (const message of ['Login failed: wrong user or password.', 'SSH host key not confirmed. No password was sent.',
-    'Cannot read the saved SSH key.']) {
-    connection.loginFailed(message, options);
-    assert.equal(world.notices.at(-1)[3], null, message);
+  for (const message of ['Login failed: wrong user or password.', 'No connection to 169.254.199.99:22.']) {
+    connection.loginFailed(message);
+    assert.equal(world.notices.at(-1)[0], message);
+    assert.equal(world.notices.at(-1)[1], 'error');
   }
-});
-
-test('forgetting the key keeps the checked unit, so the login can be tried again', async () => {
-  const { world, connection, view } = setup({ state: unlocked });
-  await connection.autoConnect();
-  world.calls = [];
-  await connection.forgetKey({ host: UNIT, port: 22, message: KEY_CHANGED });
-  assert.deepEqual(world.calls, [['forget', { host: UNIT, port: 22 }]]);
-  assert.equal(world.notices.at(-1)[0], 'Saved key forgotten');
-  assert.ok(connection.loginOptions({ user: 'root', password: 'x' }));
-  assert.equal(view().screen, 'auto-unlocked');
-
-  world.answer = false;
-  await connection.forgetKey({ host: UNIT, port: 22, message: KEY_CHANGED });
-  assert.equal(world.notices.at(-1)[0], KEY_CHANGED);   // kept: the refusal and its offer stay
-  assert.ok(world.notices.at(-1)[3]);
 });
 
 test('nothing starts while another operation runs', async () => {

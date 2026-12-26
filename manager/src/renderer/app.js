@@ -19,8 +19,6 @@ const updates = new Set();
 // values typed for an app stay until it is installed or the head unit changes; until then the fields show the head
 // unit's values, then the defaults
 const editedSettings = new Map();
-// per app, the fields the user set by hand; detection fills only the others
-const userKeys = new Map();
 let apps = [];
 let selected;
 let connected = false;
@@ -30,7 +28,6 @@ let progress;
 // a passing status over the one the connection screen derives: work under way, or a lost connection
 let passing = null;
 // the login refused for a changed key, while its notice is up
-let changedKey = null;
 let shownScreen;
 let shownAdapters;
 
@@ -154,7 +151,7 @@ function renderConnection() {
   byId('back-to-start').hidden = start || connected;
   byId('address-field').hidden = byId('endpoint-fields').hidden = byId('ssh-check').hidden = !manual;
   byId('ssh-closed').hidden = !view.askToOpen;
-  byId('password-field').hidden = !view.login;
+  byId('password-field').hidden = !view.password;
   byId('connect').hidden = !view.login && !connected;
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
   byId('connect').classList.toggle('primary', !connected);
@@ -165,7 +162,7 @@ function renderConnection() {
   for (const id of ['auto-connect', 'manual', 'back-to-start', 'ssh-check', 'connect']) byId(id).disabled = busy;
   byId('adapter').disabled = busy || connected;
   for (const id of ['host', 'port', 'user']) byId(id).disabled = busy || !manual;
-  byId('password').disabled = busy || !view.login;
+  byId('password').disabled = busy || !view.password;
   byId('ssh-unlock').disabled = !view.canOpen;
   byId('ssh-restore').disabled = !view.canClose;
   byId('ssh-force-close').disabled = !view.canForceClose;
@@ -197,17 +194,18 @@ function renderAdapters({ adapters, adapter }) {
 }
 
 // the pressed button disappears with its screen, so the focus goes to the next thing to do there
-function moveFocus({ screen, askToOpen }) {
+function moveFocus({ screen, askToOpen, password }) {
   if (busy) return;
-  const shown = askToOpen ? 'open' : screen;
+  const shown = askToOpen ? 'open' : screen === 'auto-unlocked' && password ? 'auto-password' : screen;
   const before = shownScreen;
   shownScreen = shown;
   if (!before || before === shown) return;
-  const next = { start: 'auto-connect', open: 'ssh-unlock', 'auto-unlocked': 'password',
+  const next = { start: 'auto-connect', open: 'ssh-unlock', 'auto-unlocked': 'connect', 'auto-password': 'password',
     manual: before === 'open' ? 'password' : 'host' }[shown];
   const active = document.activeElement;
-  // a control still in use keeps the focus
-  if (next && (!active || active === document.body || active.disabled || !active.offsetParent)) byId(next).focus();
+  // a control still in use keeps the focus, except Connect when the password is asked for after all
+  if (next && (!active || active === document.body || active.disabled || !active.offsetParent ||
+    shown === 'auto-password' && active === byId('connect'))) byId(next).focus();
 }
 
 function fill(element, text, tone, detail = '') {
@@ -225,9 +223,7 @@ function message(text = '', tone = '', detail = '') {
   byId('show-log').hidden = tone !== 'error';
 }
 
-function notice(text = '', tone = 'error', detail = '', key = null) {
-  changedKey = key;
-  byId('forget-key').hidden = !key;
+function notice(text = '', tone = 'error', detail = '') {
   const element = byId('connection-notice');
   element.setAttribute('role', tone === 'error' ? 'alert' : 'status');
   fill(element, text, tone, detail);
@@ -434,6 +430,7 @@ async function refreshReleases(app, refresh = true, asked = false) {
     releases.checking(app, false);
   }
   if (selected === app.id) showMeta(app);
+  arrange();
   render();
 }
 
@@ -507,7 +504,6 @@ function endSession() {
   states.clear();
   updates.clear();
   editedSettings.clear();
-  userKeys.clear();
   connection.sessionEnded();
 }
 
@@ -528,7 +524,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   if (busy) return;
   // Enter in another field goes on to the empty password instead of signing in without one
-  if (!connected && !byId('password').value && document.activeElement !== byId('connect')) {
+  if (connection.view().password && !byId('password').value && document.activeElement !== byId('connect')) {
     byId('password').focus();
     return;
   }
@@ -567,7 +563,6 @@ async function login() {
     states.clear();
     updates.clear();
     editedSettings.clear();
-    userKeys.clear();
     for (const [id, state] of Object.entries(result)) states.set(id, state);
     connected = true;
     connection.sessionStarted(options.host);
@@ -575,7 +570,7 @@ async function login() {
   } catch (error) {
     states.clear();
     updates.clear();
-    connection.loginFailed(error.message, options);
+    connection.loginFailed(error.message);
   } finally {
     options.password = '';
     busy = false;
@@ -615,16 +610,17 @@ async function runDetect() {
 
 byId('detect').addEventListener('click', runDetect);
 
-byId('forget-key').addEventListener('click', async () => {
-  await connection.forgetKey(changedKey);
-  if (byId('password').offsetParent) byId('password').focus();
-});
-byId('auto-connect').addEventListener('click', connection.autoConnect);
+async function thenSignIn(step) {
+  await step();
+  if (connection.signsIn()) await login();
+}
+
+byId('auto-connect').addEventListener('click', () => thenSignIn(connection.autoConnect));
 byId('manual').addEventListener('click', connection.manual);
 byId('back-to-start').addEventListener('click', connection.back);
 byId('ssh-check').addEventListener('click', connection.check);
 byId('search').addEventListener('click', connection.search);
-byId('ssh-unlock').addEventListener('click', connection.open);
+byId('ssh-unlock').addEventListener('click', () => thenSignIn(connection.open));
 byId('ssh-restore').addEventListener('click', connection.close);
 byId('ssh-force-close').addEventListener('click', connection.forceClose);
 byId('adapter').addEventListener('change', event => connection.selectAdapter(event.target.value));
@@ -821,7 +817,6 @@ function showSettings(app) {
     input.value = current[field.key] ?? field.value;
     input.addEventListener('change', () => {
       editedSettings.set(app.id, settingValues(app));
-      userKeys.set(app.id, new Set([...(userKeys.get(app.id) ?? []), field.key]));
       showDetected(app);
       render();
     });
@@ -831,40 +826,39 @@ function showSettings(app) {
   showDetected(app);
 }
 
-// the values of the detected control unit, offered and never applied without a click
+// the values of the detected control unit, with a button to go back to them after another choice
 function showDetected(app) {
   const note = byId('settings-detected');
   const suggestion = window.controlUnits.suggestions?.[app.id];
   note.hidden = !suggestion;
   if (!suggestion) return;
   const used = Object.entries(suggestion.settings).every(([key, value]) => settingValues(app)[key] === value);
-  note.querySelector('span').textContent = (used ? 'Using the values of the detected ' : 'Detected ') + suggestion.name +
-    ' (table ' + suggestion.table + ')' + (used ? '.' : ': ' + Object.values(suggestion.settings).join(' '));
+  const tables = Object.values(suggestion.settings).filter(Boolean).join(' ');
+  note.querySelector('span').textContent = (used && tables ? 'Using the values of the detected ' : 'Detected ') +
+    suggestion.name + ' (table ' + suggestion.table + ')' +
+    (used && suggestion.replaced?.length ? ' instead of ' + suggestion.replaced.join(' and ') : '') +
+    (used || !tables ? '.' : ': ' + tables + '.') +
+    (suggestion.note ? ' ' + suggestion.note : '');
   note.querySelector('button').hidden = used;
   note.querySelector('button').onclick = () => {
     if (busy) return;
     editedSettings.set(app.id, { ...settingValues(app), ...suggestion.settings });
-    // only the fields the suggestion set give up their typed values
-    const kept = [...(userKeys.get(app.id) ?? [])].filter(key => !(key in suggestion.settings));
-    userKeys.set(app.id, new Set(kept));
     fillSettings(app, suggestion.settings);
     showDetected(app);
     render();
   };
 }
 
-// detected values replace only defaults: a value typed here or one an install left on the NBT that differs from the
-// default keeps the whole suggestion back, so it is offered with its button and never mixed into custom values
+// a table chosen by hand or left by an install gives way too: that of another control unit shows wrong values
 document.addEventListener('control-units', () => {
   for (const [id, suggestion] of Object.entries(window.controlUnits.suggestions ?? {})) {
     const app = apps.find(entry => entry.id === id);
     if (!app?.settingsFields) continue;
-    const manual = userKeys.get(id) ?? new Set();
-    const saved = states.get(id)?.dids ?? {};
     const defaults = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
-    const kept = key => manual.has(key) || (saved[key] != null && saved[key] !== defaults[key]);
-    if (Object.keys(suggestion.settings).some(kept)) continue;
-    editedSettings.set(id, { ...(editedSettings.get(id) ?? savedSettings(app)), ...suggestion.settings });
+    const { values, replaced, changed } =
+      useDetected(editedSettings.get(id) ?? savedSettings(app), suggestion.settings, defaults);
+    suggestion.replaced = replaced;
+    if (changed) editedSettings.set(id, values);
   }
   const app = apps.find(({ id }) => id === selected);
   if (app?.settingsFields) {
@@ -879,7 +873,6 @@ byId('settings-reset').addEventListener('click', () => {
   // the defaults count as typed values, so the next install writes them
   const defaults = Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
   editedSettings.set(app.id, defaults);
-  userKeys.set(app.id, new Set(Object.keys(defaults)));
   fillSettings(app, defaults);
   showDetected(app);
   render();
@@ -911,13 +904,25 @@ function engineList(engine) {
   return cards;
 }
 
+// a release found on GitHub can move its app up; cards stay in place when nothing changes, so none loses the focus
+function arrange() {
+  const cards = [...document.querySelectorAll('.app-card')];
+  const wanted = window.appOrder.inOrder(apps, releases.published).map(({ id }) => id);
+  if (wanted.every((id, index) => id === apps[index].id)) return;
+  apps.sort((a, b) => wanted.indexOf(a.id) - wanted.indexOf(b.id));
+  for (const id of wanted) {
+    const card = cards.find(({ dataset }) => dataset.id === id);
+    card.parentNode.append(card);
+  }
+}
+
 api.initialize().then(async settings => {
   consent = settings.consent;
   document.title = 'myNBT Apps Manager ' + settings.version;
   byId('version').textContent = 'v' + settings.version;
   connection.setDefault(settings.host);
   connection.refreshAdapters();
-  apps = settings.apps;
+  apps = window.appOrder.inOrder(settings.apps);
   for (const app of apps) {
     const card = document.createElement('button');
     card.type = 'button';

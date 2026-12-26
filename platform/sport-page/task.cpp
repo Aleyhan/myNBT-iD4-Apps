@@ -6,11 +6,11 @@
 
 namespace sport_page {
 namespace {
-// a reader that still waits for an answer ends after it; one that takes longer keeps the tunnel
-const unsigned handover_ms = 1500;
+// the head unit waits three seconds for an answer, and the reader five more, so that a late one meets nobody
+const unsigned handover_ms = 9000;
 // how long a start waits for iDrive to show the popup that tells of it
 const unsigned popup_ms = 1000;
-// includes handover, the write window, pending replies, verification and the tunnel's quiet period
+// includes the write window, pending replies, verification and the tunnel's quiet period
 const unsigned task_ms = 20000;
 }
 
@@ -65,6 +65,8 @@ bool Page::runTask(uint64_t now) {
         if (screen_.cancelTask()) return endTask(now, "task cancelled", false);
         if (late) return endTask(now, "task given up, reader busy", false);
         if (alive(reader_)) return true;
+        screen_.taskStarts(now);
+        taskSince_ = now;
         watch_.call("task start", 0);
         task_ = launch(taskArgs_);
         watch_.returned();
