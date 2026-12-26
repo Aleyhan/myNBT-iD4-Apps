@@ -418,7 +418,10 @@
     "Engine off": "エンジン停止中",
     "Only at idle": "アイドル時のみ",
     "Engine cold": "エンジン冷間",
-    "Average at idle": "アイドル平均"
+    "Average at idle": "アイドル平均",
+    "Oil pressure": "油圧",
+    "Lowest": "最低",
+    "Highest": "最高"
   },
   "apps": {
     "trip-and-fuel": {

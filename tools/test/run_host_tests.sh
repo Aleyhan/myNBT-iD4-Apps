@@ -167,6 +167,13 @@ for style in basic gauges bars classic; do
     g++ -std=c++11 $F -DSTYLE_$flag "$BATTERY/$style/test_${style}_host.cpp" -o battery_style
     run battery_style
 done
+OIL="$ROOT/apps/oil-pressure"
+for t in oil/test_readings_host classic/test_classic_host; do
+    g++ -std=c++03 $F "$OIL/$t.cpp" -o oil_test
+    run oil_test
+done
+g++ -std=c++11 $F -pthread $DIDS "$OIL/page/test_pressure_page_host.cpp" "$OIL/reader/files.cpp" -o test_pressure_page
+run test_pressure_page
 CYLINDERS="$ROOT/apps/cylinder-balance"
 for t in balance/test_readings_host classic/test_classic_host; do
     g++ -std=c++03 $F "$CYLINDERS/$t.cpp" -o cylinders_test

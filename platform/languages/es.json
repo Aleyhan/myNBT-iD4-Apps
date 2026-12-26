@@ -417,7 +417,10 @@
     "Engine off": "Motor apagado",
     "Only at idle": "Solo al ralentí",
     "Engine cold": "Motor frío",
-    "Average at idle": "Media al ralentí"
+    "Average at idle": "Media al ralentí",
+    "Oil pressure": "Presión de aceite",
+    "Lowest": "Mín.",
+    "Highest": "Máx."
   },
   "apps": {
     "boost-sport": {

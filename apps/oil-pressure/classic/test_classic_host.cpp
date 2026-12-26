@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// the gauge and the words in both unit systems
+#include "apps/oil-pressure/classic/classic.hpp"
+#include <assert.h>
+
+using namespace sport_page;
+
+static oil::Value known(int number) {
+    const oil::Value v = {number, true};
+    return v;
+}
+
+static bool says(const Models& m, unsigned i, const char* text) { return !strcmp(m.texts[i], text); }
+
+int main() {
+    Models empty;
+    empty.select(oil::View(), units::metric_units());
+    assert(empty.start == 31 && empty.count == 12 && empty.text_start == 43 && empty.words == 20);
+    assert(empty.ids[0] == 55000 && empty.ids[1] == 55001 && empty.ids[9] == Models::rule);
+    assert(says(empty, Models::value, "-") && says(empty, Models::state, "") && says(empty, Models::marks + 4, "8"));
+
+    oil::View v = oil::View();
+    v.state = oil::View::running;
+    v.now = known(400);
+    v.lowest = known(182);
+    v.highest = known(444);
+    v.celsius = known(93);
+    v.rpm = known(2500);
+    Models m;
+    m.select(v, units::metric_units());
+    assert(says(m, Models::value, "4.0") && says(m, Models::values, "1.8") && says(m, Models::values + 1, "4.4"));
+    assert(says(m, Models::values + 2, "93") && says(m, Models::values + 3, "2500") && says(m, Models::unit, "bar"));
+    assert(m.ids[4] == dial::image(55001, 3, 24) && m.ids[5] == dial::image(55001, 4, 24));
+
+    units::Choice imperial = units::metric_units();
+    imperial.psi = imperial.fahrenheit = true;
+    Models i;
+    i.select(v, imperial);
+    assert(says(i, Models::value, "58") && says(i, Models::marks + 4, "120") && says(i, Models::unit, "psi"));
+    assert(says(i, Models::values + 2, "199"));
+    v.state = oil::View::off;
+    i.select(v, imperial);
+    assert(says(i, Models::state, "Engine off"));
+    puts("Classic oil pressure verified");
+}

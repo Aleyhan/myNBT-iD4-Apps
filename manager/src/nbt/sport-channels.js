@@ -11,9 +11,9 @@ const UNITS = { '12': 'Engine', '18': 'Gearbox' };
 // values: the logical value names in the order of the app's reader table; a list of names takes the first one that the
 // chosen table has
 // builtin: per control unit address, non-empty when the reader has a built-in table that an install must override, '' when it has none
-// maxBytes: the widest reply that the app's page takes
+// maxBytes: the widest reply that the app's page takes; needs: the value without which a table is not offered
 // Every choice starts as Not selected; detection or the user picks a table, and Not selected reads nothing.
-function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
+function sportChannels(values, builtin, { maxBytes = 2, needs } = {}) {
   const units = Object.keys(builtin);
   const defaults = Object.fromEntries(units.map(ecu => [ecu, '']));
   const used = units.some(ecu => builtin[ecu]);
@@ -34,7 +34,7 @@ function sportChannels(values, builtin, { maxBytes = 2 } = {}) {
   const options = ecu => [
     { value: '', label: 'Not selected' },
     ...Object.entries(PROFILES).filter(([table, profile]) => profile.ecu === ecu &&
-      values.some(name => addressOf(name) === ecu && line(name, table) !== '-'))
+      (needs ? [needs] : values).some(name => addressOf(name) === ecu && line(name, table) !== '-'))
       .map(([table]) => ({ value: table, label: tableLabel(table) })),
   ];
 

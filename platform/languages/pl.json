@@ -417,7 +417,10 @@
     "Engine off": "Silnik nie pracuje",
     "Only at idle": "Tylko na biegu jałowym",
     "Engine cold": "Silnik zimny",
-    "Average at idle": "Średnia z biegu jałowego"
+    "Average at idle": "Średnia z biegu jałowego",
+    "Oil pressure": "Ciśnienie oleju",
+    "Lowest": "Min.",
+    "Highest": "Maks."
   },
   "apps": {
     "boost-sport": {

@@ -417,7 +417,10 @@
     "Engine off": "Motor aus",
     "Only at idle": "Nur im Leerlauf",
     "Engine cold": "Motor kalt",
-    "Average at idle": "Mittel im Leerlauf"
+    "Average at idle": "Mittel im Leerlauf",
+    "Oil pressure": "Öldruck",
+    "Lowest": "Min.",
+    "Highest": "Max."
   },
   "apps": {
     "boost-sport": {

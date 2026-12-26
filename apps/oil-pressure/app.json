@@ -1,0 +1,16 @@
+{
+  "name": "Oil pressure",
+  "description": "Engine oil pressure with its lowest and highest value, for engines with a pressure sensor: N55, S55, N20 and N13.",
+  "image": "docs/images/oil-pressure.png",
+  "order": 15,
+  "since": "1.4.0",
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/oil-pressure"
+}

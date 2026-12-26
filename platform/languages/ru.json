@@ -432,7 +432,10 @@
     "Engine off": "Двигатель выключен",
     "Only at idle": "Только на холостых",
     "Engine cold": "Двигатель холодный",
-    "Average at idle": "Среднее на холостых"
+    "Average at idle": "Среднее на холостых",
+    "Oil pressure": "Давление масла",
+    "Lowest": "Мин.",
+    "Highest": "Макс."
   },
   "apps": {
     "boost-sport": {
@@ -464,6 +467,9 @@
     "particulate-filter": {
       "Soot (calc.)": "Сажа",
       "Last": "Прошлая"
+    },
+    "oil-pressure": {
+      "Engine off": "Не работает"
     }
   }
 }

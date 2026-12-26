@@ -432,7 +432,10 @@
     "Engine off": "Двигун вимкнено",
     "Only at idle": "Лише на холостих",
     "Engine cold": "Двигун холодний",
-    "Average at idle": "Середнє на холостих"
+    "Average at idle": "Середнє на холостих",
+    "Oil pressure": "Тиск оливи",
+    "Lowest": "Мін.",
+    "Highest": "Макс."
   },
   "apps": {
     "boost-sport": {

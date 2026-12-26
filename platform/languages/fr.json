@@ -417,7 +417,10 @@
     "Engine off": "Moteur arrêté",
     "Only at idle": "Au ralenti seulement",
     "Engine cold": "Moteur froid",
-    "Average at idle": "Moyenne au ralenti"
+    "Average at idle": "Moyenne au ralenti",
+    "Oil pressure": "Pression d'huile",
+    "Lowest": "Min.",
+    "Highest": "Max."
   },
   "apps": {
     "trip-and-fuel": {

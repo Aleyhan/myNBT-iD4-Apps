@@ -418,7 +418,10 @@
     "Engine off": "发动机未运转",
     "Only at idle": "仅限怠速",
     "Engine cold": "发动机未热",
-    "Average at idle": "怠速平均值"
+    "Average at idle": "怠速平均值",
+    "Oil pressure": "机油压力",
+    "Lowest": "最低",
+    "Highest": "最高"
   },
   "apps": {
     "g-force": {

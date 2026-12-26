@@ -417,7 +417,10 @@
     "Engine off": "Motor kapalı",
     "Only at idle": "Yalnızca rölantide",
     "Engine cold": "Motor soğuk",
-    "Average at idle": "Rölanti ortalaması"
+    "Average at idle": "Rölanti ortalaması",
+    "Oil pressure": "Yağ basıncı",
+    "Lowest": "En az",
+    "Highest": "En çok"
   },
   "apps": {
     "g-force": {

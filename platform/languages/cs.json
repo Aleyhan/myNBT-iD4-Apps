@@ -417,7 +417,10 @@
     "Engine off": "Motor vypnutý",
     "Only at idle": "Jen při volnoběhu",
     "Engine cold": "Motor studený",
-    "Average at idle": "Průměr při volnoběhu"
+    "Average at idle": "Průměr při volnoběhu",
+    "Oil pressure": "Tlak oleje",
+    "Lowest": "Min.",
+    "Highest": "Max."
   },
   "apps": {
     "engine-temperatures": {
