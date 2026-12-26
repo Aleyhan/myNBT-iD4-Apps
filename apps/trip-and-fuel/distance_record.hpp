@@ -8,12 +8,13 @@
 
 namespace trip {
 enum { cluster = 0x0101, block = 0xE0, instance = 0, travel_data = 0x511, get = 1, status = 0xC };
+enum { no_distance = 0xFFFD };  // this and the two numbers above it stand for no value
 
 // a zero word, hours, minutes, whole kilometres, then a word this page does not use; -1 when there is no distance
 inline int distance(const uint8_t* data, size_t size) {
     if (!data || size < 7) return -1;
     const int km = data[5] << 8 | data[6];
-    return km >= 0xFFFE ? -1 : km;
+    return km >= no_distance ? -1 : km;
 }
 
 inline int format(char* line, size_t size, uint64_t ms, int km) {
@@ -26,7 +27,7 @@ inline int parse(const char* line, uint64_t since) {
     int km;
     char end;
     if (sscanf(line, "T1 %19llu %5d%c", &ms, &km, &end) != 3 || end != '\n') return -1;
-    return ms < since || km < 0 || km >= 0xFFFE ? -1 : km;
+    return ms < since || km < 0 || km >= no_distance ? -1 : km;
 }
 }
 #endif

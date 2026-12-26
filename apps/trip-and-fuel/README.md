@@ -58,7 +58,7 @@ behind iDrive's own trip computer page. Without an answer it asks again after tw
 and it never runs longer than 15 seconds. Nothing is sent while the page is closed.
 
 The big-endian answer holds a zero word, hours, minutes (one byte), whole kilometres and a word of unknown meaning.
-FFFE and FFFF count as missing. The program leaves `T1 <monotonic_ms> <km>` in `/fs/ram3/trip-and-fuel-distance`.
+FFFD, FFFE and FFFF count as missing. The program leaves `T1 <monotonic_ms> <km>` in `/fs/ram3/trip-and-fuel-distance`.
 The page accepts only a record written since the visit began and then adds the kilometres the odometer gains.
 Without an answer the distance stays a dash. The result or the reason goes to `/fs/ram3/trip-and-fuel-reader.log`.
 

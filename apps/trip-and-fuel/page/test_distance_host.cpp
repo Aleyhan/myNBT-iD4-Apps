@@ -15,10 +15,10 @@ static void record(uint64_t ms, int km) {
 static void messages() {
     const uint8_t reply[] = {0, 0, 0, 93, 11, 0x10, 0x26, 0, 0};
     assert(trip::distance(reply, sizeof reply) == 4134 && trip::distance(reply, 6) == -1);
-    const uint8_t none[] = {0, 0, 0, 0, 0, 0xFF, 0xFF, 0, 0};
+    const uint8_t none[] = {0, 0, 0, 0, 0, 0xFF, 0xFD, 0, 0};
     assert(trip::distance(none, sizeof none) == -1 && trip::distance(0, 9) == -1);
     assert(parse("T1 500 4134\n", 500) == 4134 && parse("T1 499 4134\n", 500) == -1);
-    assert(parse("T1 500 4134", 500) == -1 && parse("T1 500 65534\n", 500) == -1 && parse("", 0) == -1);
+    assert(parse("T1 500 4134", 500) == -1 && parse("T1 500 65533\n", 500) == -1 && parse("", 0) == -1);
 }
 
 static void visits() {
