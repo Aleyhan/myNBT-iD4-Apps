@@ -66,7 +66,9 @@ class ClassicPage(Panel):
                 return AWAY
             x, y = spot
             return x - MARGIN - {LEFT: 0, MIDDLE: width // 2, RIGHT: width}[align], y - LINE // 2
-        self.words.append((model, corner(full), corner(split), align, width + MARGIN, colour))
+        # iDrive ends right-aligned text a MARGIN beyond the label (issue #66), so that label is this much narrower
+        box = width if align == RIGHT else width + MARGIN
+        self.words.append((model, corner(full), corner(split), align, box, colour))
 
     def rule(self, model, full, split):
         image, width, height = RULE
