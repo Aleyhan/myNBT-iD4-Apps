@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// nbt_xdrive on|off <until_ms> <id>: change the transfer case function once and write what became of it for the page
+// nbt_xdrive on|off|check <until_ms> <id>: change the transfer case function once or only read for the log
 #include "apps/xdrive/home.h"
 #include "apps/xdrive/ram_files.h"
+#include "apps/xdrive/switch/check.hpp"
 #include "apps/xdrive/switch/operation.hpp"
 #include "platform/idrive/page_runtime.hpp"
 #include <signal.h>
@@ -67,21 +68,26 @@ int finish(const char* id, const std::string& outcome) {
 
 int main(int argc, char** argv) {
     uint64_t until, id;
-    if (argc != 4 || (strcmp(argv[1], "on") && strcmp(argv[1], "off")) || !number(argv[2], until) ||
-        !number(argv[3], id)) return 2;
+    if (argc != 4 || !number(argv[2], until) || !number(argv[3], id)) return 2;
+    const bool on = !strcmp(argv[1], "on"), off = !strcmp(argv[1], "off");
+    if (!on && !off && strcmp(argv[1], "check")) return 2;
     // the default action of the alarm ends the process, also when a DSI call blocks
     alarm(limit_s);
-    const bool on = !strcmp(argv[1], "on");
     if (!setup()) return finish(argv[3], "no-start");
     if (!lockTunnel()) return finish(argv[3], xdrive::cancelled ? "cancelled" : "busy");
-    if (!on && managerAtWork()) return finish(argv[3], "blocked-manager");
+    if (off && managerAtWork()) return finish(argv[3], "blocked-manager");
     static xdrive::Tunnel tunnel("NBTPROJ_XSWITCH");
     const uint64_t link_until = now_ms() + link_ms;
     // from here on DSI callbacks and the sending thread use the tunnel until the process is gone
     if (!tunnel.open(until < link_until ? until : link_until)) _exit(finish(argv[3], "no-link"));
-    xdrive::Operation operation(tunnel, on, until);
-    const int code = finish(argv[3], operation.run());
-    operation.inspect();
+    int code;
+    if (on || off) {
+        xdrive::Operation operation(tunnel, on, until);
+        code = finish(argv[3], operation.run());
+        operation.inspect();
+    } else {
+        code = finish(argv[3], xdrive::check(tunnel));
+    }
     // the lock is kept while a late answer could reach the next program
     while (now_ms() < tunnel.quietFrom()) usleep(50000);
     _exit(code);

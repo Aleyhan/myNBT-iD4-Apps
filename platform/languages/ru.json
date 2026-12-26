@@ -435,7 +435,10 @@
     "Average at idle": "Среднее на холостых",
     "Oil pressure": "Давление масла",
     "Lowest": "Мин.",
-    "Highest": "Макс."
+    "Highest": "Макс.",
+    "Needs an automatic gearbox.": "Только с автоматом.",
+    "Try again.": "Повторите попытку.",
+    "Reading the car...": "Чтение данных..."
   },
   "apps": {
     "boost-sport": {

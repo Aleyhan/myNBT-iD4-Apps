@@ -13,8 +13,9 @@ struct Readings {
     unsigned value[Count], present, refused;
     uint64_t stamp[Count];
     bool engine_off;  // CDS says so
+    bool gearless;    // DSC and the transfer case answered in time, the gearbox did not
 
-    Readings() : value(), present(0), refused(0), stamp(), engine_off(false) {}
+    Readings() : value(), present(0), refused(0), stamp(), engine_off(false), gearless(false) {}
 
     bool has(unsigned i) const { return (present & (1u << i)) != 0; }
     bool identified() const { return (present & identities) == identities; }
@@ -22,6 +23,9 @@ struct Readings {
     unsigned index(unsigned i) const { return has(i) ? value[i] : 0; }
     bool ruledOut() const { return xdrive::ruledOut(index(Dsc), index(Lmv), index(Egs)); }
     bool supported() const { return identified() && xdrive::supported(value[Dsc], value[Lmv], value[Egs]); }
+
+    // the drive can be shown without a gearbox, and only shown: a change needs its P
+    void settle() { gearless = has(Dsc) && has(Lmv) && !has(Egs) && !ruledOut(); }
 
     // the transfer case can sleep until the engine runs; a plug-in hybrid drives without it
     bool asleep() const { return engine_off && !plugIn(index(Egs)); }
@@ -40,6 +44,7 @@ struct Readings {
     }
 
     unsigned wanted() const {
+        if (gearless) return signals & ~refused;
         if (refused & identities) return 0;
         if (!identified()) return identities & ~present;
         return supported() ? signals & ~refused : 0;

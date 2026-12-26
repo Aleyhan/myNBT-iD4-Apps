@@ -10,17 +10,17 @@ namespace xdrive {
 class Control {
 public:
     enum { deadline_ms = 5000, question_ms = 120000, ready_ms = 500, reason_ms = 15000 };
-
-    Control() : asked_(0), ready_(0), answered_(0), answer_(""), wanted_(false), start_(false), busy_(false),
+    Control() : asked_(0), ready_(0), answered_(0), answer_(""), verb_(""), start_(false), busy_(false),
                 settling_(false), cancelled_(false), hidden_(false), unsettled_(false), doubt_(false), again_(false),
                 id_(), until_(), args_() {}
 
     bool waiting() const { return start_ || busy_ || settling_; }
-    bool wanted() const { return wanted_; }
+    bool wanted() const { return !strcmp(verb_, "on"); }
+    bool checking() const { return !strcmp(verb_, "check"); }
     const char* answer() const { return answer_; }
     // a change nobody could confirm stays in doubt until the readings settle it; unsettled: the answer says so
     bool doubt() const { return doubt_; }
-    void interrupted() { doubt_ = true; }
+    void interrupted() { doubt_ = doubt_ || !checking(); }
     bool unsettled() const { return unsettled_; }
     Popup popup() const {
         if (waiting()) return hidden_ ? no_popup : wait_popup;
@@ -32,7 +32,6 @@ public:
         next.doubt_ = next.unsettled_ = doubt_;
         *this = next;
     }
-
     void tick(uint64_t now) {
         if (asked_ && now - asked_ >= question_ms) asked_ = 0;
         if (*answer_ && now - answered_ > reason_ms) answer_ = "";
@@ -45,11 +44,13 @@ public:
         again_ = false;
         // DSC alone takes the car back to all-wheel drive, also when the transfer case is the silent one
         const bool back = on && settled && car.has(Dsc) && !car.ruledOut();
+        // without a gearbox to ask for P the program only reads, for the log
+        if (!on && car.gearless && !moving) return start("check", now);
         if (!car.supported() && !back) return say(car.obstacle(settled), now), answer_;
         if (moving) return say("Stop the car first.", now), "car moves";
         if (car.drive() == (on ? all_wheels : rear_wheels)) return "already";
         answer_ = "";
-        if (on) return start(true, now);
+        if (on) return start("on", now);
         asked_ = now;
         ready_ = 0;
         return "asks";
@@ -61,9 +62,8 @@ public:
         // until the knob stands on Cancel a press can meet the place it had the last time
         if (!ready_ || now < ready_ + ready_ms) return "too soon";
         asked_ = 0;
-        return start(false, now);
+        return start("off", now);
     }
-
     void withdraw() { asked_ = 0; }
     void dismiss() { answer_ = ""; unsettled_ = false; }
     void ready(Popup popup, uint64_t now) { if (popup == ask_popup) ready_ = now; }
@@ -74,7 +74,6 @@ public:
         hidden_ = waiting();
         cancel();
     }
-
     void cancel() { cancelled_ = cancelled_ || start_ || busy_; }
     bool cancelled() const { return cancelled_; }
 
@@ -91,7 +90,7 @@ public:
         start_ = false;
         busy_ = true;
         args_[0] = program;
-        args_[1] = wanted_ ? "on" : "off";
+        args_[1] = verb_;
         args_[2] = until_;
         args_[3] = id_;
         args_[4] = 0;
@@ -114,19 +113,20 @@ public:
             return outcome;
         }
         // nothing was sent and the tunnel had its quiet time, so a new program asks once more
-        if (!again_ && !strcmp(outcome, "no-answer")) return again_ = true, start(wanted_, now), outcome;
+        if (!again_ && !strcmp(outcome, "no-answer")) return again_ = true, start(verb_, now), outcome;
         hidden_ = false;
         if (skipped) return outcome;
         const char* reason = refusalReason(outcome);
+        if (!reason && checking()) reason = refusalReason("checked");
         say(reason ? reason : "Change not confirmed.", now);
         unsettled_ = !reason;
-        if (unsettled_) doubt_ = true;
+        doubt_ = doubt_ || unsettled_;
         return outcome;
     }
 
 private:
-    const char* start(bool on, uint64_t now) {
-        wanted_ = on;
+    const char* start(const char* verb, uint64_t now) {
+        verb_ = verb;
         start_ = true;
         cancelled_ = hidden_ = false;
         snprintf(id_, sizeof id_, "%llu", static_cast<unsigned long long>(now));
@@ -141,8 +141,8 @@ private:
     }
 
     uint64_t asked_, ready_, answered_;
-    const char* answer_;
-    bool wanted_, start_, busy_, settling_, cancelled_, hidden_, unsettled_, doubt_, again_;
+    const char *answer_, *verb_;
+    bool start_, busy_, settling_, cancelled_, hidden_, unsettled_, doubt_, again_;
     char id_[24], until_[24];
     const char* args_[5];
 };

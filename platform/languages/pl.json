@@ -420,7 +420,10 @@
     "Average at idle": "Średnia z biegu jałowego",
     "Oil pressure": "Ciśnienie oleju",
     "Lowest": "Min.",
-    "Highest": "Maks."
+    "Highest": "Maks.",
+    "Needs an automatic gearbox.": "Tylko z automatem.",
+    "Try again.": "Spróbuj ponownie.",
+    "Reading the car...": "Odczyt z auta..."
   },
   "apps": {
     "boost-sport": {

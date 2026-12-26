@@ -76,9 +76,22 @@ Owners report switching both ways with DSC `0F1BD0`, `0F1860` and `0F1620` and g
 `0F1F20`: F10, F11, F15, F25, F32 and F34. The other indices rest on the table's description alone. For `0F18F0`, `0F1F30`,
 `0F1970`, `0F1C50`, `0F1CE0`, `0F14B8` and `0F1F20` the table name comes from NBTxDrive's list.
 
-A manual gearbox has no control unit that could report P, so those cars are not supported: a press shows **No answer:
-gearbox.** Cars with a double-clutch gearbox, front-wheel based models and cars with a different transfer case show
+A manual gearbox has no control unit that could report P, so those cars cannot be switched. The page still shows the
+drive, ten seconds after it was opened (see [below](#cars-with-a-manual-gearbox)). Cars with a double-clutch gearbox, front-wheel based models and cars with a different transfer case show
 **Not supported in this car.**
+
+## Cars with a manual gearbox
+
+A set parking brake is no replacement for P: the engine can still turn the shafts, and the lever may be pulled loosely.
+The engine unit knows more. `402E` tells whether the gearbox is in neutral, whether that sensor has been calibrated,
+whether the clutch is pressed and whether the engine turns. The tables of most diesels and of the N20, N13, S55 and late
+N55 have it, but nobody has read it in a manual car with xDrive yet. Until then the page does not switch such a car.
+
+**Off** reads instead, and changes nothing. The program asks the engine, DSC, the transfer case, the gateway and the body
+unit for everything that could stand in for P, and the page says **Needs an automatic gearbox.** The answers are in the
+reader log, which **Save logs** in the Manager collects. To help: stand on level ground with the parking brake set and the
+engine off but the ignition on, and press **Off** once in neutral, once in neutral with the clutch pressed and once in
+first gear with the clutch pressed. Write down the order and send the logs.
 
 ## The car render
 

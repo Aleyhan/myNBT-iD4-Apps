@@ -420,7 +420,10 @@
     "Average at idle": "Průměr při volnoběhu",
     "Oil pressure": "Tlak oleje",
     "Lowest": "Min.",
-    "Highest": "Max."
+    "Highest": "Max.",
+    "Needs an automatic gearbox.": "Jen s automatem.",
+    "Try again.": "Zkuste to znovu.",
+    "Reading the car...": "Čtení z auta..."
   },
   "apps": {
     "engine-temperatures": {

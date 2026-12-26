@@ -420,7 +420,10 @@
     "Average at idle": "Moyenne au ralenti",
     "Oil pressure": "Pression d'huile",
     "Lowest": "Min.",
-    "Highest": "Max."
+    "Highest": "Max.",
+    "Needs an automatic gearbox.": "Boîte auto requise.",
+    "Try again.": "Réessayez.",
+    "Reading the car...": "Lecture en cours..."
   },
   "apps": {
     "trip-and-fuel": {

@@ -420,7 +420,10 @@
     "Average at idle": "Mittel im Leerlauf",
     "Oil pressure": "Öldruck",
     "Lowest": "Min.",
-    "Highest": "Max."
+    "Highest": "Max.",
+    "Needs an automatic gearbox.": "Nur mit Automatik.",
+    "Try again.": "Erneut versuchen.",
+    "Reading the car...": "Auto wird gelesen..."
   },
   "apps": {
     "boost-sport": {

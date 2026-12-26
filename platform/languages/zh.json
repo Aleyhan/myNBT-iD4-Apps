@@ -421,7 +421,10 @@
     "Average at idle": "怠速平均值",
     "Oil pressure": "机油压力",
     "Lowest": "最低",
-    "Highest": "最高"
+    "Highest": "最高",
+    "Needs an automatic gearbox.": "仅限自动变速箱。",
+    "Try again.": "请重试。",
+    "Reading the car...": "正在读取..."
   },
   "apps": {
     "g-force": {

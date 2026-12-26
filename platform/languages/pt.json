@@ -420,7 +420,10 @@
     "Average at idle": "Média ao ralenti",
     "Oil pressure": "Pressão do óleo",
     "Lowest": "Mín.",
-    "Highest": "Máx."
+    "Highest": "Máx.",
+    "Needs an automatic gearbox.": "Só com automática.",
+    "Try again.": "Tente novamente.",
+    "Reading the car...": "A ler o carro..."
   },
   "apps": {
     "boost-sport": {

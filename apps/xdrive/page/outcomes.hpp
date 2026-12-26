@@ -35,6 +35,8 @@ inline const char* refusalReason(const char* outcome) {
         {"no-start", "No diagnostic link."},
         {"no-answer", "No answer from the car."},
         {"unsupported", "Not supported in this car."},
+        {"checked", "Needs an automatic gearbox."},
+        {"gearbox-answers", "Try again."},
         {"blocked-moving", "Stop the car first."},
         {"blocked-speed-unknown", "No vehicle speed."},
         {"blocked-not-in-park", "Select P first."},

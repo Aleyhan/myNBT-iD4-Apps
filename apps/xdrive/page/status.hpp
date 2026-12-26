@@ -3,6 +3,7 @@
 #ifndef APPS_XDRIVE_PAGE_STATUS_HPP
 #define APPS_XDRIVE_PAGE_STATUS_HPP
 #include "apps/xdrive/page/control.hpp"
+#include "apps/xdrive/page/headline.hpp"
 #include "apps/xdrive/ram_files.h"
 #include "platform/sport-page/screen.hpp"
 
@@ -34,6 +35,7 @@ public:
         now_ = ms;
         if (!entered_) entered_ = ms;
         data_.expire(ms);
+        if (settled(ms) && !data_.gearless) data_.settle();
         control_.tick(ms);
     }
     unsigned wantedDids(uint64_t) const { return data_.wanted(); }
@@ -100,19 +102,6 @@ private:
     enum { checking_ms = 10000, rolls_ms = 2000, hold_ms = 10000 };  // hold: a missed answer and its quiet time
     bool settled(uint64_t ms) const { return ms - entered_ >= checking_ms; }
 
-    const char* headline(const SportData& live, xdrive::Drive shown, bool have) const {
-        using namespace xdrive;
-        if (data_.ruledOut()) return "Not supported in this car.";
-        if (!have) return !settled(now_) ? "Checking..." : data_.asleep() ? "Start the engine." : "No xDrive data.";
-        switch (shown) {
-            case all_wheels: return "All-wheel drive.";
-            case rear_wheels: return "Rear-wheel drive.";
-            case standby: return (live.valid & SPORT_RPM) && live.rpm ? "State not confirmed." : "Start the engine.";
-            case fallback: return data_.engine_off ? "Start the engine." : "Transfer case fallback.";
-            default: return "State not confirmed.";
-        }
-    }
-
     void draw(const SportData& live, unsigned* ids) {
         using namespace xdrive;
         const bool open = control_.waiting(), doubt = control_.doubt();
@@ -125,13 +114,16 @@ private:
                    (data_.has(Target) && xdrive::drive(expected, data_.request()) != held_)) {
             held_ = unclear;
         }
-        text_[3] = control_.wanted() ? "Switching xDrive on..." : "Switching xDrive off...";
+        text_[3] = control_.checking() ? "Reading the car..." :
+                   control_.wanted() ? "Switching xDrive on..." : "Switching xDrive off...";
         text_[4] = control_.unsettled() ? "xDrive" : "xDrive not changed";
         text_[5] = control_.answer();
         const bool hold = !open && !doubt && !data_.complete() && held_ != unclear && now_ - heldAt_ <= hold_ms;
         const Drive drive = open ? unclear : hold ? held_ : current;
         ids[0] = drive == all_wheels ? 55002 : drive == rear_wheels ? 55001 : 55000;
-        text_[0] = open ? "State not confirmed." : headline(live, drive, data_.complete() || hold);
+        const bool running = (live.valid & SPORT_RPM) && live.rpm;
+        text_[0] = open ? "State not confirmed." :
+                   headline(data_, running, drive, data_.complete() || hold, settled(now_));
         text_[1] = doubt ? "Change not confirmed." : "";
         text_[2] = doubt ? "Not confirmed" : drive == all_wheels ? "AWD" : drive == rear_wheels ? "RWD" : "";
         const unsigned fn = hold ? expected : data_.value[Function];

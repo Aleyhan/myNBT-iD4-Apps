@@ -420,7 +420,10 @@
     "Average at idle": "Rölanti ortalaması",
     "Oil pressure": "Yağ basıncı",
     "Lowest": "En az",
-    "Highest": "En çok"
+    "Highest": "En çok",
+    "Needs an automatic gearbox.": "Yalnızca otomatik.",
+    "Try again.": "Tekrar deneyin.",
+    "Reading the car...": "Araç okunuyor..."
   },
   "apps": {
     "g-force": {

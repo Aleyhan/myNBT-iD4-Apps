@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // whole runs against a pretend car behind the MOST client: one write at most, and none that comes too late
+#include "apps/xdrive/switch/check.hpp"
 #include "apps/xdrive/switch/test_car_host.hpp"
 #include "platform/idrive/page_runtime.hpp"
 #include <assert.h>
@@ -79,29 +80,17 @@ static void unclearOutcomes() {
     serviceStates();
 }
 
-int main() {
-    alarm(60);
+// the check of a car without an automatic gearbox reads everything and never writes
+static void withoutGearbox() {
     park(1, 0x20);
-    assert(run("done", false, 1) && run("already", false, 1));
-    run("done", true, 2);
-    // the control units of an X3 F25, with replies in parts
-    park(1, 0x20);
-    car.dsc = 0x0F1620;
-    car.off_request = 0x28;
-    car.split = true;
-    run("done", false, 1);
-    run("done", true, 2);
-    park(1, 0x20);
-    car.gear = 4;
-    run("blocked-not-in-park", false, 0);
-    park(1, 0x20);
-    car.dsc = 0x0F2100;
-    run("unsupported", false, 0);
-    park(1, 0x20);
-    car.refusal = 0x22;
-    car.keeps = true;
-    run("refused-22", false, 1);
-    unclearOutcomes();
+    car.silent_unit = gearbox;
+    static Tunnel tunnel("TEST_CHECK");
+    assert(tunnel.open(now_ms() + 4000) && check(tunnel) == "checked" && !car.writes);
+    car.silent_unit = 0;
+    assert(check(tunnel) == "gearbox-answers");
+}
+
+static void silentUnits() {
     // a silent selector is not asked again: its late P could belong to the time before the lever moved
     park(1, 0x20);
     car.mute = 0xDA27;
@@ -125,6 +114,33 @@ int main() {
     const uint64_t from = now_ms();
     run("late", false, 0, 2000);
     assert(now_ms() - from < 2500);
+}
+
+int main() {
+    alarm(60);
+    park(1, 0x20);
+    assert(run("done", false, 1) && run("already", false, 1));
+    run("done", true, 2);
+    // the control units of an X3 F25, with replies in parts
+    park(1, 0x20);
+    car.dsc = 0x0F1620;
+    car.off_request = 0x28;
+    car.split = true;
+    run("done", false, 1);
+    run("done", true, 2);
+    park(1, 0x20);
+    car.gear = 4;
+    run("blocked-not-in-park", false, 0);
+    park(1, 0x20);
+    car.dsc = 0x0F2100;
+    run("unsupported", false, 0);
+    park(1, 0x20);
+    car.refusal = 0x22;
+    car.keeps = true;
+    run("refused-22", false, 1);
+    unclearOutcomes();
+    silentUnits();
+    withoutGearbox();
     puts("switching runs passed");
     fflush(stdout);
     _exit(0);
