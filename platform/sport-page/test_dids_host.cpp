@@ -88,11 +88,14 @@ static void visits(Panel& panel) {
     panel.mask = 32769;
     tickAfter(150, 32768);
     bmw::setFocus(false);
-    assert(!present(files.want));
+    // the reader ends with the visit, and the next visit starts one of its own
+    assert(!present(files.want) && !running && ended == 1);
     bmw::setFocus(true);
     tickAfter(150, 32769);
+    running = true;
+    record(7050);
     tickAfter(150, 32768);
-    assert(panel.replies == 2 && panel.refusals == 2 && readers == 1);
+    assert(panel.replies == 2 && panel.refusals == 2 && readers == 2);
     bmw::setFocus(false);
 }
 
@@ -110,16 +113,16 @@ int main() {
     tickAfter(150, panel.mask);
     for (unsigned i = 1; i < 6; ++i) {
         tickAfter(6499, panel.mask);
-        assert(readers == i + 1);
-        tickAfter(1, panel.mask);
         assert(readers == i + 2);
+        tickAfter(1, panel.mask);
+        assert(readers == i + 3);
     }
     tickAfter(6500, 0);
-    assert(readers == 7);
+    assert(readers == 8);
     bmw::setFocus(false);
     bmw::setFocus(true);
     tickAfter(150, panel.mask);
-    assert(readers == 8);
+    assert(readers == 9);
     page.close();
     assert(!present(files.want));
     puts("Sport screen DID delivery and retries passed");

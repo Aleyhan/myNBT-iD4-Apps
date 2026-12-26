@@ -85,7 +85,7 @@ int main(int argc, char** argv) {
     // a one-shot record goes to the original standard output
     const int record = once ? dup(STDOUT_FILENO) : -1;
     if ((once && record < 0) || !setup(once != 0)) return kLocal;
-    if (!lockReader()) {
+    if (!(once ? lockReader() : waitForLock(&stopping))) {
         fprintf(stderr, "nbt_sport reader lock_failed reason=another_reader_or_io\n");
         return kLocked;
     }

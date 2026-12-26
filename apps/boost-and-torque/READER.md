@@ -32,7 +32,7 @@ reader off. A direct run without a valid `dids` file stops with exit code 2 befo
 nbt_boost --once
 nbt_boost --ecu 12 --once 4201 4205
 nbt_boost --period 200 --seconds 30
-nbt_boost --idle-exit 20
+nbt_boost --idle-exit 3
 ```
 
 `--once` reads each DID once, at least 150 ms apart, and ignores the want record. It prints every frame on the

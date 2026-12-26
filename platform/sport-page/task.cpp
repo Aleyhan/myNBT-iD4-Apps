@@ -110,8 +110,10 @@ bool Page::endTask(uint64_t now, const char* why, bool ran) {
     return true;
 }
 
-// the visit is over: a program that has not started never does, and a running one is asked to stop
+// the visit is over: a program that has not started never does, a running one is asked to stop, and the reader leaves
+// the tunnel to the next page instead of waiting for this one to come back
 void Page::dropTask() {
+    if (alive(reader_)) end(reader_);
     if (taskPhase_ == task_runs) {
         end(task_);
         screen_.taskInterrupted();

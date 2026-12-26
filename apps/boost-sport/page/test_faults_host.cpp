@@ -93,7 +93,7 @@ static void allRefused() {
     bmw::dispatch();
     advance(2200);
     bmw::dispatch();
-    assert(readers == 1 && present(RAM3_SPORT_WANT));
+    assert(readers == 2 && present(RAM3_SPORT_WANT));
     running = false;
     page.close();
 }

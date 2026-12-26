@@ -48,6 +48,7 @@ MOST opens after the first valid demand. The worker rereads the file immediately
 Only fields in the current mask participate in rotation. Withdrawing a bit cancels any queued read for
 that field, clears its recorded sample and discards a late positive reply. A missing file or an age
 of 500 ms or more pauses reads and clears the output. Ten seconds without valid demand ends the process.
+A page that is left ends its reader at once, and the next page's reader waits up to six seconds for the lock.
 SIGTERM ends it once the answer to the last request is in. After an exchange that failed or never got its answer, also without SIGTERM, the
 reader keeps the lock for another five seconds, so that a late answer does not meet the next program.
 A malformed record, zero mask, owner mismatch or future timestamp ends it immediately.

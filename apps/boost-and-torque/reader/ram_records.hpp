@@ -7,6 +7,7 @@
 #include "apps/boost-and-torque/reader/read_schedule.hpp"
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -59,6 +60,16 @@ inline bool lockReader() {
     close(fd);
     errno = error;
     return false;
+}
+
+// another page's reader may be about to end
+inline bool waitForLock(const volatile sig_atomic_t* stop) {
+    enum { hand_over_ms = 4000, step_ms = 50 };
+    for (unsigned waited = 0; !lockReader(); waited += step_ms) {
+        if (*stop || waited >= hand_over_ms) return false;
+        usleep(step_ms * 1000);
+    }
+    return true;
 }
 
 inline bool removeFile(const char* path) {

@@ -138,7 +138,7 @@ int main(int argc, char** argv) {
     Options opts;
     if (!parse(argc, argv, opts)) return usage();
     if (!installSignals()) { perror("nbt_boost: signals"); return 6; }
-    if (!lockReader()) { perror("nbt_boost: reader lock"); return stop ? 0 : 6; }
+    if (!(opts.once ? lockReader() : waitForLock(&stop))) { perror("nbt_boost: reader lock"); return stop ? 0 : 6; }
     const bool cleared = opts.once || removeBoost();
     FILE* out = opts.verbose ? stdout : quietMost(opts.once);
     if (opts.verbose && setvbuf(stdout, NULL, _IOLBF, 0) != 0) out = NULL;

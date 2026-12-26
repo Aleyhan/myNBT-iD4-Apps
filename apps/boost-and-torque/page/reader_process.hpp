@@ -15,7 +15,7 @@ namespace page_reader {
 // reader ends by itself after the page has been closed for a while.
 const char command[] =
     "R=" RAM3_BOOST_READER "; test -x $R || { cp \"$0\" $R.new && chmod 700 $R.new && mv $R.new $R; }; "
-    "export LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib; exec $R --idle-exit 20 >>" RAM3_BOOST_LOG " 2>&1";
+    "export LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib; exec $R --idle-exit 3 >>" RAM3_BOOST_LOG " 2>&1";
 
 // a new process group, no zombie, stdio on /dev/null
 inline bool start() {

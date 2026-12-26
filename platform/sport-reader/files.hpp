@@ -6,6 +6,7 @@
 #include "platform/sport-reader/session.hpp"
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -28,6 +29,18 @@ inline bool lockReader() {
     if (fcntl(fd, F_SETLK, &lock) != -1) return true;
     close(fd);
     return false;
+}
+
+// the reader of the page before this one needs a moment to end, longer when an answer is still on its way
+inline bool waitForLock(const volatile sig_atomic_t* stop) {
+    enum { hand_over_ms = 6000 };
+    const long long from_ms = nowMs();
+    while (!lockReader()) {
+        const long long now_ms = nowMs();
+        if (*stop || now_ms < 0 || now_ms - from_ms >= hand_over_ms) return false;
+        usleep(50000);
+    }
+    return true;
 }
 
 inline Demand demand() {

@@ -45,9 +45,10 @@ whole Nm or lb-ft. The scale captions change with the units and the pointers kee
 except in Classic, whose scales end at 32 psi and 600 lb-ft.
 
 While it has focus the page writes `<ms> <period_ms>` to the want record and removes it on blur. With a table selected it
-copies the reader to RAM and runs it with `--idle-exit 20`, its output appended
+copies the reader to RAM and runs it with `--idle-exit 3`, its output appended
 to `RAM3_BOOST_LOG`. While no boost value arrives the page starts it again after 5, 10, 20 and 40 seconds, then
-every 80 seconds. A second reader ends at once on the reader's lock. The page's own log is `RAM3_BOOST_PAGE_LOG`,
+every 80 seconds. A second reader waits four seconds for the reader's lock, because another page's reader may be about to
+end, and then gives up. The page's own log is `RAM3_BOOST_PAGE_LOG`,
 written by the [session log](../../platform/session-log/README.md), which also takes in the reader's messages.
 
 Before disarming the page for replacement or removal, the installer creates the RAM directory
