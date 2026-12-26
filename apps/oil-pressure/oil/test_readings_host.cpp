@@ -31,7 +31,8 @@ static void standing() {
     Readings r;
     assert(!r.wanted(1000) && r.view().state == View::unset);
     install(r);
-    assert(r.wanted(1000) == 7 && r.view().state == View::waiting);
+    // the oil sensor is asked once the pressure answers
+    assert(r.wanted(1000) == 3 && r.view().state == View::waiting);
     // an M2 with its engine off: 999 hPa of oil in 999 hPa of air
     assert(r.reply(pressure, 0x03E7, 1000) && !r.view().now.valid && r.reply(ambient, air, 1100));
     look(r, 1200, 0, 0);
@@ -53,9 +54,10 @@ static void running() {
     // the pressure falls before the engine speed does, and that is no lowest value
     look(r, 12300, 700, 1800);
     look(r, 12600, 600, 1010);
-    look(r, 12900, 0, 1000);
+    for (uint64_t ms = 12900; ms <= 14700; ms += 300) look(r, ms, 600, 1000);
+    look(r, 15000, 0, 1000);
     assert(r.view().state == View::off && r.view().lowest.number == 182);
-    for (uint64_t ms = 13200; ms <= 24000; ms += 300) look(r, ms, 700, 3400);
+    for (uint64_t ms = 15300; ms <= 24000; ms += 300) look(r, ms, 700, 3400);
     assert(r.view().lowest.number == 182);
     r.tick(26600);
     assert(r.view().state == View::waiting && r.view().lowest.number == 182);
@@ -82,12 +84,28 @@ static void oilSensor() {
     install(quiet);
     // before the pressure answers nothing is given up, because the whole car may be asleep
     for (uint64_t ms = 1000; ms <= 20000; ms += 500) look(quiet, ms, 0, 0);
-    assert(quiet.wanted(20000) == 7);
+    assert(quiet.wanted(20000) == 3);
+}
+
+// what the driver saw first counts, and one bad air pressure does not blank the gauge
+static void airPressure() {
+    Readings r;
+    install(r);
+    look(r, 1300, 800, 5500);
+    assert(!r.view().now.valid && r.reply(ambient, 25600, 1500));
+    look(r, 1600, 800, 0);
+    assert(r.view().now.number == 450 && r.view().highest.number == 450);
+    look(r, 1900, 800, 3000);
+    assert(r.view().highest.number == 450 && r.view().now.number == 200);
+    assert((r.wanted(31600) & 2) && !r.reply(ambient, 0xFFFF, 31700) && (r.wanted(31900) & 2));
+    look(r, 32000, 800, 3000);
+    assert(r.view().now.number == 200);
 }
 
 int main() {
     standing();
     running();
     oilSensor();
+    airPressure();
     puts("oil pressure readings verified");
 }

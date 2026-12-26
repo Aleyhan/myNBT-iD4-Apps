@@ -6,11 +6,11 @@
 #include <stdint.h>
 
 namespace oil {
-// The pressure falls while an engine stops, before anyone reports that it stands. So a low value counts only once the
-// engine has run on for a while after it; a start needs its time as well.
+// The pressure falls before anyone reports that the engine stands. So a low value counts once the engine has run on for
+// longer than iDrive's last engine speed is taken for a fresh one. A start needs its time as well.
 class Extremes {
 public:
-    enum { build_up_ms = 5000, proof_ms = 1500 };
+    enum { build_up_ms = 5000, proof_ms = 2500 };
 
     Extremes() : lowest_(), highest_(), older_(), newer_(), started_(0), turned_(0) {}
 

@@ -40,7 +40,7 @@ public:
         if (!loaded()) return 0;
         unsigned mask = refused_[pressure] ? 0 : 1u << pressure;
         if (!refused_[ambient] && due(ambient, now)) mask |= 1u << ambient;
-        if (!refused_[sensor] && due(sensor, now)) mask |= 1u << sensor;
+        if (!refused_[sensor] && answered_[pressure] && due(sensor, now)) mask |= 1u << sensor;
         return mask;
     }
 
@@ -56,8 +56,11 @@ public:
         if (ms > now_ms_) now_ms_ = ms;
         const bool good = allowed(i, value);
         answered_[i] = ms;
-        stamp_[i] = good ? ms : 0;
-        value_[i] = good ? value : 0;
+        // the air around is still the same after one bad answer, which is asked again at once
+        if (good || i != ambient) {
+            stamp_[i] = good ? ms : 0;
+            value_[i] = good ? value : 0;
+        }
         untold_ = untold_ || (good && i == pressure);
         return good;
     }
@@ -76,8 +79,10 @@ public:
         rpm_ = rpm;
         idrive_oil_ = oil;
         extremes_.engine(running(), now_ms_);
-        if (untold_) extremes_.sample(relative(), stamp_[pressure]);
-        untold_ = false;
+        const Value v = relative();
+        // the first pressure waits for the air pressure
+        if (untold_ && v.valid) extremes_.sample(v, stamp_[pressure]);
+        untold_ = untold_ && !v.valid && running();
     }
 
     View view() const {
@@ -99,7 +104,8 @@ public:
 private:
     bool running() const { return rpm_.valid && rpm_.number >= running_rpm; }
     bool due(unsigned i, uint64_t now) const {
-        return !answered_[i] || now >= answered_[i] + (i == ambient ? ambient_every_ms : sensor_every_ms);
+        if (i == ambient) return !stamp_[i] || now >= stamp_[i] + ambient_every_ms;
+        return !answered_[i] || now >= answered_[i] + sensor_every_ms;
     }
     bool fresh(unsigned i, uint64_t limit) const { return stamp_[i] && now_ms_ <= stamp_[i] + limit; }
 
