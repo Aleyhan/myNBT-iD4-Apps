@@ -39,6 +39,27 @@ and both must reach 79 °C for READY.
 In split screen Basic and M Gauges keep charge air and ENGINE below the three main temperatures.
 M Bars shows the three main temperatures only.
 
+## Manual gearbox
+
+A manual gearbox reports no temperature, so every style comes in a second version for it. The gearbox table chosen in
+Apps Manager decides which one is installed: **Manual gearbox (no control unit)** installs that version, and every other
+choice, also **Not selected**, the usual one. The pictures of the styles in Apps Manager follow the choice.
+Charge air takes the place of gearbox oil as a full-size reading:
+
+| Style | Charge air | The rest |
+|---|---|---|
+| Basic | third bar, 0–90 °C | WARM AFTER and ENGINE share the right side; beside the split screen both stand below |
+| M Gauges | third dial, 0–90 °C | ENGINE alone on the right, or centred below |
+| M Bars | third bar, 0–90 °C, also beside the split screen | ENGINE alone on the right |
+| Classic | third gauge, 0–100 °C or 40–200 °F | Engine centred below, or as the fourth row |
+
+This page never asks for DA12 and does not change its layout in the car. To change the version, choose the other gearbox
+and install again. **Check for updates** compares with the version for the gearbox that was installed.
+
+**Detect control units** never chooses it: an automatic whose gearbox control unit sleeps is just as silent as a manual.
+A gearbox that answers replaces the choice. The engine table still matters, because charge air comes from it. No manual
+car has confirmed these pages yet.
+
 ## Two oil temperatures
 
 iDrive's value follows the gauge in the instrument cluster, which can read more than the oil has: owners of diesels saw
@@ -88,13 +109,16 @@ and diagnostic errors. QEMU simulates CDS and S3 records without MOST.
 
 Use QNX SDP 6.5 for x86, the Classic libraries in `local/hmi-libs`, Python with Pillow and Node.
 
-Build all four styles before staging. The default build goes to `page` and the others to `page-<style>` under `build/engine-temperatures`.
+Build all four styles, each with and without `--manual-gearbox`, before staging. The default build goes to `page`, the
+others to `page-<style>` and those for a manual gearbox to `page-<style>-manual` under `build/engine-temperatures`.
 
 ```sh
 for style in basic gauges bars classic; do
     python -B apps/engine-temperatures/build.py --style "$style"
+    python -B apps/engine-temperatures/build.py --style "$style" --manual-gearbox
     python -B apps/engine-temperatures/"$style"/test_panel.py
 done
+python -B apps/engine-temperatures/test_manual_panel.py
 node apps/engine-temperatures/installer/stage.js
 node tools/test/sport_package.js engine-temperatures
 npm test

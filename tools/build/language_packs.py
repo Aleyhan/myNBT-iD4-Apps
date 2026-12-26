@@ -63,7 +63,8 @@ class Mirror(Original):
         return text[::-1]
 
 
-# the English description and images of a look, then per language what differs from them
+# the English description and images of a look, then per language what differs from them; <style>-manual is the look for
+# a car with a manual gearbox
 class Look:
     def __init__(self, app, style, folder):
         self.app, self.style, self.folder = app, style, folder
@@ -87,7 +88,8 @@ class Look:
 
     def draw(self, language):
         wording.language = language
-        panel, _ = styles.panel(ROOT / "apps" / self.app, self.style)
+        style, _, manual = self.style.partition("-")
+        panel, _ = styles.panel(ROOT / "apps" / self.app, style, bool(manual))
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "description.xml"
             images = list(panel.generate(target))
@@ -154,9 +156,11 @@ def looks(only):
         app, folder = info.parent.name, PAYLOAD / info.parent.name
         if only not in (None, app) or not folder.is_dir():
             continue
-        entries = json.loads(info.read_text(encoding="utf-8")).get("styles")
-        for index, entry in enumerate(entries or [{"id": None}]):
-            yield app, entry["id"], folder / entry["id"] if index else folder
+        settings = json.loads(info.read_text(encoding="utf-8"))
+        names = [entry["id"] for entry in settings.get("styles", [])]
+        yield app, names[0] if names else None, folder
+        for name in names[1:] + [name + "-manual" for name in names if settings.get("manualGearbox")]:
+            yield app, name, folder / name
 
 
 def main():
