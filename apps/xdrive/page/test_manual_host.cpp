@@ -36,10 +36,11 @@ int main() {
     live.rpm = 760;
     page.didReply(Dsc, 0x0F1BD0, 700500);
     page.didReply(Lmv, 0x0F1480, 700800);
-    expect(page, 709900, "Checking...", "", Neither, Dark);
-    assert(page.wantedDids(709900) == 1u << Egs);
-    expect(page, 710000, "No xDrive data.", "", Neither, Dark);
-    assert(page.wantedDids(710000) == signals);
+    expect(page, 700900, "Checking...", "", Neither, Dark);
+    expect(page, 704800, "Checking...", "", Neither, Dark);
+    assert(page.wantedDids(704800) == 1u << Egs);
+    expect(page, 704900, "Checking...", "", Neither, Dark);
+    assert(page.wantedDids(704900) == signals);
     read(page, 710500, 1, 0x20);
     expect(page, 710500, Awd, "", On, Both);
     page.press(OnButton, 710600);
@@ -58,6 +59,7 @@ int main() {
     page.press(OkButton, 717000);
     page.didReply(Dsc, 0x0F1BD0, 717100);
     page.didReply(Lmv, 0x0F1480, 717200);
+    page.expire(717300);
     page.expire(727000);
     page.press(OffButton, 727100);
     assert(page.task(727100));

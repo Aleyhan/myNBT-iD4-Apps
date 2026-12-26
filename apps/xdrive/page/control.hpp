@@ -45,7 +45,7 @@ public:
         // DSC alone takes the car back to all-wheel drive, also when the transfer case is the silent one
         const bool back = on && settled && car.has(Dsc) && !car.ruledOut();
         // without a gearbox to ask for P the program only reads, for the log
-        if (!on && car.gearless && !moving) return start("check", now);
+        if (!on && car.gearless && settled && !moving) return start("check", now);
         if (!car.supported() && !back) return say(car.obstacle(settled), now), answer_;
         if (moving) return say("Stop the car first.", now), "car moves";
         if (car.drive() == (on ? all_wheels : rear_wheels)) return "already";

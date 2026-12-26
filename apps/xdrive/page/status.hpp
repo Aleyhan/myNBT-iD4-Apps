@@ -35,7 +35,7 @@ public:
         now_ = ms;
         if (!entered_) entered_ = ms;
         data_.expire(ms);
-        if (settled(ms) && !data_.gearless) data_.settle();
+        data_.settle(ms);
         control_.tick(ms);
     }
     unsigned wantedDids(uint64_t) const { return data_.wanted(); }

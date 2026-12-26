@@ -13,9 +13,11 @@ struct Readings {
     unsigned value[Count], present, refused;
     uint64_t stamp[Count];
     bool engine_off;  // CDS says so
-    bool gearless;    // DSC and the transfer case answered in time, the gearbox did not
+    bool gearless, asks_gearbox;  // DSC and the transfer case answered, the gearbox did not in its time
+    uint64_t known_ms;            // when the gearbox was the last one left
 
-    Readings() : value(), present(0), refused(0), stamp(), engine_off(false), gearless(false) {}
+    Readings() : value(), present(0), refused(0), stamp(), engine_off(false), gearless(false), asks_gearbox(false),
+                 known_ms(0) {}
 
     bool has(unsigned i) const { return (present & (1u << i)) != 0; }
     bool identified() const { return (present & identities) == identities; }
@@ -24,8 +26,16 @@ struct Readings {
     bool ruledOut() const { return xdrive::ruledOut(index(Dsc), index(Lmv), index(Egs)); }
     bool supported() const { return identified() && xdrive::supported(value[Dsc], value[Lmv], value[Egs]); }
 
-    // the drive can be shown without a gearbox, and only shown: a change needs its P
-    void settle() { gearless = has(Dsc) && has(Lmv) && !has(Egs) && !ruledOut(); }
+    // The drive can be shown without a gearbox, and only shown: a change needs its P. A question to a silent unit costs
+    // the drive eight seconds, so after the first one it is repeated only now and then.
+    void settle(uint64_t now) {
+        enum { patience_ms = 4000, again_ms = 34000, turn_ms = 1200 };
+        const bool alone = has(Dsc) && has(Lmv) && !has(Egs) && !ruledOut();
+        if (!alone || !known_ms) known_ms = alone ? now : 0;
+        const uint64_t waited = known_ms ? now - known_ms : 0;
+        gearless = waited >= patience_ms;
+        asks_gearbox = gearless && waited % again_ms < turn_ms && !(refused & (1u << Egs));
+    }
 
     // the transfer case can sleep until the engine runs; a plug-in hybrid drives without it
     bool asleep() const { return engine_off && !plugIn(index(Egs)); }
@@ -44,7 +54,7 @@ struct Readings {
     }
 
     unsigned wanted() const {
-        if (gearless) return signals & ~refused;
+        if (gearless) return (signals & ~refused) | (asks_gearbox ? 1u << Egs : 0);
         if (refused & identities) return 0;
         if (!identified()) return identities & ~present;
         return supported() ? signals & ~refused : 0;
