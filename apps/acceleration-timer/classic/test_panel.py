@@ -27,7 +27,7 @@ def check_words(state):
     for label, *samples in zip(labels, WORDS, metric, miles, strict=True):
         x, y = spot(label, True)
         width, height = size(label)
-        if label.get("model") != "57":
+        if label.get("model") not in ("57", "59"):
             assert 0 <= x + MARGIN and x + width <= 520 and y + height <= 390, label.attrib
         if font:
             for text in samples:

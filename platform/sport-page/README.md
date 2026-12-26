@@ -111,7 +111,8 @@ An app can come in several styles, listed in its `app.json`, each a package of i
 the one before. A style is a folder with `layout.py`, its models and tests; the app's `style.hpp` picks the models and
 `tools/build/styles.py` gives `build.py` its `--style`. Derive the screen from `StyledScreen<Models>`.
 The style `classic` looks built in. `panel/classic_page.py` places factory-style gauges and words that iDrive draws in its own
-font, always 36 pixels high, in white, grey or orange; `classic.hpp` fills them. `panel/classic_check.py` draws a preview.
+font, always 36 pixels high, in white, grey or orange; `classic.hpp` fills them. Place the unit after a value with
+`ClassicPage.unit`: not every car leaves a margin before a word. `panel/classic_check.py` draws a preview.
 
 Install with `armed`. USB disable markers or `disabled` block startup. A same-boot reload, an unproven
 `attempt` or interrupted first display (`active` without `displayed`) disables the app on the next load.

@@ -47,9 +47,10 @@ class Panel(ClassicPage):
             for j, (x, beside) in enumerate(((370, 10), (567, 164))):
                 self.rule(44 + 2 * i + j, (x, full), (beside, split) if split else None)
         self.speed()
-        self.word(58, (482, 69), (422, 48), RIGHT, 160)
-        self.word(59, (493, 69), (433, 48), LEFT, 130, colour="grey")
-        self.word(60, (880, 73), (476, 130), LEFT, 32, colour="grey")
+        # beside the split screen the gauge names the unit of the interval
+        self.word(58, (482, 69), (466, 48), RIGHT, 160)
+        self.unit(59, (493, 69), None, 130)
+        self.unit(60, (880, 73), (476, 130), 28)
         for i, (full, split) in enumerate((LAST, BEST)):
             self.word(61 + i, (full, 149), (split, 200), RIGHT, 140, colour="grey")
         for i, (y, beside) in enumerate(zip(*ROWS)):

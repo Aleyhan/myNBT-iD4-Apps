@@ -10,7 +10,7 @@ from zipfile import ZipFile
 from PIL import Image, ImageDraw, ImageFont
 
 from classic_gauge import SECTORS, STEPS
-from classic_page import LINE, MARGIN, RULE, WIDE
+from classic_page import LEFT, LINE, MARGIN, RIGHT, RULE, WIDE
 import split_screen
 
 FIRST = 31  # the first model of a Classic page; its images come before its words
@@ -34,6 +34,16 @@ def spot(component, split):
 
 def size(component):
     return tuple(int(component.find(f"properties/property[@id='{key}']").get("value")) for key in ("9", "10"))
+
+
+# a car may leave no MARGIN before a left-aligned word: also there it starts clear of the value before it
+def check_units(components):
+    for split in (False, True):
+        labels = [(*spot(item, split), size(item)[0], item.find("properties/property[@id='17']").get("value"))
+                  for item in components if item.tag == "label"]
+        ends = [(x + width, y) for x, y, width, align in labels if align == str(RIGHT)]
+        for x, y, _, align in labels:
+            assert align != str(LEFT) or all(y != line or not -MARGIN <= x - end < 8 for end, line in ends), (x, y)
 
 
 def check(payload, name, images, words):
@@ -61,6 +71,7 @@ def check(payload, name, images, words):
             x, y = spot(component, split)
             if x < split_screen.HIDDEN - MARGIN - 4 - width:
                 assert -MARGIN <= x <= limit - 1 and -8 <= y <= 382 - height + LINE, (component.attrib, x, y)
+    check_units(components)
     return page, models, pictures
 
 

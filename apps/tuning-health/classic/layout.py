@@ -17,7 +17,7 @@ class Panel(ClassicPage):
         self.word(46 + i, (24, y), (16, row), LEFT, 154)
         self.word(49 + i, (310, y), (270, row), RIGHT, 100)
         if i < 2:
-            self.word(52 + i, (320, y), (280, row), LEFT, 74, "grey")
+            self.unit(52 + i, (320, y), (280, row), 74)
         self.word(54 + i, (866, y), (506, row), RIGHT, 100)
         self.word(57 + i, (310, y), (270, row), RIGHT, 100, "orange")
 
@@ -25,7 +25,7 @@ class Panel(ClassicPage):
         self.word(62 + i, (x, 342), (column, 353), MIDDLE, 184)
         value, split = (x + 1, 291), (column + 1, 309)
         self.word(65 + i, value, split, RIGHT, 76)
-        self.word(68 + i, (x + 9, 291), (column + 9, 309), LEFT, 56, "grey")
+        self.unit(68 + i, (x + 9, 291), (column + 9, 309), 56)
         self.word(71 + i, value, split, RIGHT, 76, "orange")
 
     def generate(self, target):

@@ -9,7 +9,7 @@ GAUGES = ((145, 185), (144, 146)), ((450, 185), (400, 146))
 # the rows: their middle lines, and where names start, values end and units start
 ROWS, NAME, VALUE, UNIT = (107, 173, 239), 632, 882, 892
 # beside the split screen: where the values of each column end and its name starts, and the lines of both
-COLUMNS, VALUES, NAMES = ((84, 28), (240, 180), (465, 404)), 318, 356
+COLUMNS, VALUES, NAMES = ((84, 28), (246, 186), (465, 404)), 318, 356
 
 
 class Panel(ClassicPage):
@@ -28,7 +28,7 @@ class Panel(ClassicPage):
         for i, (y, (value, name)) in enumerate(zip(ROWS, COLUMNS)):
             self.word(67 + i, (NAME, y), (name, NAMES), LEFT, 190)
             self.word(70 + i, (VALUE, y), (value, VALUES), RIGHT, (84, 78, 124)[i])
-            self.word(73 + i, (UNIT, y), (value + 10, VALUES), LEFT, 104, colour="grey")
+            self.unit(73 + i, (UNIT, y), (value + 10, VALUES), 104)
         # little fuel left, in the place of the white number
         self.word(76, *GAUGES[1], MIDDLE, 120, colour="orange")
         return self.save(target)

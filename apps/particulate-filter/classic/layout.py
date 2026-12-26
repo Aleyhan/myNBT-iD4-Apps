@@ -8,7 +8,7 @@ from cutaway import COOL, HOT, SLICES, STEPS, Cutaway
 ART = Path(__file__).resolve().parents[1] / "art"
 PICTURE, SPOT = 520, (500, 92)  # the width and the place of the filter
 ROWS = 4
-NAMES, VALUES, UNITS, TIMES = 120, 424, 436, 484
+NAMES, VALUES, UNITS, TIMES = 120, 416, 426, 484
 NAME, VALUE, UNIT, FIRE = 42, 46, 50, 54  # the first word of each kind, the last a value in orange
 STATE = 55  # what the regeneration does in white, orange and grey, the first two with a time
 
@@ -39,7 +39,7 @@ class Panel(ClassicPage):
             self.rule(38 + row, *((NAMES, y + 27),) * 2)
             self.cell(NAME + row, NAMES, y, LEFT, 250)
             self.cell(VALUE + row, VALUES, y, RIGHT, 120)
-            self.cell(UNIT + row, UNITS, y, LEFT, 60, "grey")
+            self.unit(UNIT + row, (UNITS, y), (UNITS, y), 60)
         self.cell(FIRE, VALUES, line(1), RIGHT, 120, "orange")
         for model, colour in ((STATE, "white"), (STATE + 2, "orange"), (STATE + 4, "grey")):
             self.cell(model, NAMES, 300, LEFT, 400 if colour == "grey" else 250, colour)

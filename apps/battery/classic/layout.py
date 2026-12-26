@@ -8,7 +8,7 @@ from cutaway import COOL, HOT, SLICES, STEPS, Cutaway
 ART = Path(__file__).resolve().parents[1] / "art"
 PICTURE, SPOT = 440, (556, 34)  # the width and the place of the battery
 ROWS = 5
-NAMES, VALUES, UNITS = 120, 424, 436
+NAMES, VALUES, UNITS = 120, 416, 426
 NAME, VALUE, UNIT, FIRE = 43, 48, 53, 58  # the first word of each kind, the last a low charge in orange
 
 
@@ -38,6 +38,6 @@ class Panel(ClassicPage):
             self.rule(38 + row, *((NAMES, y + 27),) * 2)
             self.cell(NAME + row, NAMES, y, LEFT, 250)
             self.cell(VALUE + row, VALUES, y, RIGHT, 120)
-            self.cell(UNIT + row, UNITS, y, LEFT, 60, "grey")
+            self.unit(UNIT + row, (UNITS, y), (UNITS, y), 60)
         self.cell(FIRE, VALUES, line(0), RIGHT, 120, "orange")
         return self.save(target)
