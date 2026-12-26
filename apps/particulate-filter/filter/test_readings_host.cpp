@@ -104,6 +104,12 @@ static void locked() {
     alone.r.refuse(lock);
     alone.r.reply(mode, alone.table.scales[mode], word_running, 5000);
     assert(alone.r.view().burning() && !alone.r.view().whole);
+    // a lock that is only never ready is passed over when the next word comes
+    Bench busy;
+    busy.r.reply(mode, busy.table.scales[mode], word_running, 5000);
+    assert(!busy.r.view().burning());
+    busy.r.reply(mode, busy.table.scales[mode], word_running, 7000);
+    assert(busy.r.view().burning());
 }
 
 static void demand() {

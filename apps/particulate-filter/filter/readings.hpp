@@ -25,6 +25,7 @@ public:
         }
         regeneration_ = Regeneration();
         now_ms_ = fed_ms_ = 0;
+        alone_ = false;
     }
 
     const Regeneration& regeneration() const { return regeneration_; }
@@ -47,11 +48,14 @@ public:
 
     // false for a reply that no engine can mean
     bool reply(unsigned i, const sport::ChannelScale& scale, unsigned raw, uint64_t ms) {
+        // a lock that did not answer in between is passed over
+        if (i == mode && alone_) follow();
         const double value = sport::scaled(scale, raw);
         const bool good = ms && allowed(i, raw, value);
         if (ms > now_ms_) now_ms_ = ms;
         stamp_[i] = good ? ms : 0;
         value_[i] = good ? value : 0;
+        alone_ = alone_ || i == mode;
         if (i == lock || (i == mode && refused_[lock])) follow();
         return good;
     }
@@ -108,6 +112,7 @@ private:
     }
 
     void follow() {
+        alone_ = false;
         if (!known(mode)) return;
         Report now(stamp_[mode]);
         now.active = word(mode) & active_bit;
@@ -137,7 +142,7 @@ private:
 
     uint64_t stamp_[channels], now_ms_, fed_ms_;
     double value_[channels];
-    bool refused_[channels];
+    bool refused_[channels], alone_;
     Regeneration regeneration_;
 };
 

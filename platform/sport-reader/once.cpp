@@ -33,13 +33,16 @@ Status exchange(Transport& tunnel, unsigned mask, int out, const volatile sig_at
     if (start_ms < 0) return kLocal;
     Samples samples;
     Diagnostics diagnostics;
+    unsigned passed = 0;
     while (!*stop) {
         Event event;
         bool updated;
         const Status status = tunnel.poll(mask, samples, updated, event);
         if (status != kOk || updated) diagnostics.log(stderr, event, status);
         if (status != kOk || (updated && unitSilent(event))) return failed(status, event);
-        if (updated && event.error && passing(event.nrc)) samples.refuse(mask);
+        // a unit that is busy has answered for this one read
+        if (updated && event.error && passing(event.nrc)) passed |= bit(event.index);
+        samples.refuse(samples.refused | passed);
         if (complete(samples, mask)) {
             // the next reader starts no sooner than the minimum gap after this exchange
             hold(kGapMs + 1);
