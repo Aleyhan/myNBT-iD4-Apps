@@ -3,6 +3,7 @@
 #include "apps/boost-and-torque/page/page.hpp"
 #include "apps/boost-and-torque/page/ram_records.hpp"
 #include "apps/boost-and-torque/page/page_runtime.hpp"
+#include "platform/while-driving/while-driving.hpp"
 #include <new>
 #include <stdlib.h>
 
@@ -109,6 +110,7 @@ bmw::PluginApp* create(bmw::IDispatcher& dispatcher, const char* name,
     const bool resume = page_runtime::stopped();
     if (!page_runtime::allow()) return 0;
     session_log::open(page_runtime::log_paths);
+    while_driving::allow(name, page_runtime::log);
     void* memory = malloc(sizeof(Page));  // operator new would end iDrive when memory runs out; never freed
     Page* page = memory ? new (memory) Page(dispatcher, name, params, cfg) : 0;
     if (!page || !page->start()) {

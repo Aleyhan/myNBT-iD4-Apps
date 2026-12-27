@@ -5,4 +5,7 @@
 #ifndef RAM3_APPS_NOTICE
 #define RAM3_APPS_NOTICE "/fs/ram3/nbt-apps-notice"
 #endif
+#ifndef RAM3_APPS_WHILE_DRIVING
+#define RAM3_APPS_WHILE_DRIVING "/fs/ram3/nbt-apps-while-driving"
+#endif
 #endif

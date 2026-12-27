@@ -40,6 +40,10 @@ gcc -std=gnu99 $F "$ROOT/platform/session-log/test_log_host.c" "$ROOT/platform/s
 run test_log_host
 g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_page_watch_host.cpp" -o test_page_watch_host -lrt
 run test_page_watch_host
+for t in test_find_helper_host test_record_host; do
+    g++ -std=c++03 $F "$ROOT/platform/while-driving/$t.cpp" -o "$t"
+    run "$t"
+done
 g++ -std=c++03 $F "$ROOT/platform/idrive/test_words_host.cpp" -o test_words_host
 run test_words_host
 g++ -std=c++03 $F -pthread "$ROOT/platform/idrive/test_notice_host.cpp" -o test_notice_host
