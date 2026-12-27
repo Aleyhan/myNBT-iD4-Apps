@@ -10,6 +10,7 @@
   <script defer src="explain.js"></script>
   <script defer src="disclaimer.js"></script>
   <script defer src="units.js"></script>
+  <script defer src="while-driving.js"></script>
   <script defer src="detected-tables.js"></script>
   <script defer src="release-state.js"></script>
   <script defer src="app-order.js"></script>
@@ -78,6 +79,11 @@
         <button type="button" class="danger" id="restart" hidden>Restart NBT</button>
         <details class="drawer" id="additional-options" hidden>
           <summary>Additional options</summary>
+          <div class="option" id="while-driving-field" hidden>
+            <label><input type="checkbox" id="while-driving" aria-describedby="while-driving-help while-driving-note"> Keep apps usable while driving</label>
+            <p id="while-driving-help">For cars from Australia, Hong Kong and Taiwan, where iDrive greys out added apps unless the car is parked. Works after a restart of the NBT, for our dashboards installed or updated with this Manager. Not yet tried in such a car. Follow the law where you drive.</p>
+            <p id="while-driving-note" role="status"></p>
+          </div>
           <button type="button" class="danger" id="ssh-restore" hidden data-tip="Closes SSH on the head unit and restores it to locked. Not the same as Disconnect, which only ends this app's connection.">Close SSH</button>
           <button type="button" class="danger" id="ssh-force-close" hidden data-tip="Forces SSH off to the standard locked state (debug off, port 22 refused) on a unit opened by another tool. You confirm in a separate window. There is no saved state to restore, so this cannot undo another tool's changes.">Close SSH</button>
         </details>

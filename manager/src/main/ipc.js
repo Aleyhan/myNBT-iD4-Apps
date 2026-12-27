@@ -26,6 +26,7 @@ const { checkAccess } = require('#nbt/access');
 const { sshState, unlockSsh, restoreSsh, forceCloseSsh } = require('#nbt/enet/index');
 const { validRecord } = require('#nbt/enet/state');
 const { scrub } = require('#nbt/phone/privacy');
+const { readWhileDriving, setWhileDriving } = require('#nbt/while-driving');
 
 // the same redaction the saved log uses, so an SSH error shown in the window never exposes a VIN the on-disk
 // log would strip
@@ -77,7 +78,8 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   identifyUnits = identify, probeSshState = sshState, openSsh = unlockSsh, closeSsh = restoreSsh,
   forceClose = forceCloseSsh, confirmForceClose = askForceClose, builtInPassword = BUILT_IN_PASSWORD,
   downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
-  updates = null, quit = () => {}, journal = silent }) {
+  updates = null, quit = () => {}, journal = silent,
+  whileDriving = { read: readWhileDriving, set: setWhileDriving } }) {
   const consent = consentStore(userData);
   const logs = journal.folder ?? join(userData, 'logs');
   const sshStateDir = join(userData, 'ssh-state');
@@ -289,6 +291,17 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
     if (!session) throw new InstallError('Connect to the head unit first.');
     const { units, stopped } = await detectUnits(session, log);
     return { units, stopped, suggestions: suggestions(apps, profilesFor(units)) };
+  }, true);
+
+  // without a choice it only reads
+  handle('installer:while-driving', async (choice, { log }) => {
+    const session = transport;
+    if (!session) throw new InstallError('Connect to the head unit first.');
+    if (choice?.on === undefined) return whileDriving.read(session);
+    if (!await consent.read()) throw new InstallError('Accept the disclaimer first.');
+    const on = await lock(session, () => whileDriving.set(session, choice.on), log);
+    log(`Apps while driving: ${on ? 'on' : 'off'}. Restart the NBT to apply it.`);
+    return on;
   }, true);
 
   handle('installer:consent', async ({ checks }) => {

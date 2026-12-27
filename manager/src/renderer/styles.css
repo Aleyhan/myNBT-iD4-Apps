@@ -341,6 +341,10 @@ fieldset:disabled { opacity: .4; }
 
 .drawer { border-top: 1px solid var(--line); padding-top: 12px; }
 #units-drawer, #log-panel { margin-top: 12px; }
+.option { display: grid; gap: 6px; margin-bottom: 12px; }
+.option label { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: 13px; cursor: pointer; }
+.option p { margin: 0; font-size: 12px; color: var(--muted); }
+.option p:empty { display: none; }
 #log-panel { min-width: 0; }
 #log { max-height: 320px; font-size: 11px; overflow-wrap: anywhere; }
 summary { width: fit-content; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }

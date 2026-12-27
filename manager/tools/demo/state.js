@@ -101,7 +101,10 @@ const STARTS = {
   unknown: () => ({ error: 'Timeout: the head unit did not answer the status check.' }),
 };
 
+const option = { on: false };
+
 function resetHeadUnit(ids) {
+  option.on = false;
   ids.forEach((id, index) => states.set(id, STARTS[settings.start](id, index)));
 }
 
@@ -116,4 +119,15 @@ function setState(id, state) {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, settings.speed === 'slow' ? ms * 4 : ms));
 
-module.exports = { CHOICES, RELEASES, settings, installed, intoSlot, startFrom, withoutSlot, restarted, resetHeadUnit, stateOf, setState, wait };
+// the option for driving, saved on the pretend head unit
+const whileDriving = {
+  read: async () => option.on,
+  async set(_session, on) {
+    await wait(400);
+    option.on = on;
+    return on;
+  },
+};
+
+module.exports = { CHOICES, RELEASES, settings, installed, intoSlot, startFrom, withoutSlot, restarted, resetHeadUnit,
+  stateOf, setState, wait, whileDriving };
