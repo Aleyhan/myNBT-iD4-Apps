@@ -90,6 +90,10 @@ installing.
 - **Says what went wrong** in plain words, with the full details in the log.
 - **Keeps logs:** its own, one per start, in `mynbt/logs/installer` next to the program, and what **Download NBT logs**
   fetches from the head unit in `mynbt/logs/nbt`. [What the head unit keeps](../platform/session-log/README.md).
+- **Keep apps usable while driving** (**Additional options**, off by default) is for cars from Australia, Hong Kong and
+  Taiwan, where iDrive greys out added apps unless the car is parked. It works after a restart of the head unit, for the
+  dashboards installed or updated with this version; newer versions of Android Auto and CarPlay do the same by themselves.
+  Nobody has tried it with our dashboards in such a car yet. Follow the law where you drive.
 - **Tools** per app: refreshing the status and downloading its logs.
 - **Updates itself:** it says when a newer version is out and puts it in place once you agree.
 
@@ -196,6 +200,11 @@ The dials refresh every 150 ms. Under **Tools** the Apps Manager refreshes the a
 
 **Boost is not in the Vehicle information menu.** The startup guard may have turned the page off after an early restart, or a
 `disable_aacp.txt` file is on a USB stick in the car. The app then shows **Turned off**; select **Update** to install it again.
+
+**The apps are grey unless the car is parked** (Australia, Hong Kong, Taiwan). Connect, tick **Keep apps usable while driving**
+under **Additional options** and restart the head unit. Dashboards installed with an older Manager have to be updated first. If they
+stay grey, download the logs: the page logs have a line that starts with `while driving:`. The head unit keeps the choice until
+you turn it off, also when all apps are uninstalled.
 
 **The boost dial shows a dash.** The reader gets no answer from the engine. **Download NBT logs** and look for
 `reader:` in the page log.

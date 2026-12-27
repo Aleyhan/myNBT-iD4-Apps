@@ -71,6 +71,10 @@ the head unit and installs them over the ENET cable in a few clicks.
 - Finds new versions of **Android Auto and CarPlay** on their project's GitHub page, and downloads and installs the one
   you pick.
 - **Restart NBT** sends the same diagnostic reset as iDrive's own Reboot, never a shutdown.
+- **Keep apps usable while driving** (**Additional options**, off by default) is for cars from Australia, Hong Kong and
+  Taiwan, where iDrive greys out added apps unless the car is parked. It works after a restart of the head unit, for the
+  dashboards installed or updated with this version; newer versions of Android Auto and CarPlay do the same by themselves.
+  Nobody has tried it with our dashboards in such a car yet. Follow the law where you drive.
 
 <p align="center">
   <img src="docs/images/apps-manager.png" alt="The myNBT Apps Manager" width="820">
@@ -206,6 +210,8 @@ program. The logs can contain the car's VIN and the phone's name: remove them if
 - **nbt-tool** by **mmsa-tech** ([mmsa-tech/nbt-tool](https://github.com/mmsa-tech/nbt-tool)): the author of the SSH
   unlock over ENET — the HSFZ transport, the UDS sequence and the NBT security-access key. The Apps Manager's SSH
   opener is an independent reimplementation of that work; the method and the keys are theirs, not ours.
+- **ghreyy59** ([valinet/nbt-aacp](https://github.com/valinet/nbt-aacp)) and **Metsavend**: the way to keep added apps usable
+  while driving, by answering the question iDrive asks about each app. The code here is our own.
 
 ## License
 
