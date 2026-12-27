@@ -8,8 +8,10 @@ from classic_page import LEFT, MIDDLE, RIGHT, ClassicPage
 from ring import CENTER, POINT, STEP, TILE, Ring, points
 
 RING = (230, 189), (236, 189)
-# the strongest pull to each side stands at that side of the ring: left, right, top and bottom of its middle
-PEAKS = ((-158, 0), RIGHT), ((158, 0), LEFT), ((0, -172), MIDDLE), ((0, 172), MIDDLE)
+# the strongest pull to each side stands at that side of the ring: left, right, top and bottom of its middle;
+# the right one is placed by its right end, which is the same in every car, for the same gap as on the left
+PEAK = 66  # the width of a number like 0.42 in iDrive's font
+PEAKS = ((-158, 0), RIGHT), ((158 + PEAK, 0), RIGHT), ((0, -172), MIDDLE), ((0, 172), MIDDLE)
 ROWS, NAME, VALUE, UNIT = (96, 158, 220, 282), 530, 880, 890
 LINES = 430, 126  # the lines between the rows are one picture
 # beside the split screen: where the names of the two axes start and their values end, in the corners above the ring
@@ -58,7 +60,7 @@ class Panel(ClassicPage):
             name, value = AXES[i] if i < 2 else (None, None)
             self.word(60 + i, (NAME, y), name, LEFT, 216)
             self.word(64 + i, (VALUE, y), value, RIGHT, 72)
-            self.word(68 + i, (UNIT, y), value and (value[0] + 10, value[1]), LEFT, 34, colour="grey")
+            self.unit(68 + i, (UNIT, y), value and (value[0] + 10, value[1]), 34)
         for first, colour in ((72, "grey"), (76, "orange")):
             for i, ((dx, dy), align) in enumerate(PEAKS):
                 self.word(first + i, *((x + dx, y + dy) for x, y in RING), align, 72, colour=colour)
