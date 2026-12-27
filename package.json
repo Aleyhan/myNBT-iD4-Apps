@@ -17,6 +17,7 @@
     "test": "node --test \"manager/test/*.test.js\" \"apps/*/installer/tests/*.test.js\"",
     "test:qnx": "node --test --test-concurrency=1 --test-force-exit \"manager/test-qnx/*.test.js\"",
     "dist": "node manager/tools/verify_payload.js && electron-builder --win portable",
+    "dist:linux": "node manager/tools/verify_payload.js && electron-builder --linux",
     "screens": "electron manager/tools/screens.js",
     "demo": "electron manager/tools/demo/main.js",
     "cards": "electron manager/tools/app_cards.js"
@@ -34,6 +35,13 @@
     "directories": { "output": "build/installer" },
     "win": { "target": "portable", "icon": "manager/assets/icon.png" },
     "portable": { "unpackDirName": true },
+    "linux": {
+      "target": ["AppImage", "tar.gz"],
+      "icon": "manager/assets/icon.png",
+      "category": "Utility",
+      "executableName": "mynbt-apps-manager",
+      "artifactName": "myNBT-Apps-Manager-${version}-linux-${arch}.${ext}"
+    },
     "files": [
       "package.json",
       "manager/src/**/*",

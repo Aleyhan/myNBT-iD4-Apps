@@ -125,7 +125,7 @@ working and the notice links to the releases page.
 - [ ] **SSH root access to the NBT.** The Apps Manager opens SSH itself over the ENET cable (UDS Seed/Key), so no
       feature code or external unlock tool is needed, and it can close SSH again. A unit unlocked another way works too.
 - [ ] **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is normally at `169.254.199.99`.
-- [ ] **A Windows PC** for **myNBT Apps Manager**, the installer app.
+- [ ] **A Windows PC** for **myNBT Apps Manager**, the installer app. [Linux](#linux) works too.
 
 ### Checking SSH access
 
@@ -175,6 +175,22 @@ offered only while disconnected: choose **Manual**, then **Check SSH**.
 **Removing** ? Select **Uninstall**, restart the head unit and reconnect to finish removing the files.
 If the local restart helper is missing, restart manually. A manual restart also clears an abandoned Manager
 lock. Wait for any other Manager to finish before restarting.
+
+### Linux
+
+The Manager also runs on 64-bit Linux. Unpack `myNBT-Apps-Manager-<version>-linux-x64.tar.gz` and start
+`mynbt-apps-manager` in its folder, or make the AppImage executable and start it. Logs go to `mynbt/logs` next to it.
+A Linux copy does not update itself: get later versions from the releases page.
+
+- **The network:** the ENET adapter needs a `169.254.x.x` address. In NetworkManager set the IPv4 method of that
+  connection to **Link-Local Only**. When the adapter gets another address by itself, as with some ENET WiFi adapters,
+  leave it as it is.
+- **Connecting:** when **Auto-connect** finds nothing, use **Manual** with the head unit's address.
+- **It does not start and names the SUID sandbox:** the distribution blocks unprivileged user namespaces, which
+  Electron's sandbox needs. Allow them for this program in the distribution's settings.
+
+Tested on Linux with a car: an F30 with the original NBT over an ENET WiFi adapter, connected with **Manual**. Detecting
+the control units, installing and **Restart NBT** worked.
 
 ## Usage
 
@@ -243,6 +259,10 @@ npm run dist
 `build_manager_payload.py` builds and stages the apps, runs each production loader and records the
 revision and checksums in `build/manager-bundles.json`. `npm run dist` repeats the checks before packaging.
 Rebuild after changing revisions or staged files. `npm start` runs the app from source.
+
+`npm run dist:linux` packages the same staged files for Linux, on Linux: an AppImage and a `.tar.gz` in
+`build/installer`. The apps themselves still need the QNX SDP, so copy `build/payload` and `build/manager-bundles.json`
+from the PC that built them, at the same revision.
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
 
