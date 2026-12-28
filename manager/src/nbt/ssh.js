@@ -5,6 +5,8 @@ const { InstallError } = require('./errors');
 const { execute } = require('./ssh-exec');
 
 const DEFAULT_HOST = '169.254.199.99';
+// a unit that is there answers at once, but its old SSH server can take long over the login
+const ANSWER_MS = 20000, LOGIN_MS = 90000;
 const algorithms = {
   serverHostKey: { append: ['ssh-rsa'] },
   kex: { append: ['diffie-hellman-group14-sha1', 'diffie-hellman-group1-sha1', 'diffie-hellman-group-exchange-sha1'] },
@@ -21,26 +23,41 @@ function connectionError(error, host, port) {
   return new InstallError('SSH error: ' + error.message);
 }
 
-function connect(options, log, onDisconnect) {
+function connect(options, log, onDisconnect, { answerMs = ANSWER_MS, loginMs = LOGIN_MS } = {}) {
   const { host = DEFAULT_HOST, port = 22, user = 'root', password, localAddress } = options;
   return new Promise((resolve, reject) => {
     const client = new Client();
     const lifetime = new AbortController();
     const lost = () => fail(new InstallError('SSH error: Connection lost before login.'));
-    let ready = false;
+    let ready = false, reached = '';
+    const seconds = ms => Math.round(ms / 1000) + ' s';
+    // nobody there after the first wait; a unit that did answer has the second one for the rest
+    let patience = setTimeout(() => fail(new InstallError('No connection to ' + host + ':' + port +
+      ' (no answer within ' + seconds(answerMs) + '). Cable, IP address and ignition?')), answerMs);
     function fail(error) {
       if (lifetime.signal.aborted) return;
+      clearTimeout(patience);
       lifetime.abort();
       if (!ready) reject(error);
       client.destroy();
     }
-    client.on('error', error => fail(connectionError(error, host, port)));
+    client.on('error', error => fail(error.level === 'client-timeout' && reached ?
+      new InstallError('SSH login not finished after ' + seconds(loginMs) + ' (last step: ' + reached + ').') :
+      connectionError(error, host, port)));
+    client.once('connect', () => {
+      clearTimeout(patience);
+      reached = 'connected';
+      patience = setTimeout(() => log('The head unit is slow to answer the login. Waiting up to ' + seconds(loginMs) + '.'),
+        answerMs);
+    });
+    client.once('handshake', () => { reached = 'keys exchanged'; });
     client.once('end', lost);
     client.once('close', () => {
       lost();
       if (ready) onDisconnect?.();
     });
     client.once('ready', () => {
+      clearTimeout(patience);
       if (lifetime.signal.aborted) return client.destroy();
       ready = true;
       log('SSH ' + user + '@' + host + ':' + port + (localAddress ? ' from ' + localAddress : ''));
@@ -50,7 +67,7 @@ function connect(options, log, onDisconnect) {
     });
     client.connect({
       host, port, username: user, password, ...(localAddress ? { localAddress } : {}),
-      authHandler: ['password'], readyTimeout: 20000, keepaliveInterval: 15000, algorithms,
+      authHandler: ['password'], readyTimeout: loginMs, keepaliveInterval: 15000, algorithms,
       // the Manager reaches the head unit over a direct ENET cable, so it trusts its SSH key without checking it
       hostVerifier: () => true,
     });

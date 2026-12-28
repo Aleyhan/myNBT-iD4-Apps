@@ -24,6 +24,7 @@ test('known errors get a plain title', () => {
     'The close attempt could not be verified, so SSH may still be open on x.': 'SSH may still be open',
     'A previous close of this unit was never confirmed, so SSH may still be open; x': 'SSH may still be open',
     'SSH error: Connection lost.': 'Lost connection to the head unit',
+    'SSH login not finished after 90 s (last step: connected).': 'The head unit is too slow',
     'Timeout: cat /x': 'No answer from the head unit',
     'Missing framework symbols: a, b': "This head unit isn't supported",
     'Invalid head unit framework library: bad': "Can't check the head unit",

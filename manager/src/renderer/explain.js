@@ -34,6 +34,8 @@
     [/^Could not read the network adapters/, () => ['Could not read the network adapters',
       'Nothing was sent to the head unit. Try again.']],
     [/^No SSH server found/, () => ['No SSH server found', 'Check the ENET cable and the ignition, then search again.']],
+    [/^SSH login not finished/, () => ['The head unit is too slow',
+      'It answered, but the login did not finish. Restart the NBT and try again.']],
     [/^SSH error: Connection lost/, () => ['Lost connection to the head unit',
       'The head unit stopped responding. It may have restarted or gone to sleep.']],
     [/^Timeout:/, () => ['No answer from the head unit', 'Connect and try again.']],
