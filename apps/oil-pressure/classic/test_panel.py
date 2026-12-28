@@ -14,7 +14,7 @@ PSI = ["0", "30", "60", "90", "120", "0", "psi", *NAMES, "-", "-", "199", "0", "
 
 
 def main():
-    page = check(BUILD / "page/payload", "OilPressure", range(55000, 55066), len(BAR))
+    page = check(BUILD / "page-classic/payload", "OilPressure", range(55000, 55066), len(BAR))
     for split, name in ((False, "full"), (True, "split")):
         preview(*page, [55000, *lit(22), *[63533] * 3], BAR, split).save(BUILD / f"classic-{name}.png")
         preview(*page, [55000, 55065, *lit(0)[1:], *[63533] * 3], PSI, split).save(BUILD / f"classic-off-{name}.png")

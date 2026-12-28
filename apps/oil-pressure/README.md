@@ -3,8 +3,8 @@
 
 # Oil pressure for NBT Classic
 
-Open **Vehicle information → Oil pressure**. The gauge shows the engine oil pressure above the air around the car, and the
-rows its lowest and highest value since the page was opened, the oil temperature and the engine speed. The page only reads.
+Open **Vehicle information → Oil pressure**. The page shows the engine oil pressure above the air around the car, its lowest and
+highest value since the page was opened, the oil temperature and the engine speed. It only reads.
 
 ![Oil pressure with sample readings](../../docs/images/oil-pressure.png)
 
@@ -26,7 +26,7 @@ fitted, so the Manager does not offer them. The reasons are in
 
 | Shown as | Source | Conversion |
 |---|---|---|
-| gauge, Lowest, Highest | `586F`, absolute oil pressure, less `4201`, the air pressure | signed word in hPa; word × 0.0390625 hPa |
+| pressure, Lowest, Highest | `586F`, absolute oil pressure, less `4201`, the air pressure | signed word in hPa; word × 0.0390625 hPa |
 | Engine oil | the engine's oil sensor, `4425` or on the early N55 `4408`; iDrive's value while it does not answer | signed word ÷ 10 °C |
 | Engine speed | iDrive | |
 
@@ -45,16 +45,27 @@ between 2.8 and 5.4 bar with it running. So the value is absolute.
 
 **Save logs** in the Manager collects the values every ten seconds.
 
+## Styles
+
+| M Gauges | M Bars | Classic |
+|---|---|---|
+| ![M Gauges](../../docs/images/oil-pressure.png) | ![M Bars](../../docs/images/oil-pressure-bars.png) | ![Classic](../../docs/images/oil-pressure-classic.png) |
+
+The red mark of the M styles stands at the lowest value. The scale ends at 8 bar or 120 psi, which is no limit of the engine.
+Beside iDrive's split screen the M styles keep the three pressures.
+
 ## Build and check
 
 From the repository root with the usual QNX toolchain, framework libraries and Pillow installed, run
 
 ```sh
-python -B apps/oil-pressure/build.py
-python -B apps/oil-pressure/classic/test_panel.py
+for style in gauges bars classic; do
+    python -B apps/oil-pressure/build.py --style "$style"
+    python -B apps/oil-pressure/"$style"/test_panel.py
+done
 node apps/oil-pressure/installer/stage.js
 node tools/test/sport_package.js oil-pressure
 npm test
 ```
 
-`tools/test/run_host_tests.sh` runs the tests of the readings, the page and its words.
+`tools/test/run_host_tests.sh` runs the tests of the readings, the page and its styles.

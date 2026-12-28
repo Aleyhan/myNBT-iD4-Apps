@@ -4,7 +4,11 @@ const { sportIdentity } = require('#nbt/sport-identity');
 const paths = require('./paths');
 
 const page = ['<pluginApps>', 'text="Oil pressure"', '</pluginApps>'];
+const panel = ['<imageIdModel id="200" imageId="55000"', '<image id="300" model="200">'];
+const shared = [[55000, 55007], [55010, 55025], [55030, 55077], [55080, 55095], [55100, 55115]];
 const styles = {
+  gauges: { marks: [...panel, '<imageIdModel id="204" imageId="55120"'], ranges: [...shared, [55120, 55233]] },
+  bars: { marks: [...panel, '<imageIdModel id="204" imageId="55200"'], ranges: [...shared, [55200, 55313]] },
   classic: { marks: ['<hmiState id="10"', '<imageIdModel id="32" imageId="55001"', '<image id="131" model="31">'],
     ranges: [[55000, 55065]] },
 };

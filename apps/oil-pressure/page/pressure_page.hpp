@@ -2,8 +2,9 @@
 // the engine oil pressure and its extremes since the page was opened; the page only reads
 #ifndef APPS_OIL_PRESSURE_PAGE_PRESSURE_PAGE_HPP
 #define APPS_OIL_PRESSURE_PAGE_PRESSURE_PAGE_HPP
-#include "apps/oil-pressure/classic/classic.hpp"
 #include "apps/oil-pressure/home.h"
+#include "apps/oil-pressure/oil/oil.hpp"
+#include "apps/oil-pressure/style.hpp"
 #include "platform/sport-page/sport-page.hpp"
 #include "platform/sport-page/styled_screen.hpp"
 
