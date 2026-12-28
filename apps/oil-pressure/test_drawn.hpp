@@ -46,7 +46,7 @@ struct Shown {
 
     // the cells for bar, a stroke and those for psi, of which one side is empty
     std::string pressure(unsigned i) const {
-        const unsigned model = 212 + 7 * i, base = i ? 55100 : 55080;
+        const unsigned model = 211 + 7 * i, base = i ? 55100 : 55080;
         return row(model, base, 4) + "|" + row(model + 4, base, 3);
     }
 
@@ -63,23 +63,23 @@ struct Shown {
 
 inline void testDrawn(unsigned levels) {
     const Shown empty((View()));
-    assert(empty.set.start == 200 && empty.set.count == 52 && !empty.set.words);
-    assert(empty.at(200) == 55000 && empty.at(201) == 55002 && empty.at(202) == 55004 && empty.at(203) == levels + 64);
+    assert(empty.set.start == 200 && empty.set.count == 51 && !empty.set.words);
+    assert(empty.at(200) == 55000 && empty.at(201) == 55002 && empty.at(202) == 55004);
     assert(empty.pressure(0) == "-|" && empty.pressure(1) == "-|" && empty.pressure(2) == "-|");
-    assert(!empty.lit(204, levels, 8) && empty.row(233, 55010, 3) == "-" && empty.row(242, 55010, 4) == "-");
+    assert(!empty.lit(203, levels, 8) && empty.row(232, 55010, 3) == "-" && empty.row(241, 55010, 4) == "-");
 
     const Shown bar(running());
     assert(bar.at(202) == 55004 && bar.pressure(0) == "3.6|");
     assert(bar.pressure(1) == "1.8|" && bar.pressure(2) == "10.4|");
-    // 3.64 and 1.82 bar of 8 on 48 blades
-    assert(bar.lit(204, levels, 8) == 22 && bar.at(203) == levels + 64 + 12);
-    assert(bar.row(233, 55010, 3) == "93" && bar.lit(236, 55030, 6) == 17);
-    assert(bar.row(242, 55010, 4) == "2500" && bar.lit(246, 55030, 6) == 13);
+    // 3.64 bar of 8 on 48 blades
+    assert(bar.lit(203, levels, 8) == 22);
+    assert(bar.row(232, 55010, 3) == "93" && bar.lit(235, 55030, 6) == 17);
+    assert(bar.row(241, 55010, 4) == "2500" && bar.lit(245, 55030, 6) == 13);
 
     const Shown psi(running(), true);
     assert(psi.at(200) == 55001 && psi.at(201) == 55003);
     assert(psi.pressure(0) == "|53" && psi.pressure(1) == "|26" && psi.pressure(2) == "|150");
-    assert(psi.lit(204, levels, 8) == 21 && psi.row(233, 55010, 3) == "199" && psi.lit(236, 55030, 6) == 17);
+    assert(psi.lit(203, levels, 8) == 21 && psi.row(232, 55010, 3) == "199" && psi.lit(235, 55030, 6) == 17);
 
     View v = running();
     v.state = View::off;
@@ -87,8 +87,8 @@ inline void testDrawn(unsigned levels) {
     v.celsius = known(-12);
     v.rpm = known(9000);
     const Shown off(v);
-    assert(off.at(202) == 55007 && off.pressure(0) == "0.0|" && !off.lit(204, levels, 8));
-    assert(off.row(233, 55010, 3) == "-12" && !off.lit(236, 55030, 6) && off.lit(246, 55030, 6) == 36);
+    assert(off.at(202) == 55007 && off.pressure(0) == "0.0|" && !off.lit(203, levels, 8));
+    assert(off.row(232, 55010, 3) == "-12" && !off.lit(235, 55030, 6) && off.lit(245, 55030, 6) == 36);
 }
 
 }

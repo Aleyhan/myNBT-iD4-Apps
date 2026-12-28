@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// M Gauges: a dial of the pressure with a pointer at its lowest value
+// M Gauges: a dial of the pressure
 #ifndef APPS_OIL_PRESSURE_GAUGES_GAUGES_HPP
 #define APPS_OIL_PRESSURE_GAUGES_GAUGES_HPP
 #include "apps/oil-pressure/oil/oil.hpp"

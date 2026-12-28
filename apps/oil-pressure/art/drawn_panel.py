@@ -37,18 +37,16 @@ class DrawnPanel(Panel):
         self.both(200, PANELS, 0, 0)
         self.place(201, COLUMNS, LEFT, 0)
         self.both(202, WORDS, *spot)
-        add_column(self, 233)
+        add_column(self, 232)
 
-    def level(self, base, shape, marks, spot, mark_spot):
+    def level(self, base, shape, spot):
         self.add(base, shape.states())
-        self.add(base + SECTORS * STATES, marks)
         for i in range(SECTORS):
             x, y = shape.box(i)[:2]
-            self.both(204 + i, base + STATES * i, spot[0] + x, spot[1] + y)
-        self.both(203, base + SECTORS * STATES, *mark_spot)  # over the lit blades
+            self.both(203 + i, base + STATES * i, spot[0] + x, spot[1] + y)
 
     def pressures(self, now, extremes, places):
         self.add(NOW, now.images())
         self.add(EXTREMES, extremes.images())
         for i, place in enumerate(places):
-            self.pressure(212 + 7 * i, EXTREMES if i else NOW, extremes if i else now, *place)
+            self.pressure(211 + 7 * i, EXTREMES if i else NOW, extremes if i else now, *place)

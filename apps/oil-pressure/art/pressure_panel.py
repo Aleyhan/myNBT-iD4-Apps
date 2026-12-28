@@ -22,27 +22,27 @@ def pressure(model, base, text=None, psi=False):
 class PressurePanel(Installed):
     def __init__(self, folder, levels):
         self.levels = levels
-        empty = self.scene([None] * 3) | empty_row(233, 55010, "000") | empty_row(242, 55010)
-        super().__init__(ROOT / "build/oil-pressure", "OilPressure", folder, empty, SHARED | {*range(levels, levels + 114)},
-                         set(empty) - {201, *range(233, 252)})
+        empty = self.scene([None] * 3) | empty_row(232, 55010, "000") | empty_row(241, 55010)
+        super().__init__(ROOT / "build/oil-pressure", "OilPressure", folder, empty, SHARED | {*range(levels, levels + 64)},
+                         set(empty) - {201, *range(232, 251)})
 
     # pressures: now, the lowest and the highest; lit: of the level, the oil and the engine speed
-    def scene(self, pressures, imperial=False, word=0, mark=0, lit=(0, 0, 0)):
-        shown = {200: 55000 + imperial, 201: 55002 + imperial, 202: 55004 + word, 203: self.levels + 64 + mark}
-        shown |= sectors(204, self.levels, 8, lit[0]) | sectors(236, 55030, 6, lit[1]) | sectors(246, 55030, 6, lit[2])
+    def scene(self, pressures, imperial=False, word=0, lit=(0, 0, 0)):
+        shown = {200: 55000 + imperial, 201: 55002 + imperial, 202: 55004 + word}
+        shown |= sectors(203, self.levels, 8, lit[0]) | sectors(235, 55030, 6, lit[1]) | sectors(245, 55030, 6, lit[2])
         for i, text in enumerate(pressures):
-            shown |= pressure(212 + 7 * i, 55100 if i else 55080, text, imperial)
+            shown |= pressure(211 + 7 * i, 55100 if i else 55080, text, imperial)
         return shown
 
     def verify(self, name):
         self.check_glyphs((55010, 55080, 55100))
-        for first, count in ((55000, 2), (55002, 2), (55004, 4), (self.levels + 64, 50)):
+        for first, count in ((55000, 2), (55002, 2), (55004, 4)):
             images = [self.images[first + i] for i in range(count)]
             assert len({image.size for image in images}) == 1 and len({image.tobytes() for image in images}) == count
-        self.preview(self.scene(["3.6", "1.8", "4.4"], mark=12, lit=(22, 17, 13)) | row(233, 55010, "93", "000") |
-                     row(242, 55010, "2500"), name)
-        self.preview(self.scene(["104", "36", "110"], True, mark=15, lit=(42, 17, 35)) | row(233, 55010, "199", "000") |
-                     row(242, 55010, "6850"), name + "-imperial")
-        self.preview(self.scene(["0.0", None, None], word=3) | row(233, 55010, "-5", "000") | row(242, 55010, "0"),
+        self.preview(self.scene(["3.6", "1.8", "4.4"], lit=(22, 17, 13)) | row(232, 55010, "93", "000") |
+                     row(241, 55010, "2500"), name)
+        self.preview(self.scene(["104", "36", "110"], True, lit=(42, 17, 35)) | row(232, 55010, "199", "000") |
+                     row(241, 55010, "6850"), name + "-imperial")
+        self.preview(self.scene(["0.0", None, None], word=3) | row(232, 55010, "-5", "000") | row(241, 55010, "0"),
                      name + "-off")
         print(len(self.images), "installed images verified")

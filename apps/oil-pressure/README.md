@@ -51,7 +51,7 @@ between 2.8 and 5.4 bar with it running. So the value is absolute.
 |---|---|---|
 | ![M Gauges](../../docs/images/oil-pressure.png) | ![M Bars](../../docs/images/oil-pressure-bars.png) | ![Classic](../../docs/images/oil-pressure-classic.png) |
 
-The red mark of the M styles stands at the lowest value. The scale ends at 8 bar or 120 psi, which is no limit of the engine.
+The scale ends at 8 bar or 120 psi, which is no limit of the engine.
 Beside iDrive's split screen the M styles keep the three pressures.
 
 ## Build and check
