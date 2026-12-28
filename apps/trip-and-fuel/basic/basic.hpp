@@ -53,11 +53,15 @@ struct Models : sport_page::ImageSet<32, 82> {
 
     Models(const Values& v, const SportData& data, const units::Choice& u) {
         captions(u);
+        if (v.size.chosen()) {
+            at(80) = 57033;
+            at(82) = 57034;
+        }
         now(v, data, u);
         number(38, 55001, 2, volume(v.tank.value, u), v.tank.stamp);
         at(40) = v.reserve.stamp && v.reserve.value ? 55096 : 55095;
         number(41, 55001, 4, u.miles ? miles(v.range.value) : v.range.value, v.range.stamp);
-        const unsigned tank = level(v.tank.value, 80, 40);
+        const unsigned tank = level(v.tank.value, v.size.full(), 40);
         at(45) = 55097 + tank;
         at(70) = 56042 + tank;
         const int mean = economy(v.consumption10.value, v.consumption10.unit, consumption_unit(u));

@@ -60,10 +60,11 @@ def markers():
         yield flat(DIAL.reduced(image))
 
 
-def fuel_labels():
-    for name, capacity in zip(ECONOMY, ("80 L", "17.6 GAL UK", "21.1 GAL US", "80 L")):
+# chosen: the bar ends at the size of the car's tank, so no other size is named
+def fuel_labels(chosen):
+    for name, capacity in zip(ECONOMY, (" 80 L", " 17.6 GAL UK", " 21.1 GAL US", " 80 L")):
         image = Image.new("RGBA", (160, 150))
-        caption(image, "TANK "+capacity, 4, 20, 18)
+        caption(image, "TANK" if chosen else "TANK" + capacity, 4, 20, 18)
         caption(image, name, 4, 146, 16)
         yield flat(image)
 

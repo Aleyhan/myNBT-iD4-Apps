@@ -53,8 +53,8 @@ struct Models : Readings {
         at(31) = 55000;
         at(32) = 55001 + u.fahrenheit;
         left(33, 55130, 4, distance_units(v.range.value, u.miles), v.range.stamp, 55142 + 4*u.miles);
-        tank(v.tank, u, 38, 55150, 55356, 42, 55010);
-        at(40) = 55162 + (gallons(u) ? u.consumption : 0);
+        tank(v, u, 38, 55150, 55356, 42, 55010);
+        at(40) = v.size.chosen() ? 55368 : 55162 + (gallons(u) ? int(u.consumption) : 0);
         at(41) = 55165 + (v.reserve.stamp && v.reserve.value);
         now(v, data, u);
         averages(v, u);

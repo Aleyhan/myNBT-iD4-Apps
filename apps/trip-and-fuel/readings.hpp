@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// tank scale and warning thresholds in the car's metric units
+// the tank bar and warning thresholds in the car's metric units
 #ifndef APPS_TRIP_AND_FUEL_READINGS_HPP
 #define APPS_TRIP_AND_FUEL_READINGS_HPP
 #include "apps/trip-and-fuel/page/page.hpp"
@@ -16,11 +16,12 @@ struct Readings : sport_page::ImageSet<31, 87> {
         for (unsigned i = 0; i < sectors; ++i) at(model+i) = sport_page::dial::image(base, i, lit);
     }
 
-    void tank(const Value& litres, const units::Choice& u, unsigned model, unsigned normal, unsigned red,
+    void tank(const Values& v, const units::Choice& u, unsigned model, unsigned normal, unsigned red,
               unsigned first, unsigned base) {
+        const Value& litres = v.tank;
         const bool low = litres.stamp && litres.value <= 10;
         number(model, low ? red : normal, 2, volume(litres.value, u), litres.stamp);
-        const unsigned lit = level(litres.stamp ? litres.value : 0, 80, 6*sport_page::dial::blades);
+        const unsigned lit = level(litres.stamp ? litres.value : 0, v.size.full(), 6*sport_page::dial::blades);
         blades(first, base, 6, lit);
     }
 };

@@ -48,8 +48,8 @@ struct Models : Readings {
         at(31) = 55000 + u.miles;
         at(32) = 55002 + u.fahrenheit;
         now(v, data, u);
-        tank(v.tank, u, 63, 55221, 55299, 41, 55068);
-        at(49) = 55173 + u.consumption;
+        tank(v, u, 63, 55221, 55299, 41, 55068);
+        at(49) = (v.size.chosen() ? 55311 : 55173) + u.consumption;
         at(50) = 55177 + (v.reserve.stamp && v.reserve.value);
         number(58, 55201, 4, u.miles ? miles(v.range.value) : v.range.value, v.range.stamp, 62);
         if (u.miles) at(62) += 4;

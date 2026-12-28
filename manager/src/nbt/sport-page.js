@@ -20,8 +20,9 @@ const PROOFS = ['proven', 'displayed', 'active'].flatMap(name => [name, name + '
 // prefix names the app's files in /fs/ram3
 // channels: the app reads a channels file written from the chosen control unit tables
 // programs: further programs of the app -> the strings each must contain
+// choices: further settings of the app, each a module with FILE, FIELD, prepare and parse like tank-setting.js
 function sportPaths(name, prefix, options = {}) {
-  const { settings = [], obsolete = [], reader = true, channels = false, programs = {} } = options;
+  const { settings = [], obsolete = [], reader = true, channels = false, programs = {}, choices = [] } = options;
   const helpers = Object.keys(programs);
   if (reader) helpers.unshift(READER);
   const page = pagePaths(name, prefix, { programs: helpers, settings });
@@ -33,12 +34,17 @@ function sportPaths(name, prefix, options = {}) {
   }
   page.WRITABLE.push(UNITS, STYLE);
   page.MANAGED.push(UNITS, UNITS + '.tmp', STYLE, STYLE + '.tmp');
+  for (const { FILE } of choices) {
+    page.WRITABLE.push(FILE);
+    page.MANAGED.push(FILE, FILE + '.tmp');
+  }
   page.OBSOLETE.push(...obsolete);
   page.MANAGED.push(...page.OBSOLETE);
   page.FLAGS.push('proven', 'active', 'displayed');
   page.MANAGED.push(...PROOFS);
   const PAYLOAD = [...page.FILES.filter(file => file !== page.MANIFEST), ...helpers, LOGGER, ...settings, page.MANIFEST];
-  return { ...page, PAYLOAD, PROOFS, PREFIX: prefix, READER: reader ? READER : null, PROGRAMS: programs };
+  return { ...page, PAYLOAD, PROOFS, PREFIX: prefix, READER: reader ? READER : null, PROGRAMS: programs,
+    CHOICES: choices };
 }
 
 // validateIdentity refuses files of another app under this app's names and tells which look they are; words: those of
@@ -82,7 +88,7 @@ function sportRemote(paths, validatePayload, channels = null) {
   const commands = pageCommands(paths);
   const clearActive = "rm -f '" + paths.managedPath('active') + "'";
   commands.delete(clearActive);
-  const settings = channels ? [CHANNELS, TABLES, UNITS, STYLE] : [UNITS, STYLE];
+  const settings = [...(channels ? [CHANNELS, TABLES] : []), UNITS, STYLE, ...paths.CHOICES.map(({ FILE }) => FILE)];
   for (const path of settings.map(paths.managedPath)) {
     for (const verb of ['cat', 'test -L', 'test -f']) commands.add(verb + " '" + path + "'");
   }
@@ -107,7 +113,8 @@ function sportRemote(paths, validatePayload, channels = null) {
     }
 
     prepareSettings(settings) {
-      return { ...channels?.prepareFiles(settings), units: prepareUnits(settings), style: prepareStyle(settings) };
+      return { ...channels?.prepareFiles(settings), units: prepareUnits(settings), style: prepareStyle(settings),
+        choices: paths.CHOICES.map(({ FILE, prepare }) => [FILE, prepare(settings)]) };
     }
 
     // no channels file keeps the reader's and the page's built-in table; no units choice keeps the NBT's own
@@ -115,6 +122,10 @@ function sportRemote(paths, validatePayload, channels = null) {
       if (prepared?.units) await this.write(UNITS, prepared.units);
       if (prepared?.style) await this.write(STYLE, prepared.style);
       else await this.remove(STYLE);
+      for (const [name, data] of prepared?.choices ?? []) {
+        if (data) await this.write(name, data);
+        else if (data === null) await this.remove(name);
+      }
       if (!channels) return;
       // different tables can give identical channels, even when a reinstall stops between the two writes
       await this.remove(TABLES);
@@ -126,6 +137,12 @@ function sportRemote(paths, validatePayload, channels = null) {
     // what OPTION > Settings > Units or the last install left on the NBT
     async readUnits() {
       return parseUnits(await this.readSetting(UNITS));
+    }
+
+    async readChoices() {
+      const chosen = {};
+      for (const { FILE, FIELD, parse } of paths.CHOICES) chosen[FIELD.key] = parse(await this.readSetting(FILE));
+      return chosen;
     }
 
     async readStyle() {

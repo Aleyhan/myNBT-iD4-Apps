@@ -115,6 +115,10 @@ for t in page/test_trip_host page/test_distance_host page/test_window_host \
     echo "$t"
     run trip_test
 done
+for style in BASIC GAUGES BARS CLASSIC; do
+    g++ -std=c++03 $F -DSTYLE_$style "$TRIP/page/test_tank_host.cpp" -o trip_tank
+    run trip_tank
+done
 for t in page/test_force_host basic/test_basic_host gauges/test_gauges_host classic/test_classic_host; do
     g++ -std=c++11 $F -pthread "$ROOT/apps/g-force/$t.cpp" -o force_test
     echo "$t"

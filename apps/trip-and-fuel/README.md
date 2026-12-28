@@ -62,7 +62,8 @@ FFFD, FFFE and FFFF count as missing. The program leaves `T1 <monotonic_ms> <km>
 The page accepts only a record written since the visit began and then adds the kilometres the odometer gains.
 Without an answer the distance stays a dash. The result or the reason goes to `/fs/ram3/trip-and-fuel-reader.log`.
 
-The tank bar has a fixed 0 to 80 L scale, because the tank capacity is unknown.
+iDrive does not tell the size of the tank. Choose it under **Fuel tank** in Apps Manager, and the bar is full at that size,
+with quarters as its scale. Without a choice the bar ends at 80 L.
 Basic marks the first five segments in red. In M Gauges and M Bars the fuel number turns red, in Classic orange, at 10 L
 or less, even when the display uses gallons.
 The reserve flag adds **RESERVE** next to the level, except in Classic.

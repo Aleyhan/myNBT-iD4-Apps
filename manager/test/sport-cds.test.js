@@ -9,6 +9,7 @@ const { discoverApps } = require('#main/apps');
 const { checkPageUpdate } = require('#nbt/page-update');
 const { sportRemote } = require('#nbt/sport-page');
 const { FIELD } = require('#nbt/units-setting');
+const tank = require('#nbt/tank-setting');
 const { demoApp } = require('#tools/demo/head-unit');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 
@@ -36,13 +37,14 @@ test('an app that shows nothing in metric or imperial units asks for no settings
 
 for (const id of ids) {
   const app = apps.get(id);
-  test(id + ' offers only Units in the Manager and demo', () => {
+  test(id + ' offers no control unit tables in the Manager and demo', () => {
     for (const entry of [app, demoApp(app)]) {
-      assert.deepEqual(entry.settingsFields, [FIELD]);
+      assert.deepEqual(entry.settingsFields, id === 'trip-and-fuel' ? [tank.FIELD, FIELD] : [FIELD]);
       assert.equal(entry.fromProfile, undefined);
     }
   });
 
+  const kept = { ...(id === 'trip-and-fuel' && { tank: '' }), units: 'imperial' };
   test(id + ' removes diagnostic files on update and uninstall and keeps the units on update', async t => {
     const root = await fs.mkdtemp(join(tmpdir(), 'sport-cds-'));
     t.after(() => fs.rm(root, { force: true, recursive: true }));
@@ -68,11 +70,11 @@ for (const id of ids) {
     }
     await seed();
     assert.deepEqual(await checkPageUpdate(remote, { files }), { current: false });
-    assert.deepEqual((await app.status(remote, quiet)).dids, { units: 'imperial' });
+    assert.deepEqual((await app.status(remote, quiet)).dids, kept);
     await app.install(remote, new Map(), files, quiet, quiet, { style: 'basic' });
     assert.deepEqual(await checkPageUpdate(remote, { files }), { current: true });
     assert.deepEqual((await fs.readdir(folder)).sort(), [...PAYLOAD, 'armed', 'units', 'style'].sort());
-    assert.deepEqual((await app.status(remote, quiet)).dids, { units: 'imperial' });
+    assert.deepEqual((await app.status(remote, quiet)).dids, kept);
     await seed();
     await app.uninstall(remote, quiet);
     await assert.rejects(fs.stat(folder), { code: 'ENOENT' });

@@ -31,11 +31,12 @@ struct Models : sport_page::ClassicSet<31, 50, 26> {
         word(rate_name, "Consumption");
     }
 
-    void tank(const Value& litres, const units::Choice& u) {
+    void tank(const Value& litres, const Tank& size, const units::Choice& u) {
         const bool low = litres.stamp && litres.value <= 10;
         const int step = gallons(u) ? 5 : 20, shown = volume(litres.value, u);
-        gauge(41, 55001, level(shown, step * 4, steps), litres.stamp != 0);
-        scale(fuel_scale, step);
+        const int full = size.chosen() ? volume(size.litres, u) : step * 4;
+        gauge(41, 55001, level(shown, full, steps), litres.stamp != 0);
+        for (int i = 0; i < 5; ++i) whole(fuel_scale + i, (full * i + 2) / 4, true);
         whole(fuel_value, shown, litres.stamp != 0);
         whole(low_fuel, shown, true);
         word(low ? fuel_value : low_fuel, "");
@@ -47,7 +48,7 @@ struct Models : sport_page::ClassicSet<31, 50, 26> {
         at(31) = at(32) = 55000;
         at(49) = at(50) = 63533;
         now(v, data, u);
-        tank(v.tank, u);
+        tank(v.tank, v.size, u);
         word(names, "Range");
         word(names + 1, "Average");
         word(names + 2, "Trip");

@@ -3,6 +3,7 @@
 #ifndef APPS_TRIP_AND_FUEL_PAGE_VALUES_HPP
 #define APPS_TRIP_AND_FUEL_PAGE_VALUES_HPP
 #include "apps/trip-and-fuel/page/distance.hpp"
+#include "apps/trip-and-fuel/page/tank.hpp"
 #include "platform/sport-page/value.hpp"
 
 namespace trip {
@@ -81,6 +82,7 @@ enum Route { consumption, fuel, average, speed, odometer, outside, battery, cabi
 struct Values {
     Counter counter;
     Distance distance;
+    Tank size;
     Value range, tank, reserve, consumption10, kmh10, exterior10, percent, interior10;
 
     void deliver(unsigned route, const char* text, uint64_t ms) {

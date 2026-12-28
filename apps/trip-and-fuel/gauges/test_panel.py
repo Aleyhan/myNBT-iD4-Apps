@@ -105,7 +105,7 @@ def main():
         assert db.testzip() is None
         images = {int(Path(n).stem): Image.open(io.BytesIO(db.read(n))) for n in db.namelist()}
         assert len(images) == len(db.namelist()) and all(im.mode == "RGBA" for im in images.values())
-    assert set(images) == set(range(55000, 55311))
+    assert set(images) == set(range(55000, 55315))
     nodes = check_layout(images)
     check_scales(nodes, images)
     check_units(images)

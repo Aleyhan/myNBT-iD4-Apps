@@ -24,11 +24,11 @@ const library = (imports = ['app_export', 'core_export']) => Buffer.concat([elf(
 
 const artwork = {
   basic: { model: 36, image: 55094,
-    ranges: [[55000, 55998], [56000, 56082], [57000, 57032]] },
+    ranges: [[55000, 55998], [56000, 56082], [57000, 57034]] },
   gauges: { model: 33, image: 55004,
-    ranges: [[55000, 55310]] },
+    ranges: [[55000, 55314]] },
   bars: { model: 33, image: 55140,
-    ranges: [[55000, 55002], [55010, 55057], [55060, 55123], [55130, 55166], [55170, 55367]] },
+    ranges: [[55000, 55002], [55010, 55057], [55060, 55123], [55130, 55166], [55170, 55368]] },
   classic: { model: 33, image: 55001,
     ranges: [[55000, 55065]] },
 };
@@ -63,7 +63,7 @@ async function setup(t, expected = 'basic') {
   const { providers, files, style } = await app.loadPayload(target, true);
   assert.equal(style, expected);
   const remote = app.remote(unit);
-  const install = () => app.install(remote, providers, files, quiet);
+  const install = settings => app.install(remote, providers, files, quiet, undefined, settings);
   return { root, directory: unit.path(DIRECTORY), unit, remote, install, files };
 }
 
@@ -129,4 +129,30 @@ test('logs are the app\'s own and paths match its RAM file names', async t => {
     assert.equal(await fs.readFile(join(root, path.split('/').pop()), 'utf8'), path);
   }
   await assert.rejects(remote.readLog(PERFORMANCE_LOG), /outside/);
+});
+
+test('the tank size is kept, changed, removed and never guessed', async t => {
+  const { directory, install, remote } = await setup(t);
+  const file = join(directory, 'tank');
+  const now = async () => (await app.status(remote, quiet)).dids;
+  const field = app.settingsFields.find(({ key }) => key === 'tank');
+  assert.deepEqual(app.settingsFields.map(({ key }) => key), ['tank', 'units']);
+  assert.equal(field.value, '');
+  await install({ dids: { tank: '57', units: 'metric' } });
+  assert.equal(await fs.readFile(file, 'utf8'), '57\n');
+  assert.deepEqual(await now(), { tank: '57', units: 'metric' });
+  // an update that says nothing of the settings leaves them
+  await install();
+  assert.equal((await now()).tank, '57');
+  await install({ dids: { tank: '70' } });
+  assert.equal((await now()).tank, '70');
+  await assert.rejects(install({ dids: { tank: '58' } }), /Unknown tank size: 58/);
+  assert.equal((await now()).tank, '70');
+  await install({ dids: { tank: '' } });
+  await assert.rejects(fs.stat(file), { code: 'ENOENT' });
+  assert.equal((await now()).tank, '');
+  await fs.writeFile(file, 'full\n');
+  assert.equal((await now()).tank, '');
+  await app.uninstall(remote, quiet);
+  await assert.rejects(fs.stat(directory), { code: 'ENOENT' });
 });

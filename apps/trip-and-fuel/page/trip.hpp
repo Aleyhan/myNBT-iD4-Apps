@@ -26,7 +26,10 @@ public:
         };
         return i < max_feeds ? feeds+i : 0;
     }
-    void enter() { values_ = trip::Values(); }
+    void enter() {
+        values_ = trip::Values();
+        values_.size.load(TRIP_TANK);
+    }
     void deliver(unsigned i, const char* text, uint64_t ms) { values_.deliver(i, text, ms); }
     void expire(uint64_t ms) {
         values_.expire(ms);

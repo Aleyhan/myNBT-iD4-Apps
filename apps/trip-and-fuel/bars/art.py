@@ -48,6 +48,14 @@ def tank():
         yield flat(image, 48)
 
 
+# for a tank whose size was chosen: the same in every unit
+def quarters():
+    image = Image.new("RGBA", (TANK.width, 116))
+    caption(image, "TANK", 8, 26, 20)
+    image.alpha_composite(TANK.numbers([(text, i/4) for i, text in enumerate(("0", "1/4", "1/2", "3/4", "1"))], 16), (0, 93))
+    yield flat(image, 48)
+
+
 def reserve():
     image = Image.new("RGBA", (112, 30))
     yield image.copy()

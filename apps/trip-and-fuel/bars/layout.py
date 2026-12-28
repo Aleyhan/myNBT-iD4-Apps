@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from art import LEVEL, NOW, RANGE, RATE, SIDE, TANK, TRIP
-from art import average_marks, backdrop, fraction_width, fractions, labels, rates, reserve, side, tank
+from art import average_marks, backdrop, fraction_width, fractions, labels, quarters, rates, reserve, side, tank
 from dial import BLADES
 from draw import WHITE
 from slanted import LIGHT, MARGIN, RED, cell, numerals
@@ -23,6 +23,7 @@ class Panel(SportPanel):
         self.add(55142, labels(("KM", "MI"), range(0, 4*cell(RANGE), cell(RANGE)), 28))
         self.add(55150, numerals(LEVEL))
         self.add(55162, tank())
+        self.add(55368, quarters())
         self.add(55165, reserve())
         self.add(55170, numerals(NOW))
         self.add(55182, fractions(NOW))

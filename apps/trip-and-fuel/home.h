@@ -4,5 +4,6 @@
 #define APPS_TRIP_AND_FUEL_HOME_H
 #define TRIP_HOME "/var/opt/hmi/data/rw/Plugins/TripAndFuel"
 #define TRIP_CHANNELS TRIP_HOME "/channels"
+#define TRIP_TANK TRIP_HOME "/tank"
 #define TRIP_PROGRAM TRIP_HOME "/nbt_trip"
 #endif

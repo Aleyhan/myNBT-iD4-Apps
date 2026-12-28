@@ -49,6 +49,11 @@ def flow_scales(width):
         yield marks([(g*gallon/20, str(g)) for g in range(int(20/gallon) + 1)], width)
 
 
+# for a tank whose size was chosen: the same in every unit
+def quarters(width):
+    yield even(["0", "1/4", "1/2", "3/4", "1"], width)
+
+
 def tank_scales(width):
     yield even(["0", "20", "40", "60", "80 L"], width)
     for gallon in GALLON:
@@ -63,6 +68,8 @@ def add(panel):
     panel.add(57016, economy_scales(644))
     panel.add(57020, tank_scales(683))
     panel.add(57023, tank_scales(644))
+    panel.add(57033, quarters(683))
+    panel.add(57034, quarters(644))
     panel.add(57029, flow_scales(683))
     panel.add(57031, flow_scales(644))
     for model, image, x, baseline in ((72, 57000, 150, 187), (73, 57002, 676, 187), (74, 57004, 105, 346),
