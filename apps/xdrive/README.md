@@ -39,6 +39,9 @@ each question once. One failed check or missing answer means that nothing is sen
 | Every measurement at most 2 seconds old, speed read last | yes | yes |
 | Less than 5 seconds since the program was started | yes | yes |
 
+P is what the gearbox shows on its display. The lever has to rest, and its P button may not be pressed or faulty. The lever
+of an X6M has no P button. Its gearbox reports `03` there, a value its table does not name, and the page accepts that.
+
 Leaving the page, closing the wait, a fault of the page or a road speed above zero cancels a change that has not left
 yet; one that has left cannot be called back. Unless DSC refuses it, the program then waits 0.7 seconds and reads DSC
 and the transfer case once. If the result is uncertain, the page shows **Change not confirmed.** until fresh readings

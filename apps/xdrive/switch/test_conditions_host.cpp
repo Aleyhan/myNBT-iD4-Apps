@@ -63,11 +63,13 @@ static void obstacles() {
         f.speed = Answer();
         is("speed-unknown", on, f);
         f = base;
-        f.park.uds[4] = 4;
-        is("not-in-park", on, f);
-        f.park.uds[4] = 1;
-        f.park.uds[8] = 1;
-        is("selector-unknown", on, f);
+        f.park.uds[8] = 3;
+        is(NULL, on, f);
+        for (unsigned i = 3; i < 9; ++i) {
+            f.park.uds[i] ^= 2;
+            is(i == 4 ? "not-in-park" : "selector-unknown", on, f);
+            f.park.uds[i] ^= 2;
+        }
         f = base;
         f.rpm.uds[2] = f.rpm.uds[3] = 0;
         is("engine-off", on, f);
