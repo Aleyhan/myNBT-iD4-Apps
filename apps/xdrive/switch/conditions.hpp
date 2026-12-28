@@ -46,7 +46,10 @@ inline const char* driveFault(bool hybrid, const Findings& f) {
 inline const char* transferCaseFault(const Findings& f) {
     if (!f.request.ok(7) || !f.service.ok(5)) return "transfer-case-unknown";
     if (drive(1, f.request.byte(5)) != all_wheels) return "transfer-case-busy";
-    return f.service.byte(3) == 0x02 && !(f.service.byte(4) & 0xE0) ? NULL : "transfer-case-protected";
+    const bool sound = !(f.service.byte(4) & 0xE0);
+    // available, but limited for good: "Langzeitschutz aktiv"
+    if (f.service.byte(3) == 0x03 && sound) return "transfer-case-wear";
+    return f.service.byte(3) == 0x02 && sound ? NULL : "transfer-case-protected";
 }
 
 // null when the function may be set; "already" when there is nothing to change
