@@ -18,7 +18,7 @@ contextBridge.exposeInMainWorld('installer', {
   disconnect: () => invoke('disconnect'),
   restart: () => invoke('restart'),
   identify: () => invoke('identify'),
-  whileDriving: choice => invoke('while-driving', choice),
+  option: choice => invoke('option', choice),
   sshState: options => invoke('ssh-state', options),
   unlockSsh: options => invoke('ssh-unlock', options),
   restoreSsh: options => invoke('ssh-restore', options),

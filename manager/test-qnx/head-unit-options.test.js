@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the option that keeps apps usable while driving, against real QNX commands
+// the options for all pages, against real QNX commands
 const assert = require('node:assert/strict');
 const { after, before, test } = require('node:test');
-const { FILE } = require('#nbt/while-driving');
+const { OPTIONS } = require('#nbt/head-unit-options');
 const { openManager } = require('../tools/qnx/window');
 
+const ID = 'come-back';
+const FILE = OPTIONS[ID].file;
 let manager;
 before(async () => {
-  manager = await openManager('while-driving');
+  manager = await openManager('head-unit-options');
   await manager.shell("mkdir -p '/var/opt/hmi/data/rw'");
   await manager.connect();
 });
 after(() => manager?.stop());
 
-const saved = () => manager.call('while-driving', undefined);
-const save = on => manager.call('while-driving', { on });
+const saved = () => manager.call('option', { id: ID });
+const save = on => manager.call('option', { id: ID, on });
 
 test('turned on, kept over a restart and turned off', async () => {
   assert.equal(await saved(), false);

@@ -170,7 +170,7 @@ function renderConnection() {
   byId('connect').textContent = connected ? 'Disconnect' : 'Connect';
   byId('connect').classList.toggle('primary', !connected);
   byId('additional-options').hidden = !connected && !view.close && !view.forceClose;
-  window.whileDriving.show({ connected, busy, consent });
+  window.headUnitOptions.show({ connected, busy, consent });
   byId('ssh-restore').hidden = !view.close;
   byId('ssh-force-close').hidden = !view.forceClose;
 
@@ -520,7 +520,7 @@ function endSession() {
   states.clear();
   updates.clear();
   editedSettings.clear();
-  window.whileDriving.clear();
+  window.headUnitOptions.clear();
   connection.sessionEnded();
 }
 
@@ -589,7 +589,7 @@ async function login() {
     connected = true;
     connection.sessionStarted(options.host);
     if (appState()?.error) message(appState().error, 'error');
-    await window.whileDriving.read();
+    await window.headUnitOptions.read();
   } catch (error) {
     states.clear();
     updates.clear();
@@ -633,9 +633,9 @@ async function runDetect() {
 
 byId('detect').addEventListener('click', runDetect);
 
-byId('while-driving').addEventListener('change', async () => {
+window.headUnitOptions.onChange(async save => {
   busy = true;
-  const saved = window.whileDriving.save();
+  const saved = save();
   render();
   await saved;
   busy = false;

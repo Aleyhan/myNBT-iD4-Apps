@@ -75,6 +75,9 @@ the head unit and installs them over the ENET cable in a few clicks.
   Taiwan, where iDrive greys out added apps unless the car is parked. It works after a restart of the head unit, for the
   dashboards installed or updated with this version; newer versions of Android Auto and CarPlay do the same by themselves.
   Nobody has tried it with our dashboards in such a car yet. Follow the law where you drive.
+- **Reopen last page** (**Additional options**, off by default) opens the dashboard you had on the screen again when
+  iDrive starts and after the rear camera. A page you left yourself stays closed. It works after a restart of the head
+  unit, for the dashboards installed or updated with this version. Nobody has tried it in a car yet.
 
 <p align="center">
   <img src="docs/images/apps-manager.png" alt="The myNBT Apps Manager" width="820">

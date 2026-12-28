@@ -10,7 +10,7 @@
   <script defer src="explain.js"></script>
   <script defer src="disclaimer.js"></script>
   <script defer src="units.js"></script>
-  <script defer src="while-driving.js"></script>
+  <script defer src="head-unit-options.js"></script>
   <script defer src="detected-tables.js"></script>
   <script defer src="setting-state.js"></script>
   <script defer src="release-state.js"></script>
@@ -83,6 +83,10 @@
           <div class="option" id="while-driving-field" hidden>
             <label><input type="checkbox" id="while-driving" aria-describedby="while-driving-note"> <span class="label">Apps while driving<span class="hint" tabindex="0" aria-label="About Apps while driving" data-tip="Only for cars from Australia, Hong Kong and Taiwan, where iDrive locks added apps while driving. Not tested in a car yet."></span></span></label>
             <p id="while-driving-note" role="status"></p>
+          </div>
+          <div class="option" id="come-back-field" hidden>
+            <label><input type="checkbox" id="come-back" aria-describedby="come-back-note"> <span class="label">Reopen last page<span class="hint" tabindex="0" aria-label="About Reopen last page" data-tip="Opens your last page again when iDrive starts and after the rear camera. Not tested in a car yet."></span></span></label>
+            <p id="come-back-note" role="status"></p>
           </div>
           <button type="button" class="danger" id="ssh-restore" hidden data-tip="Closes SSH on the head unit and restores it to locked. Not the same as Disconnect, which only ends this app's connection.">Close SSH</button>
           <button type="button" class="danger" id="ssh-force-close" hidden data-tip="Forces SSH off to the standard locked state (debug off, port 22 refused) on a unit opened by another tool. You confirm in a separate window. There is no saved state to restore, so this cannot undo another tool's changes.">Close SSH</button>

@@ -26,7 +26,7 @@ const { checkAccess } = require('#nbt/access');
 const { sshState, unlockSsh, restoreSsh, forceCloseSsh } = require('#nbt/enet/index');
 const { validRecord } = require('#nbt/enet/state');
 const { scrub } = require('#nbt/phone/privacy');
-const { readWhileDriving, setWhileDriving } = require('#nbt/while-driving');
+const { OPTIONS, readOption, setOption } = require('#nbt/head-unit-options');
 
 // the same redaction the saved log uses, so an SSH error shown in the window never exposes a VIN the on-disk
 // log would strip
@@ -79,7 +79,7 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   forceClose = forceCloseSsh, confirmForceClose = askForceClose, builtInPassword = BUILT_IN_PASSWORD,
   downloads = releaseStore({ folder: join(userData, 'packages'), fetch: (url, options) => net.fetch(url, options) }),
   updates = null, quit = () => {}, journal = silent,
-  whileDriving = { read: readWhileDriving, set: setWhileDriving } }) {
+  options = { read: readOption, set: setOption } }) {
   const consent = consentStore(userData);
   const logs = journal.folder ?? join(userData, 'logs');
   const sshStateDir = join(userData, 'ssh-state');
@@ -294,13 +294,13 @@ function registerHandlers({ root, payload, userData, apps = discoverApps(root), 
   }, true);
 
   // without a choice it only reads
-  handle('installer:while-driving', async (choice, { log }) => {
+  handle('installer:option', async ({ id, on: choice }, { log }) => {
     const session = transport;
     if (!session) throw new InstallError('Connect to the head unit first.');
-    if (choice?.on === undefined) return whileDriving.read(session);
+    if (choice === undefined) return options.read(session, id);
     if (!await consent.read()) throw new InstallError('Accept the disclaimer first.');
-    const on = await lock(session, () => whileDriving.set(session, choice.on), log);
-    log(`Apps while driving: ${on ? 'on' : 'off'}. Restart the NBT to apply it.`);
+    const on = await lock(session, () => options.set(session, id, choice), log);
+    log(`${OPTIONS[id].name}: ${on ? 'on' : 'off'}. Restart the NBT to apply it.`);
     return on;
   }, true);
 
