@@ -6,7 +6,7 @@ from classic_page import LEFT, RIGHT, ClassicPage
 from cutaway import COOL, HOT, SLICES, STEPS, Cutaway
 
 ART = Path(__file__).resolve().parents[1] / "art"
-PICTURE, SPOT = 520, (500, 92)  # the width and the place of the filter
+PICTURE, SPOT = 400, (570, 116)  # the width and the place of the filter
 ROWS = 4
 NAMES, VALUES, UNITS, TIMES = 120, 416, 426, 484
 NAME, VALUE, UNIT, FIRE = 42, 46, 50, 54  # the first word of each kind, the last a value in orange
