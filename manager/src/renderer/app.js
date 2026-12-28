@@ -376,7 +376,6 @@ async function operate(operation, slot, version) {
     const args = { id: selected, operation, settings, version: version ?? releases.chosen(descriptor),
       slot: slot ?? slots.target(descriptor, appState()), style: styles.chosen(descriptor, appState()),
       language: languages.chosen(descriptor, appState()) };
-    if (operation === 'install') languages.attempt(descriptor, args.language);
     const result = await api.operate(args);
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
@@ -389,7 +388,6 @@ async function operate(operation, slot, version) {
       updates.delete(selected);
       editedSettings.delete(selected);
       styles.installed(descriptor);
-      languages.installed(descriptor);
       // the values just written are what the head unit has now
       updateState(descriptor, { ...(result ?? { installed: true, flags: { armed: true } }), ...settings,
         style: args.style, language: args.language });

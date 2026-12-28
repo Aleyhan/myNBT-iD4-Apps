@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the language an app is installed in; the first choice for an app that is not installed is the last one made
+// the language an app is installed in: the last one chosen, whichever app it was chosen for
 (function () {
   const byId = id => document.getElementById(id);
   const ENGLISH = 'en', LAST = 'language';
   let list = [];
-  // a choice stays until that language is on the head unit, also through Connect
-  const choices = new Map();
 
   function last() {
     const id = localStorage.getItem(LAST);
-    return list.some(language => language.id === id) ? id : ENGLISH;
+    return list.some(language => language.id === id) ? id : undefined;
   }
 
   // Android Auto and CarPlay bring their own languages
@@ -17,7 +15,7 @@
   const onUnit = state => state?.installed && !state.error ? state.language ?? ENGLISH : undefined;
 
   function chosen(app, state) {
-    return offered(app) ? choices.get(app.id) ?? onUnit(state) ?? last() : ENGLISH;
+    return offered(app) ? last() ?? onUnit(state) ?? ENGLISH : ENGLISH;
   }
 
   function differs(app, state) {
@@ -34,7 +32,6 @@
     select.value = chosen(app, state);
     select.disabled = busy;
     select.onchange = () => {
-      choices.set(app.id, select.value);
       localStorage.setItem(LAST, select.value);
       choose();
     };
@@ -46,8 +43,5 @@
     byId('language').replaceChildren(...list.map(({ id, name }) => new Option(name, id)));
   }
 
-  // an install that fails leaves no word about the language, so it is kept until one succeeds
-  const attempt = (app, id) => offered(app) && choices.set(app.id, id);
-
-  window.languages = { attempt, chosen, differs, fill, installed: app => choices.delete(app.id), show };
+  window.languages = { chosen, differs, fill, show };
 })();
