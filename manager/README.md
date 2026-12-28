@@ -207,7 +207,7 @@ You need [Node.js](https://nodejs.org) 24, git, curl and 7-Zip (`brew install no
 ```sh
 git clone https://github.com/Kammelleon/myNBT-iD4-Apps.git
 cd myNBT-iD4-Apps
-git checkout v1.3.3                         # the release whose files you install
+git checkout v<version>                     # the release whose files you install, newer than 1.3.3
 npm ci
 node node_modules/electron/install.js       # npm may skip Electron's download script; this fetches it
 sh manager/tools/payload_from_release.sh    # puts the release's head unit files into build/payload
@@ -290,9 +290,9 @@ npm run dist
 revision and checksums in `build/manager-bundles.json`. `npm run dist` repeats the checks before packaging.
 Rebuild after changing revisions or staged files. `npm start` runs the app from source.
 
-`npm run dist:linux` packages the same staged files for Linux, on Linux: an AppImage and a `.tar.gz` in
-`build/installer`. The apps themselves still need the QNX SDP, so copy `build/payload` and `build/manager-bundles.json`
-from the PC that built them, at the same revision.
+`npm run dist:linux` and `npm run dist:mac` package the same staged files, each on its own system. The apps themselves
+still need the QNX SDP, so the workflow [packages.yml](../.github/workflows/packages.yml) takes them from a published
+release: it runs when a release is published, builds both and adds them and their checksums to that release.
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
 

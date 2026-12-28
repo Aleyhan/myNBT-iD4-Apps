@@ -48,7 +48,9 @@ const openedFile = () => process.env.APPIMAGE ?? app.getPath('exe');
 function startLog(root) {
   const beside = replaced ? dirname(replaced) : process.env.PORTABLE_EXECUTABLE_DIR ??
     (app.isPackaged ? dirname(openedFile()) : join(root, 'build'));
-  const journal = sessionLog({ folders: [join(beside, 'mynbt/logs'), join(app.getPath('userData'), 'logs')] });
+  // a Mac app must not write into its own bundle, and next to it is mostly the shared Applications folder
+  const own = process.platform === 'darwin' && app.isPackaged ? [] : [join(beside, 'mynbt/logs')];
+  const journal = sessionLog({ folders: [...own, join(app.getPath('userData'), 'logs')] });
   const system = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }[process.platform] ?? process.platform;
   journal.write(`myNBT Apps Manager ${app.getVersion()}, ${system} ${os.release()} ${os.arch()}, started ${new Date().toISOString()}`);
   process.on('uncaughtExceptionMonitor', error => journal.failure('Unexpected error', error));

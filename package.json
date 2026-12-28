@@ -18,6 +18,7 @@
     "test:qnx": "node --test --test-concurrency=1 --test-force-exit \"manager/test-qnx/*.test.js\"",
     "dist": "node manager/tools/verify_payload.js && electron-builder --win portable",
     "dist:linux": "node manager/tools/verify_payload.js && electron-builder --linux",
+    "dist:mac": "node manager/tools/verify_payload.js && electron-builder --mac",
     "screens": "electron manager/tools/screens.js",
     "demo": "electron manager/tools/demo/main.js",
     "cards": "electron manager/tools/app_cards.js"
@@ -41,6 +42,14 @@
       "category": "Utility",
       "executableName": "mynbt-apps-manager",
       "artifactName": "myNBT-Apps-Manager-${version}-linux-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "icon": "manager/assets/icon-mac.png",
+      "category": "public.app-category.utilities",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "myNBT-Apps-Manager-${version}-macos-${arch}.${ext}"
     },
     "files": [
       "package.json",

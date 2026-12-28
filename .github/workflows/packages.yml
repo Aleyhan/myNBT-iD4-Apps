@@ -1,0 +1,79 @@
+# Builds the Apps Manager for macOS and Linux and adds the packages to a release that is already published.
+#
+# The apps inside need the QNX SDP, which cannot be public. They come from the Windows exe of the same release, checked
+# against its SHA256SUMS.txt, so nothing private is needed here. Runs by itself when a release is published, or by hand
+# for one newer than 1.3.3: older sources cannot build these packages.
+name: packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the release, such as 1.4.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: linux, runner: ubuntu-latest }
+          - { system: mac, runner: macos-latest }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.release.tag_name || format('v{0}', inputs.version) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: 7-Zip
+        run: command -v 7zz || command -v 7z || brew install sevenzip
+      - name: The apps of the release
+        run: |
+          npm ci
+          sh manager/tools/payload_from_release.sh "${TAG#v}"
+          node manager/tools/verify_payload.js "$(git rev-parse HEAD)"
+      - name: Build
+        run: npm run dist:${{ matrix.system }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.system }}
+          path: |
+            build/installer/*.AppImage
+            build/installer/*.tar.gz
+            build/installer/*.dmg
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || format('v{0}', inputs.version) }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Add to the release
+        run: |
+          gh release download "$TAG" --pattern SHA256SUMS.txt --dir sums
+          cd packages
+          # a second run replaces the lines of the first
+          grep -v -e '-linux-' -e '-macos-' ../sums/SHA256SUMS.txt > ../sums/all || true
+          sha256sum * >> ../sums/all
+          mv ../sums/all SHA256SUMS.txt
+          gh release upload "$TAG" * --clobber
