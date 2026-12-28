@@ -8,6 +8,7 @@
 #include "apps/fault-codes/page/permission.hpp"
 #include "apps/fault-codes/page/reader.hpp"
 #include "apps/fault-codes/page/zones.hpp"
+#include "platform/come-back/come-back.hpp"
 #include "platform/idrive/idrive_framework.hpp"
 #include "platform/idrive/notice.hpp"
 #include "platform/idrive/wakeup.hpp"
@@ -75,6 +76,7 @@ private:
     Task tick_, rescue_, proof_, registration_;
     page_runtime::Wakeup wakeup_, proof_clock_, registration_clock_;
     page_runtime::Notice notice_;
+    come_back::ComeBack come_back_;
     const uint64_t created_;
     Permission permission_;
     Reader reader_;

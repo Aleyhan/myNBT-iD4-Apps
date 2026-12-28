@@ -12,14 +12,12 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     : PluginApp(d, bmw::BasicString<char>(name), params, config),
       proof_(*this, &Page::prove), tick_(*this, &Page::tick), rescue_(*this, &Page::rescue),
       wakeup_(wake, this), proofClock_(proofDue, this), notice_(*this, note),
-      watch_(note, &page_runtime::now_ms),
-      install_(installed()),
+      come_back_(*this, 10, 20, note), watch_(note, &page_runtime::now_ms), install_(installed()),
       routes_(), routeCount_(builtins), unitRoute_(capacity), unitChoices_(), presses_(),
       unitMode_(units::automatic), car_(), units_(units::metric_units()), permission_(), didVisit_(), samples_(),
       focused_(false), shown_(false), pending_(false), closing_(false), started_(false), failed_(false),
-      hasImage_(false),
-      subscribed_(false), proofDone_(present(files.proven)), drawn_(present(files.displayed)), trial_(false),
-      imagePending_(false), visitPending_(false),
+      hasImage_(false), subscribed_(false), proofDone_(present(files.proven)), drawn_(present(files.displayed)),
+      trial_(false), imagePending_(false), visitPending_(false),
       screen_(screen), timing_(screen.timing()), readings_(screen.readings()), images_(), texts_(), sent_(),
       ticks_(), parts_(), pressesSeen_(0),
       seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0), guardTries_(0),
@@ -38,6 +36,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
     addHandler(21, flag);
     configurePresses();
     configureUnits();
+    come_back_.listen(proofDone_);
 }
 
 // Classic timestamps even post(0) with wall time. One spare slot can pass a
@@ -117,6 +116,7 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     p.reportFocus(enter, leave);
     if (queue) p.watch_.armed(0);
     pthread_mutex_unlock(&p.lock_);
+    if (!below) p.come_back_.focus(focused);
     if (queue) wake(&p, ticket);
     return ok;
 }
@@ -142,6 +142,7 @@ void Page::close() {
     pthread_mutex_unlock(&cds_lock_);
     proofClock_.close();
     notice_.close();
+    come_back_.close();
     wakeup_.close();
     watch_.close();
     stop();

@@ -13,17 +13,15 @@ namespace {
 #define BOOST_PROOF_MS 120000
 #endif
 const unsigned proof_delay_ms = BOOST_PROOF_MS;
-
 void say(const char* message) { page_runtime::log(message); }
 }
 
 Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& params, const bmw::Bundle& cfg)
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, cfg), tick_(*this), proof_(*this),
       torque_subscription_(*this), timer_(wakeTick, this), proof_timer_(wakeProof, this), notice_(*this, say),
-      watch_(say, &page_runtime::now_ms),
-      drawing_(page_runtime::display_paths), generation_(0), created_ms_(page_runtime::now_ms()),
-      visible_(false), pending_(false), closing_(false), refresh_(true),
-      torque_subscribed_(false), torque_rejected_(0), torque_asked_ms_(0), units_asked_ms_(0),
+      come_back_(*this, 10, 20, say), watch_(say, &page_runtime::now_ms), drawing_(page_runtime::display_paths),
+      generation_(0), created_ms_(page_runtime::now_ms()), visible_(false), pending_(false), closing_(false),
+      refresh_(true), torque_subscribed_(false), torque_rejected_(0), torque_asked_ms_(0), units_asked_ms_(0),
       period_ms_(page_values::normal_period_ms), shown_at_ms_(0), torque_events_(0), readings_(0), counts_(), shown_(),
       retries_(), reader_(), unit_choices_(), unit_mode_(units::automatic), car_(), units_(units::metric_units()) {
     page_runtime::words().load(page_runtime::guard_paths.directory);
@@ -33,6 +31,7 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
     bmw::FocusHandler handler = {this, focus};
     addHandler(10, 1, handler);
     configureUnits();
+    come_back_.listen(page_runtime::proven());
 }
 
 void Page::close() {
@@ -50,6 +49,7 @@ void Page::close() {
     timer_.close();
     proof_timer_.close();
     notice_.close();
+    come_back_.close();
     watch_.close();
     stop();
 }
@@ -58,6 +58,7 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     bool visible = false;
     if (!parcel.readBool(visible)) return false;
     static_cast<Page*>(object)->setVisible(visible);
+    static_cast<Page*>(object)->come_back_.focus(visible);
     return true;
 }
 

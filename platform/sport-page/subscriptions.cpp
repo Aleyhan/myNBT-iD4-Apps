@@ -43,6 +43,7 @@ void Page::subscribe() {
         cdsAddPropertyChangedEventHandler(name, spec.interval_ms, handler);
         watch_.returned();
     }
+    if (add) come_back_.subscribe();
     if (add) note("CDS subscribed");
     if (add) subscribed_ = true;
     pthread_mutex_unlock(&cds_lock_);

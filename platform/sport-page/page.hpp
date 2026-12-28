@@ -5,6 +5,7 @@
 #include "platform/sport-page/poll.hpp"
 #include "platform/sport-page/session.hpp"
 #include "platform/sport-page/diagnostics.hpp"
+#include "platform/come-back/come-back.hpp"
 #include "platform/idrive/idrive_framework.hpp"
 #include "platform/idrive/page_watch.hpp"
 #include "platform/idrive/wakeup.hpp"
@@ -107,6 +108,7 @@ private:
     Task proof_, tick_, rescue_;
     page_runtime::Wakeup wakeup_, proofClock_;
     page_runtime::Notice notice_;
+    come_back::ComeBack come_back_;
     page_runtime::PageWatch watch_;
     const Install install_;
     pthread_mutex_t lock_, cds_lock_;

@@ -8,6 +8,7 @@
 #include "platform/idrive/idrive_framework.hpp"
 #include "apps/boost-and-torque/page/torque_sample.hpp"
 #include "apps/boost-and-torque/page/display_guard.hpp"
+#include "platform/come-back/come-back.hpp"
 #include "platform/idrive/page_watch.hpp"
 #include "platform/idrive/wakeup.hpp"
 #include "platform/idrive/notice.hpp"
@@ -85,6 +86,7 @@ private:
     TorqueSubscription torque_subscription_;
     page_runtime::Wakeup timer_, proof_timer_;
     page_runtime::Notice notice_;
+    come_back::ComeBack come_back_;
     page_runtime::PageWatch watch_;
     page_runtime::DisplayGuard drawing_;
     unsigned generation_;

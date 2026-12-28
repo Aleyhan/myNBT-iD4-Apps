@@ -16,6 +16,8 @@ bool Page::elapsed(uint64_t delay_ms) const {
 
 void Page::schedule() {
     if (!proven()) notice_.start();
+    // only the overview comes back by itself
+    come_back_.listen(proven());
     if (!registration_clock_.arm(registration_delay_ms, registration_task))
         post(&registration_, registration_delay_ms);
     // a proven start leaves no attempt, so there is nothing to prove and no flash write is needed

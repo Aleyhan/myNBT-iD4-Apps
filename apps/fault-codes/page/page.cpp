@@ -10,12 +10,12 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
     : PluginApp(dispatcher, bmw::BasicString<char>(name), params, config),
       tick_(*this, &Page::tick), rescue_(*this, &Page::rescue), proof_(*this, &Page::prove),
       registration_(*this, &Page::subscribe), wakeup_(wake, this), proof_clock_(startupDue, this),
-      registration_clock_(startupDue, this), notice_(*this, log), created_(page_runtime::now_ms()),
-      permission_(created_), reader_(created_), asked_(), left_(0), focused_(0), last_focused_(0), timer_(0),
-      queued_(0), live_(0), proof_posts_(0), registration_posts_(0), proof_done_(false), closing_(false),
-      subscribed_(false), pending_(false), visit_(0), lists_(0), drawing_(false), again_(false), shown_(), overview_(),
-      place_(Overview::no_row), fault_(-1), read_line_(), clear_line_(), clear_id_(0), listed_(false), drawn_(),
-      texts_(), lit_() {
+      registration_clock_(startupDue, this), notice_(*this, log), come_back_(*this, home, 9000 + home, log),
+      created_(page_runtime::now_ms()), permission_(created_), reader_(created_), asked_(), left_(0), focused_(0),
+      last_focused_(0), timer_(0), queued_(0), live_(0), proof_posts_(0), registration_posts_(0), proof_done_(false),
+      closing_(false), subscribed_(false), pending_(false), visit_(0), lists_(0), drawing_(false), again_(false),
+      shown_(), overview_(), place_(Overview::no_row), fault_(-1), read_line_(), clear_line_(), clear_id_(0),
+      listed_(false), drawn_(), texts_(), lit_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
     page_runtime::words().load(guard_paths.directory);
@@ -63,6 +63,7 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     }
     const unsigned ticket = schedule ? ++page.timer_ : 0;
     pthread_mutex_unlock(&page.lock_);
+    if (route.id == home) page.come_back_.focus(focused);
     if (schedule) wake(&page, ticket);
     return true;
 }

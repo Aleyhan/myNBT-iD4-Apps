@@ -18,6 +18,7 @@ void Page::subscribe() {
             bmw::CdsDelegate handler = {&cds_routes_[i], receive};
             cdsAddPropertyChangedEventHandler(property, 200, handler);
         }
+        come_back_.subscribe();
         pthread_mutex_lock(&lock_);
         subscribed_ = true;
         pthread_mutex_unlock(&lock_);
@@ -84,6 +85,7 @@ void Page::close() {
     proof_clock_.close();
     wakeup_.close();
     notice_.close();
+    come_back_.close();
     // cds handlers stay registered until dispatch stops
     stop();
 }

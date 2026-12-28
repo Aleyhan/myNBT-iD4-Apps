@@ -47,6 +47,7 @@ void Page::subscribeTorque() {
         cdsAddPropertyChangedEventHandler(name, torque_interval_ms, handler);
         page_runtime::log("CDS engine.torque subscribed");
         subscribeUnits();
+        come_back_.subscribe();
         torque_subscribed_ = true;
     }
     pthread_mutex_unlock(&subscription_lock_);
