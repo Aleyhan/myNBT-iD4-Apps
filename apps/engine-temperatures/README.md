@@ -78,7 +78,7 @@ of 4566 has no offset, unlike its neighbours.
 The oil stays blank until the sensor answers, so the gauge does not jump from one value to the other. When it says
 nothing for four seconds, answers zero degrees or refuses, the page shows iDrive's value. The same happens fifteen seconds after
 the last answer. The oil sensor behind 4408 sits in the oil pan. Nobody has compared its value in a car yet.
-Performance and Tuning Health show iDrive's value, so they can differ from this page.
+Performance and Tuning Health follow the same rules.
 
 ## Data and verification
 
