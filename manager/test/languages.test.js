@@ -45,6 +45,13 @@ test('without a choice an installed app keeps its language and a new one is Engl
   assert.equal(open({ language: 'xx' }).chosen(FAULTS), 'en');
 });
 
+test('a repair after an error keeps the language the app was to get', () => {
+  const { chosen, differs } = open();
+  const failed = { error: 'Read-back mismatch', language: 'pl' };
+  assert.equal(chosen(FAULTS, failed), 'pl');
+  assert.equal(differs(FAULTS, failed), false);
+});
+
 test('an installed app in another language offers the change and says what is there', () => {
   const { choose, differs, note, show } = open();
   choose(BATTERY, undefined, 'en');

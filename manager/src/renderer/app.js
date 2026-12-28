@@ -371,11 +371,14 @@ async function operate(operation, slot, version) {
   byId('progress').hidden = true;
   render();
   const descriptor = apps.find(({ id }) => id === selected);
+  // what a repair after an error installs with
+  let kept = { dids: appState()?.dids, language: appState()?.language };
   try {
     const settings = operation === 'install' && descriptor?.settingsFields ? { dids: settingValues(descriptor) } : undefined;
     const args = { id: selected, operation, settings, version: version ?? releases.chosen(descriptor),
       slot: slot ?? slots.target(descriptor, appState()), style: styles.chosen(descriptor, appState()),
       language: languages.chosen(descriptor, appState()) };
+    if (operation === 'install') kept = { ...settings, language: args.language };
     const result = await api.operate(args);
     if (operation === 'check-update') {
       if (result.current) updates.delete(selected);
@@ -414,7 +417,7 @@ async function operate(operation, slot, version) {
     }
   } catch (error) {
     if ((operation === 'install' && ['copy', 'guard'].includes(progress)) || ['uninstall', 'select-slot', 'remove-slot', 'status'].includes(operation)) {
-      updateState(descriptor, { error: error.message });
+      updateState(descriptor, { ...kept, error: error.message });
     }
     // an app can refuse to go: what the head unit has now decides which buttons stay
     if (operation === 'uninstall') {

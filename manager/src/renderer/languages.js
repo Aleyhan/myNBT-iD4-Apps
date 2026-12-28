@@ -14,8 +14,9 @@
   const offered = app => list.length > 1 && !app.releases;
   const onUnit = state => state?.installed && !state.error ? state.language ?? ENGLISH : undefined;
 
+  // after an error the state still names the language the app had or was to get
   function chosen(app, state) {
-    return offered(app) ? last() ?? onUnit(state) ?? ENGLISH : ENGLISH;
+    return offered(app) ? last() ?? state?.language ?? ENGLISH : ENGLISH;
   }
 
   function differs(app, state) {
