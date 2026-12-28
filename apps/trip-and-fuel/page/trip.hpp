@@ -24,7 +24,7 @@ public:
             {"sensors.battery", 1000, 2000, true},
             {"sensors.temperatureInterior", 1000, 2000, true}
         };
-        return i < max_feeds ? feeds+i : 0;
+        return i < sizeof feeds / sizeof feeds[0] ? feeds+i : 0;
     }
     void enter() {
         values_ = trip::Values();

@@ -1,0 +1,14 @@
+{
+  "name": "Favorites",
+  "description": "Single-screen cockpit with thermal bars, fuel, engine health, cold start and 4-wheel RDC.",
+  "image": "docs/images/favorites.png",
+  "order": 16,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Community Contributor"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/favorites"
+}

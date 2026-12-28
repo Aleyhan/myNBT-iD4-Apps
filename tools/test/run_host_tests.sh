@@ -246,4 +246,6 @@ for kind in MHD FLAP; do
     run test_engine_control > operation.log 2>&1 || { cat operation.log; exit 1; }
     tail -1 operation.log
 done
+g++ -std=c++03 $F "$ROOT/apps/favorites/page/test_favorites_host.cpp" -o test_favorites_host
+run test_favorites_host
 echo "all host tests passed"
