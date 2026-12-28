@@ -71,7 +71,7 @@ the head unit and installs them over the ENET cable in a few clicks.
 - Finds new versions of **Android Auto and CarPlay** on their project's GitHub page, and downloads and installs the one
   you pick.
 - **Restart NBT** sends the same diagnostic reset as iDrive's own Reboot, never a shutdown.
-- **Keep apps usable while driving** (**Additional options**, off by default) is for cars from Australia, Hong Kong and
+- **Apps while driving** (**Additional options**, off by default) is for cars from Australia, Hong Kong and
   Taiwan, where iDrive greys out added apps unless the car is parked. It works after a restart of the head unit, for the
   dashboards installed or updated with this version; newer versions of Android Auto and CarPlay do the same by themselves.
   Nobody has tried it with our dashboards in such a car yet. Follow the law where you drive.

@@ -29,7 +29,7 @@
     } catch (error) {
       if (generation !== view.generation) return;
       view.on = null;
-      note.textContent = error.message + ' Connect again to see what is saved.';
+      note.textContent = error.message + ' Connect again.';
     }
   }
 
@@ -37,7 +37,7 @@
   view.save = () => {
     const { checked } = box;
     note.textContent = 'Saving…';
-    return ask({ on: checked }, 'Saved. Restart the NBT to apply it.');
+    return ask({ on: checked }, 'Saved. Update your apps, then restart the NBT.');
   };
 
   window.whileDriving = view;
