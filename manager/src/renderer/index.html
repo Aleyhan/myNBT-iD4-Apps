@@ -12,6 +12,7 @@
   <script defer src="units.js"></script>
   <script defer src="while-driving.js"></script>
   <script defer src="detected-tables.js"></script>
+  <script defer src="setting-state.js"></script>
   <script defer src="release-state.js"></script>
   <script defer src="app-order.js"></script>
   <script defer src="releases.js"></script>
@@ -80,8 +81,7 @@
         <details class="drawer" id="additional-options" hidden>
           <summary>Additional options</summary>
           <div class="option" id="while-driving-field" hidden>
-            <label><input type="checkbox" id="while-driving" aria-describedby="while-driving-help while-driving-note"> Keep apps usable while driving</label>
-            <p id="while-driving-help">For cars from Australia, Hong Kong and Taiwan, where iDrive greys out added apps unless the car is parked. Works after a restart of the NBT, for our dashboards installed or updated with this Manager. Not yet tried in such a car. Follow the law where you drive.</p>
+            <label><input type="checkbox" id="while-driving" aria-describedby="while-driving-note"> <span class="label">Keep apps usable while driving<span class="hint" tabindex="0" aria-label="About Keep apps usable while driving" data-tip="For Australia, Hong Kong and Taiwan, where iDrive locks added apps while driving. Update your apps first. Not tested in a car yet."></span></span></label>
             <p id="while-driving-note" role="status"></p>
           </div>
           <button type="button" class="danger" id="ssh-restore" hidden data-tip="Closes SSH on the head unit and restores it to locked. Not the same as Disconnect, which only ends this app's connection.">Close SSH</button>
@@ -150,14 +150,8 @@
       <img class="preview" id="app-image" alt="">
       <fieldset class="styles" id="styles" hidden>
         <legend>Style</legend>
-        <p id="style-note" role="status"></p>
         <div id="style-list"></div>
       </fieldset>
-      <div class="languages" id="languages" hidden>
-        <label for="language">Language on the NBT</label>
-        <select id="language" aria-describedby="language-note"></select>
-        <p id="language-note" role="status"></p>
-      </div>
 
       <section class="card" id="actions" aria-label="Install">
         <section class="releases" id="releases" aria-labelledby="releases-title" hidden>
@@ -185,13 +179,17 @@
             <div id="slot-list"></div>
           </fieldset>
         </section>
-        <div class="settings" id="settings" aria-labelledby="settings-title" hidden>
-          <h2 id="settings-title"></h2>
-          <div class="settings-fields" id="settings-fields"></div>
-          <p id="settings-note"></p>
-          <p class="detected" id="settings-detected" hidden><span></span> <button type="button" class="quiet">Use these values</button></p>
-          <button type="button" class="quiet" id="settings-reset">Reset to defaults</button>
-        </div>
+        <section class="settings" id="settings" aria-labelledby="settings-title" hidden>
+          <h2 id="settings-title">Settings</h2>
+          <div class="settings-table">
+            <div class="setting" id="languages" hidden>
+              <label for="language">Language<span class="hint" tabindex="0" aria-label="About Language" data-tip="Changes this app only, not iDrive."></span></label>
+              <select id="language"></select>
+              <span class="setting-state" id="language-state" role="status"></span>
+            </div>
+            <div id="settings-fields"></div>
+          </div>
+        </section>
         <div class="buttons">
           <button type="button" class="primary" data-operation="install" id="install">Install</button>
           <button type="button" class="primary" data-operation="check-update" id="update">Check for updates</button>

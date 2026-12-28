@@ -8,7 +8,7 @@ const { test } = require('node:test');
 const { discoverApps } = require('#main/apps');
 const { checkPageUpdate } = require('#nbt/page-update');
 const { sportRemote } = require('#nbt/sport-page');
-const { FIELD, NOTE } = require('#nbt/units-setting');
+const { FIELD } = require('#nbt/units-setting');
 const { demoApp } = require('#tools/demo/head-unit');
 const { FakeHeadUnit } = require('#tools/fake-head-unit');
 
@@ -29,7 +29,7 @@ test('the demo ignores a stale engine choice and saves the selected units', asyn
 test('an app that shows nothing in metric or imperial units asks for no settings', () => {
   for (const id of ['g-force', 'xdrive']) {
     for (const entry of [apps.get(id), demoApp(apps.get(id))]) {
-      for (const key of ['settingsFields', 'settingsTitle', 'settingsNote']) assert.equal(entry[key], undefined, id);
+      assert.equal(entry.settingsFields, undefined, id);
     }
   }
 });
@@ -38,9 +38,7 @@ for (const id of ids) {
   const app = apps.get(id);
   test(id + ' offers only Units in the Manager and demo', () => {
     for (const entry of [app, demoApp(app)]) {
-      assert.equal(entry.settingsTitle, 'Units');
       assert.deepEqual(entry.settingsFields, [FIELD]);
-      assert.equal(entry.settingsNote, NOTE);
       assert.equal(entry.fromProfile, undefined);
     }
   });

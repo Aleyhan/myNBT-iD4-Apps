@@ -38,10 +38,7 @@
       localStorage.setItem(LAST, select.value);
       choose();
     };
-    byId('language-note').textContent = differs(app, state) ?
-      'The NBT has ' + nameOf(onUnit(state)) + '. Press Change language to install the app in ' +
-        nameOf(select.value) + '.' :
-      'The words of this app on the NBT. To change them later, install the app again.';
+    byId('language-state').textContent = differs(app, state) ? 'On the NBT: ' + nameOf(onUnit(state)) : '';
   }
 
   function fill(languages = []) {

@@ -29,6 +29,9 @@ function suggestions(apps, profiles) {
   return result;
 }
 
+// the tip next to every choice of a control unit's table
+const TABLE_TIP = 'Filled in when you connect. Without it the values stay empty.';
+
 // what the user has to know when a detected unit leaves an app without its values
 function emptyNote({ name }, offered) {
   return offered ? '' : 'This version has no values for ' + name + ', so they stay n/a.';
@@ -59,4 +62,4 @@ function choices(app) {
   return list;
 }
 
-module.exports = { PROFILES: DATA.profiles, choices, emptyNote, listed, profilesFor, suggestions, tableLabel };
+module.exports = { PROFILES: DATA.profiles, TABLE_TIP, choices, emptyNote, listed, profilesFor, suggestions, tableLabel };

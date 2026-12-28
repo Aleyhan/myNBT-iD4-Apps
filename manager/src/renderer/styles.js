@@ -84,9 +84,6 @@
       input.disabled = busy;
       label.querySelector('.badge').hidden = input.value !== now?.id;
     }
-    byId('style-note').textContent = differs(app, state) ?
-      'The NBT has ' + now.name + '. Press Change style to install ' + style.name + ' in its place.' :
-      'To change it later, install the app again.';
   }
 
   window.styles = {

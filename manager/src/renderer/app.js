@@ -77,14 +77,17 @@ function render() {
   byId('restart').hidden = byId('download-logs').hidden = byId('detect').hidden = !connected;
   if (!connected) window.controlUnits.clear();
   for (const input of byId('settings-fields').querySelectorAll('select')) input.disabled = busy;
-  if (descriptor?.settingsFields) fillSettings(descriptor, chosenSettings(descriptor));
-  byId('settings-reset').disabled = busy;
+  if (descriptor?.settingsFields) {
+    fillSettings(descriptor, chosenSettings(descriptor));
+    showSettingStates(descriptor);
+  }
   byId('restart').disabled = byId('download-logs').disabled = byId('detect').disabled = busy;
   byId('app').hidden = !descriptor;
   if (descriptor) {
     const manual = isManual(descriptor, chosenSettings(descriptor));
     styles.show(descriptor, connected ? state : undefined, { busy, choose: chooseLook, manual });
     languages.show(descriptor, connected ? state : undefined, { busy, choose: chooseLook });
+    byId('settings').hidden = !descriptor.settingsFields && byId('languages').hidden;
   }
   byId('intro').hidden = Boolean(descriptor);
   if (!descriptor) return;
@@ -830,62 +833,69 @@ function settingValues(app) {
     Object.fromEntries(app.settingsFields.map(({ key, value }) => [key, value]));
 }
 
-function showSettings(app) {
-  const fields = byId('settings-fields');
-  byId('settings').hidden = !app.settingsFields;
-  fields.replaceChildren();
-  if (!app.settingsFields) return;
-  byId('settings-title').textContent = app.settingsTitle;
-  byId('settings-note').textContent = app.settingsNote;
-  const current = editedSettings.get(app.id) ?? savedSettings(app);
-  for (const field of app.settingsFields) {
-    const label = document.createElement('label');
-    const title = document.createElement('span');
-    title.className = 'label';
-    const hint = document.createElement('span');
-    hint.className = 'hint';
-    hint.tabIndex = 0;
-    hint.setAttribute('aria-label', 'About ' + field.label);
-    hint.dataset.tip = field.tip;
-    title.append(field.label, hint);
-    const input = document.createElement('select');
-    for (const option of field.options) input.append(new Option(option.label, option.value));
-    input.name = field.key;
-    input.value = current[field.key] ?? field.value;
-    input.addEventListener('change', () => {
-      editedSettings.set(app.id, settingValues(app));
-      showDetected(app);
-      // an answer of Check for updates was about the values from before
-      if (checked) message();
-      render();
-    });
-    label.append(title, input);
-    fields.append(label);
-  }
-  showDetected(app);
+// one row of the table: the name with a short tip, the choice, and what is known about it
+function settingRow(app, field, value) {
+  const row = document.createElement('div');
+  row.className = 'setting';
+  row.dataset.key = field.key;
+  const label = document.createElement('label');
+  const hint = document.createElement('span');
+  hint.className = 'hint';
+  hint.tabIndex = 0;
+  hint.setAttribute('aria-label', 'About ' + field.label);
+  hint.dataset.tip = field.tip;
+  label.append(field.label, hint);
+  const input = document.createElement('select');
+  for (const option of field.options) input.append(new Option(option.label, option.value));
+  input.name = field.key;
+  input.id = 'setting-' + field.key;
+  label.htmlFor = input.id;
+  input.value = value;
+  input.addEventListener('change', () => changeSettings(app, settingValues(app)));
+  const state = document.createElement('span');
+  state.className = 'setting-state';
+  state.setAttribute('role', 'status');
+  row.append(label, input, state);
+  return row;
 }
 
-// the values of the detected control unit, with a button to go back to them after another choice
-function showDetected(app) {
-  const note = byId('settings-detected');
+function changeSettings(app, values) {
+  editedSettings.set(app.id, values);
+  // an answer of Check for updates was about the values from before
+  if (checked) message();
+  render();
+}
+
+function showSettings(app) {
+  const current = app.settingsFields && chosenSettings(app);
+  byId('settings-fields').replaceChildren(...(app.settingsFields ?? []).map(field =>
+    settingRow(app, field, current[field.key] ?? field.value)));
+}
+
+function useDetectedButton(app, key, table, text) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'link';
+  button.textContent = text;
+  button.addEventListener('click', () => {
+    if (!busy) changeSettings(app, { ...settingValues(app), [key]: table });
+  });
+  return button;
+}
+
+// what the detection found or the head unit has, next to each choice
+function showSettingStates(app) {
   const suggestion = window.controlUnits.suggestions?.[app.id];
-  note.hidden = !suggestion;
-  if (!suggestion) return;
-  const used = Object.entries(suggestion.settings).every(([key, value]) => settingValues(app)[key] === value);
-  const tables = Object.values(suggestion.settings).filter(Boolean).join(' ');
-  note.querySelector('span').textContent = (used && tables ? 'Using the values of the detected ' : 'Detected ') +
-    suggestion.name + ' (table ' + suggestion.table + ')' +
-    (used && suggestion.replaced?.length ? ' instead of ' + suggestion.replaced.join(' and ') : '') +
-    (used || !tables ? '.' : ': ' + tables + '.') +
-    (suggestion.note ? ' ' + suggestion.note : '');
-  note.querySelector('button').hidden = used;
-  note.querySelector('button').onclick = () => {
-    if (busy) return;
-    editedSettings.set(app.id, { ...settingValues(app), ...suggestion.settings });
-    fillSettings(app, suggestion.settings);
-    showDetected(app);
-    render();
-  };
+  const chosen = settingValues(app), onUnit = connected ? states.get(app.id) : undefined;
+  for (const field of app.settingsFields) {
+    const { text, tone, use } = settingState(field, { chosen: chosen[field.key], suggestion,
+      saved: onUnit?.installed ? onUnit.dids?.[field.key] : undefined,
+      unit: window.controlUnits.units?.find(({ ecu }) => ecu === field.key) });
+    const cell = byId('settings-fields').querySelector('[data-key="' + field.key + '"] .setting-state');
+    // drawing the same words again would take the keyboard off the button
+    if (cell.textContent !== text) cell.replaceChildren(use ? useDetectedButton(app, field.key, use, text) : text);
+    cell.dataset.tone = tone ?? '';
+  }
 }
 
 // a table chosen by hand or left by an install gives way too: that of another control unit shows wrong values
@@ -898,22 +908,7 @@ document.addEventListener('control-units', () => {
     if (changed) editedSettings.set(id, values);
   }
   const app = apps.find(({ id }) => id === selected);
-  if (app?.settingsFields) {
-    fillSettings(app, editedSettings.get(app.id) ?? savedSettings(app));
-    showDetected(app);
-    render();
-  }
-});
-
-byId('settings-reset').addEventListener('click', () => {
-  const app = apps.find(({ id }) => id === selected);
-  if (!app?.settingsFields || busy) return;
-  // the defaults count as typed values, so the next install writes them
-  const defaults = defaultSettings(app);
-  editedSettings.set(app.id, defaults);
-  fillSettings(app, defaults);
-  showDetected(app);
-  render();
+  if (app?.settingsFields) render();
 });
 
 function engineLabel({ engine, controlUnit }) {

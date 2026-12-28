@@ -11,10 +11,8 @@ const FIELD = {
     { value: 'metric', label: 'Metric' },
     { value: 'imperial', label: 'Imperial' },
   ],
-  tip: 'What the app shows: the units set in iDrive, or always metric or imperial. ' +
-    'It can be changed later on the NBT under OPTION > Settings > Units.',
+  tip: 'Also on the NBT: OPTION > Settings > Units.',
 };
-const NOTE = 'Units can be changed later on the NBT under OPTION > Settings > Units.';
 
 // the window sends the fields as settings.dids; no choice keeps what the NBT has
 function prepareUnits(settings = {}) {
@@ -30,4 +28,4 @@ function parseUnits(text) {
   return MODES.includes(word) && /^[a-z]+\n?$/.test(text.toString('latin1')) ? word : 'automatic';
 }
 
-module.exports = { UNITS, FIELD, NOTE, prepareUnits, parseUnits };
+module.exports = { UNITS, FIELD, prepareUnits, parseUnits };

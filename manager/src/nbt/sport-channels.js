@@ -3,7 +3,7 @@
 const { InstallError } = require('./errors');
 // MANUAL is a choice without a table: it reads nothing, like Not selected, and is remembered
 const { GEARBOX, MANUAL } = require('./gearbox');
-const { PROFILES, emptyNote, listed, tableLabel } = require('./profiles');
+const { PROFILES, TABLE_TIP, emptyNote, listed, tableLabel } = require('./profiles');
 const VALUES = require('../../../platform/ecu-profiles/values.json').values;
 
 const CHANNELS = 'channels';
@@ -35,19 +35,16 @@ function sportChannels(values, builtin, { maxBytes = 2, needs } = {}) {
 
   const options = ecu => [
     { value: '', label: 'Not selected' },
-    ...(ecu === GEARBOX ? [{ value: MANUAL, label: 'Manual gearbox (no control unit)' }] : []),
+    ...(ecu === GEARBOX ? [{ value: MANUAL, label: 'Manual' }] : []),
     ...Object.entries(PROFILES).filter(([table, profile]) => profile.ecu === ecu &&
       (needs ? [needs] : values).some(name => addressOf(name) === ecu && line(name, table) !== '-'))
       .map(([table]) => ({ value: table, label: tableLabel(table) })),
   ];
 
   const settingsFields = units.map(ecu => ({
-    key: ecu, label: UNITS[ecu] + ' control unit table', value: defaults[ecu], options: options(ecu),
-    tip: 'The diagnostic table the values are read with. Detect control units chooses it for your car.' +
-      (ecu === GEARBOX ? ' Manual gearbox installs the page without a gearbox temperature.' : ''),
+    key: ecu, label: UNITS[ecu], value: defaults[ecu], options: options(ecu),
+    tip: ecu === GEARBOX ? 'Filled in when you connect. Manual gearbox? Pick Manual.' : TABLE_TIP,
   }));
-  const settingsTitle = 'Control unit tables';
-  const settingsNote = 'Detect control units picks them for your car. Without a table the engine values are not read.';
 
   // the window sends the fields as settings.dids
   function prepareFiles(settings = {}) {
@@ -125,7 +122,7 @@ function sportChannels(values, builtin, { maxBytes = 2, needs } = {}) {
     return result;
   }
 
-  return { settingsFields, settingsTitle, settingsNote, prepare, prepareFiles, fromProfile, match,
+  return { settingsFields, prepare, prepareFiles, fromProfile, match,
     manualChoices: false };
 }
 

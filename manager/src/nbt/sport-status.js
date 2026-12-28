@@ -6,7 +6,7 @@ const { check } = require('./page-install');
 const { removeLogs, saveLogs } = require('./page-logs');
 const { sportRemote } = require('./sport-page');
 const { chosenPayload, payloads, styleFolder } = require('./style-choice');
-const { FIELD, NOTE } = require('./units-setting');
+const { FIELD } = require('./units-setting');
 
 function sportStatus(paths, channels = null, units = true) {
   const { FLAGS, LIBRARY, MANAGED, MANIFEST, NAME, managedPath } = paths;
@@ -91,8 +91,6 @@ function sportDescriptor(paths, loadPayload, validatePayload, channels = null, {
     validatePayload,
     ...((channels || units) && {
       settingsFields: [...channels?.settingsFields ?? [], ...(units ? [FIELD] : [])],
-      settingsTitle: [channels?.settingsTitle, units && (channels ? 'units' : 'Units')].filter(Boolean).join(' and '),
-      settingsNote: [channels?.settingsNote, units && NOTE].filter(Boolean).join(' '),
     }),
     ...(channels && { fromProfile: channels.fromProfile, manualChoices: false }),
     install: (nbt, providers, files, log, progress, settings) => nbt.install(providers, files, log, progress, settings),

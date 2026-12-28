@@ -35,7 +35,7 @@ test('only the engine table and Units are shown, with every usable pressure pair
   assert.deepEqual(app.settingsFields.map(f => f.key), ['12', 'units']);
   assert.deepEqual(units, FIELD);
   assert.equal(choices(app), undefined);
-  assert.equal(field.label, 'Engine control unit table');
+  assert.equal(field.label, 'Engine');
   assert.equal(field.value, '');
   assert.deepEqual(field.options[0], { value: '', label: 'Not selected' });
   assert.ok(field.options.some(o => o.value === 'MEVD172' && o.label === 'N55, MEVD17.2 (MEVD172)'));
