@@ -40,6 +40,7 @@ public:
         const int degrees = value > 1e6 || value < -1e6 ? 100000 : int(value < 0 ? value - 0.5 : value + 0.5);
         const bool valid = fits && !nothing && degrees >= lowest_c && degrees <= highest_c;
         record(raw, degrees, stamp, valid);
+        others_ms_ = 0;
         sample_ = Sample();
         if (!valid) return;
         sample_.stamp = stamp;
@@ -50,11 +51,12 @@ public:
     void refuse() { drop("refused"); }
 
     // Another value of the same reader has answered. Each timeout of a silent sensor ends the reader for all of them,
-    // so a sensor that says nothing for ten seconds after the first of those is not asked again this visit.
+    // so a sensor that is due and says nothing for ten seconds of such answers is not asked again this visit.
     void othersAnswer(uint64_t stamp) {
-        if (absent_ || replied_ms_) return;
-        if (!others_ms_) others_ms_ = stamp;
-        if (!recent(stamp, others_ms_, silent_ms)) drop("silent");
+        if (absent_) return;
+        if (!wanted(stamp)) others_ms_ = 0;
+        else if (!others_ms_) others_ms_ = stamp;
+        else if (!recent(stamp, others_ms_, silent_ms)) drop("silent");
     }
 
     void expire(uint64_t now) {

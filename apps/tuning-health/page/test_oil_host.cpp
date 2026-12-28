@@ -69,5 +69,18 @@ int main() {
     page.didReply(Health::oil_channel, 920, 201000);
     page.didReply(HEALTH_RAIL, 10000, 230000);
     assert(page.wantedDids(230000) & oil_bit);
+    // after a good answer it is given up the same way
+    page.didReply(HEALTH_RAIL, 10000, 239999);
+    assert(page.wantedDids(239999) & oil_bit);
+    page.didReply(HEALTH_RAIL, 10000, 240000);
+    assert(!(page.wantedDids(240000) & oil_bit) && shows(page, 250000, "108"));
+    // answers in between start the ten seconds afresh, and a rejected one is asked for again only after eight
+    use(page, "12 4425 2 0.1 1 0 1");
+    for (unsigned ms = 300000; ms < 340000; ms += 1000) {
+        page.didReply(HEALTH_RAIL, 10000, ms);
+        if (ms % 9000 == 0) page.didReply(Health::oil_channel, 0, ms + 100);
+    }
+    page.didReply(Health::oil_channel, 920, 360000);
+    assert(shows(page, 360000, "92"));
     puts("Health oil sensor passed");
 }
