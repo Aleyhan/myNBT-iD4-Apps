@@ -12,22 +12,20 @@ using page_runtime::words;
 // whole sentences, as each is a phrase to translate
 static const char* plural(unsigned count, const char* one, const char* many) { return count == 1 ? one : many; }
 
-// gap: what stands between the two numbers
-static void summary(const Result& result, unsigned place, const char* gap, char* text, size_t capacity) {
+// which of them are present now is said fault by fault
+static void summary(const Result& result, unsigned place, char* text, size_t capacity) {
     const UnitResult& unit = result.unit[place];
     const unsigned count = unit.count + unit.omitted;
     if (unit.state == refused) {
         snprintf(text, capacity, "%s (%s)", Said("refused to answer").text, unit.refusal);
         return;
     }
-    char found[32], present[32];
+    char found[32];
     snprintf(found, sizeof found, unit.state == incomplete ? plural(count, "%u fault or more", "%u faults or more") :
              plural(count, "%u fault", "%u faults"), count);
-    snprintf(present, sizeof present, "%u present", unit.present);
     const char* const words = unit.state == no_reply ? "no reply" : unit.state == busy ? "not read" :
         count ? found : unit.state == ok ? "no faults" : "incomplete answer";
-    const bool both = words == found && unit.present;
-    snprintf(text, capacity, "%s%s%s", Said(words).text, both ? gap : "", both ? Said(present).text : "");
+    snprintf(text, capacity, "%s", Said(words).text);
 }
 
 static void progressLine(const Progress& progress, const Result& result, char* text, size_t capacity) {
@@ -43,9 +41,9 @@ static void progressLine(const Progress& progress, const Result& result, char* t
 static const char* presence(const Fault& fault) { return fault.status & 1 ? "Present" : "Stored"; }
 
 // the unit and what was found in it
-static void named(const Result& result, unsigned place, const char* gap, char* text, size_t capacity) {
+static void named(const Result& result, unsigned place, char* text, size_t capacity) {
     char status[said_size];
-    summary(result, place, gap, status, sizeof status);
+    summary(result, place, status, sizeof status);
     snprintf(text, capacity, "%s: %s", Said(result.unit[place].name).text, status);
 }
 
@@ -73,8 +71,7 @@ bool Page::drawHome(unsigned state) {
         bmw::DataTable<1> rows;
         for (unsigned i = 0; i < overview_.rows; ++i) {
             const int place = overview_.unit(int(i));
-            // beside the car a unit with present faults takes two lines
-            if (place >= 0) named(shown_, unsigned(place), "\n", text, sizeof text);
+            if (place >= 0) named(shown_, unsigned(place), text, sizeof text);
             else withoutFaults(overview_.clean, text, sizeof text);
             rows.put(i, 0, text);
         }
@@ -101,7 +98,7 @@ bool Page::drawUnit(unsigned state) {
     bmw::DataTable<1> rows;
     const UnitResult* unit = place_ >= 0 ? &shown_.unit[place_] : 0;
     if (unit) {
-        named(shown_, unsigned(place_), ", ", text, sizeof text);
+        named(shown_, unsigned(place_), text, sizeof text);
         for (unsigned i = 0; !listed_ && i < unit->count; ++i) {
             const Fault& fault = shown_.fault[unit->first + i];
             char line[2 * said_size];
@@ -136,7 +133,7 @@ bool Page::drawResult(unsigned state) {
     // the unit is named only under its own verdict
     if (!drawn_[heading_row]) return true;
     text[0] = 0;
-    if (place_ >= 0 && !own) named(shown_, unsigned(place_), ", ", text, sizeof text);
+    if (place_ >= 0 && !own) named(shown_, unsigned(place_), text, sizeof text);
     return row(state, notice_row, text, true);
 }
 }

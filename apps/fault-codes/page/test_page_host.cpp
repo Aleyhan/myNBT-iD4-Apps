@@ -46,7 +46,7 @@ static void readPage() {
            "unit 40 ok 0 0 FF 0F0990 Keys\nunit 18 ok 1 0 FF 0F14B0 Gearbox\nfault 18 4E9100 28 Oil\n"
            "unit 30 ok 1 0 FF 0F0710 Steering\nfault 30 480001 28 Angle\nend done\n");
     assert(text(home, heading_row) == "4 faults, 3 of 5 units" && visible(home, search_row));
-    assert(list(home).size() == 5 && list(home)[0] == "Engine: 2 faults\n1 present");
+    assert(list(home).size() == 5 && list(home)[0] == "Engine: 2 faults");
     assert(list(home)[1] == "Gearbox: 1 fault");
     assert(list(home)[3] == "1 unit without faults" && list(home)[4] == "Head unit: no reply");
     assert(lamp(zone_engine) == present_light && lamp(zone_gearbox) == stored_light && lamp(zone_cabin) == dark);
@@ -54,7 +54,7 @@ static void readPage() {
 
 static void unitAndDetail() {
     open(0);
-    assert(text(unit_screen, heading_row) == "Engine: 2 faults, 1 present" && visible(unit_screen, clear_row));
+    assert(text(unit_screen, heading_row) == "Engine: 2 faults" && visible(unit_screen, clear_row));
     assert(list(unit_screen).size() == 2 && list(unit_screen)[0] == "A1B201 Description unavailable. Present");
     assert(list(unit_screen)[1] == "A1B202 Text. Stored" && !visible(unit_screen, notice_row));
     bmw::press(detail_action, 0);

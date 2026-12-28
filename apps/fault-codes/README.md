@@ -17,8 +17,8 @@ The ignition has to be on; with it off most control units sleep.
   A unit that gives no answer or refuses is named as such and never counted as free of faults.
 - The lights on the car show roughly where the units are: red for a fault that is present now, amber for stored ones. The
   car is the head unit's own picture of the F10 and looks the same in every model.
-- Select a unit for its faults and a fault for its description and status. Up to 64 faults of a unit and 512 in total are
-  listed. A code without a description shows **Description unavailable**.
+- Select a unit for its faults, each marked **Present** or **Stored**, and a fault for its description and status. Up to
+  64 faults of a unit and 512 in total are listed. A code without a description shows **Description unavailable**.
 
 Reading stops when you leave the page for more than five seconds, so that other apps can reach the control units.
 
