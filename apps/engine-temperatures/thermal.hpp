@@ -16,10 +16,18 @@ enum { manual_gearbox = 0, backdrops = 55000 };
 
 struct ThermalState {
     enum { coolant_hot = 118, oil_hot = 151, gearbox_hot = 121, air_hot = 65 };
+    // the oil in a diesel's sump stays cooler than the filtered value that the gauge of a petrol engine follows
+    enum { warm = 79, diesel_oil_warm = 65 };
     enum State { missing, warming, ready, hot };
+    int oil_warm;
 
-    static State status(int degrees, bool valid, int red) {
-        return !valid ? missing : degrees >= red ? hot : degrees >= 79 ? ready : warming;
+    ThermalState() : oil_warm(warm) {}
+
+    // of the coolant, the oil and the gearbox
+    int warmFrom(unsigned row) const { return row == 1 ? oil_warm : int(warm); }
+
+    static State status(int degrees, bool valid, int red, int from = warm) {
+        return !valid ? missing : degrees >= red ? hot : degrees >= from ? ready : warming;
     }
 
     static State combined(State water, State oil) {

@@ -22,6 +22,9 @@ struct TempChannels {
         return mask;
     }
 
+    // every diesel's table has its oil sensor under this number, and no petrol engine's has
+    bool diesel() const { return loaded && scales[oil].present && scales[oil].did == 0x4517; }
+
     unsigned did(unsigned i) const { return loaded ? scales[i].did : i ? 0xDA12 : 0x580F; }
 
     // exactly zero degrees, which a sensor that is not there answers for ever

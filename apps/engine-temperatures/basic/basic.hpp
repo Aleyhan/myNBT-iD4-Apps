@@ -89,7 +89,7 @@ struct ThermalPanel : Thermal<split_page> {
     }
 
     State row(unsigned index, int degrees, bool valid, int red) {
-        const State state = status(degrees, valid, red);
+        const State state = status(degrees, valid, red, warmFrom(index));
         bar(index, state, degrees, valid, 40, 120);
         return state;
     }

@@ -22,19 +22,20 @@ Metric shows °C and imperial shows °F.
 Choose the style in Apps Manager when installing the page. **Basic** is the default. It shows segmented bars
 and a status beside each main temperature. On the full screen, WARM AFTER times the warm-up from the first
 warming pair of coolant and oil readings: it counts up while the engine warms and holds the total once both
-reach 79 °C. The clock keeps its start across leaving and re-entering the page, so the total includes time
+are warm: coolant from 79 °C, oil from 79 °C in a petrol engine and from 65 °C in a diesel, whose sump stays cooler. The clock keeps its start across leaving and re-entering the page, so the total includes time
 spent on other pages; a brief loss of the pair holds the clock and only a sustained loss abandons it.
 Opening the page with an already warm engine leaves a dash. While gearbox oil is below 79 °C, its change per
 minute appears after 30 seconds of continuous readings.
 
 **Classic** looks built in: three factory-style gauges with iDrive's own text, and rows beside the split screen.
 **M Gauges** and **M Bars** use a 36-blade dial or bar for coolant, oil and gearbox oil.
-The number is light blue below 79 °C, white when ready and red at the threshold in the table.
+The number is light blue while warming, white when ready and red at the threshold in the table. The bars of Basic change
+their colour at 79 °C in every engine.
 Charge air has a thin bar and turns red at 65 °C.
 The blades round to the nearest step on the Celsius scale, including when the page shows Fahrenheit.
 
 ENGINE combines coolant and oil. Either red reading takes precedence. Otherwise both readings must be present
-and both must reach 79 °C for READY.
+and both must be warm for READY. The 65 °C are a choice of this project, not a limit of BMW.
 
 In split screen Basic and M Gauges keep charge air and ENGINE below the three main temperatures.
 M Bars shows the three main temperatures only.

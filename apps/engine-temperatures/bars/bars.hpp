@@ -20,7 +20,7 @@ struct ThermalPanel : Thermal<last_model> {
     }
 
     State row(unsigned index, int degrees, bool valid, int red) {
-        const State state = status(degrees, valid, red);
+        const State state = status(degrees, valid, red, warmFrom(index));
         bar(index, state == hot ? 55124 : state == warming ? 55112 : 55100, degrees, valid, 40, 120);
         return state;
     }

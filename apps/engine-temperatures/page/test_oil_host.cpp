@@ -87,7 +87,27 @@ static void scales() {
     }
 }
 
+// the page of an engine whose sensor says these degrees, with a warm coolant
+static void with(View& v, unsigned raw) {
+    v.expire(1000);
+    v.didReply(TempChannels::oil, raw, 1500);
+    v.oil(1500);
+}
+
+// oil of 65 degrees is ready in a diesel and still warming in a petrol engine
+static void warm() {
+    const int degrees[] = {64, 65, 78, 79};
+    for (unsigned i = 0; i < 4; ++i) {
+        View p(petrol), d(diesel);
+        with(p, degrees[i] * 10);
+        with(d, (degrees[i] + 100) * 100);
+        const bool same = !memcmp(p.ids, d.ids, p.count() * sizeof(unsigned));
+        assert(same == (degrees[i] < 65 || degrees[i] >= 79));
+    }
+}
+
 int main() {
+    warm();
     sensor();
     none();
     freezing();

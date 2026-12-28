@@ -18,7 +18,7 @@ struct ThermalPanel : Thermal<engine_state> {
     }
 
     State row(unsigned index, int degrees, bool valid, int red) {
-        const State state = status(degrees, valid, red);
+        const State state = status(degrees, valid, red, warmFrom(index));
         ring(index, state == hot ? 55096 : state == warming ? 55108 : 55084, degrees, valid, 40, 120);
         return state;
     }

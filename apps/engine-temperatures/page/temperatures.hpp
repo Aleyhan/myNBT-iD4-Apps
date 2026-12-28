@@ -41,6 +41,11 @@ class Temperatures : public StyledScreen<ThermalPanel> {
     uint64_t now_ms, oil_until_ms;
     ThermalPanel panel;
 
+    void adapt() {
+        refused = absent();
+        panel.oil_warm = channels.diesel() ? ThermalPanel::diesel_oil_warm : ThermalPanel::warm;
+    }
+
     // never asked: what the car lacks and, in a manual car, the gearbox
     unsigned absent() const { return channels.absent() | (manual_gearbox ? 1u << Channels::gearbox : 0); }
 
@@ -60,7 +65,7 @@ public:
 
     void enter() {
         channels.load(TEMP_CHANNELS);
-        refused = absent();
+        adapt();
         for (unsigned i = 0; i < Channels::count; ++i) {
             replies[i] = Reply();
             samples[i] = Sample();
@@ -74,7 +79,7 @@ public:
     // the install's channels file in place of the built-in table; for tests and enter()
     void useChannels(const TempChannels& table) {
         channels = table;
-        refused = absent();
+        adapt();
     }
 
     unsigned wantedDids(uint64_t now) const {

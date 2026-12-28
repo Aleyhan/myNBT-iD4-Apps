@@ -28,7 +28,7 @@ struct ThermalPanel : ClassicSet<31, 58, manual_gearbox ? 29 : 32>, ThermalState
 
     State row(unsigned i, const char* name, int celsius, bool valid, int red) {
         scale(i, name, celsius, valid, red, fahrenheit ? 100 : 40, fahrenheit ? 60 : 30);
-        return status(celsius, valid, red);
+        return status(celsius, valid, red, warmFrom(i));
     }
 
     void engine(const SportData& data, uint64_t) {
