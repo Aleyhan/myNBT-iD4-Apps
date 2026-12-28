@@ -129,8 +129,7 @@ working and the notice links to the releases page.
 - [ ] **SSH root access to the NBT.** The Apps Manager opens SSH itself over the ENET cable (UDS Seed/Key), so no
       feature code or external unlock tool is needed, and it can close SSH again. A unit unlocked another way works too.
 - [ ] **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is normally at `169.254.199.99`.
-- [ ] **A Windows PC** for **myNBT Apps Manager**, the installer app. A Mac or a Linux PC works too, from source:
-      see [macOS and Linux](#macos-and-linux).
+- [ ] **A PC** for **myNBT Apps Manager**, the installer app: Windows, or [macOS or Linux](#macos-and-linux).
 
 ### Checking SSH access
 
@@ -183,17 +182,32 @@ lock. Wait for any other Manager to finish before restarting.
 
 ### macOS and Linux
 
-The release is a Windows exe, but the Manager is an Electron app and runs from source on macOS and Linux. The head
-unit files come from the official release, so no QNX SDP is needed. Tested on macOS 26 (Apple silicon) with an
-F30 NBT.
+Each release also has a `.dmg` for Macs (`arm64` for Apple silicon, `x64` for Intel) and an AppImage and a `.tar.gz` for
+64-bit Linux. They hold the same apps as the Windows exe. A copy on macOS or Linux does not update itself: get later
+versions from the releases page.
+
+- **macOS:** the app is not signed by Apple. When macOS refuses to open it, allow it once under **System Settings > Privacy
+  & Security**. Logs go to `~/Library/Application Support/myNBT Apps Manager/logs`.
+- **Linux:** make the AppImage executable and start it, or unpack the `.tar.gz` and start `mynbt-apps-manager` in its folder.
+  Logs go to `mynbt/logs` next to it. When it does not start and names the SUID sandbox, the distribution blocks
+  unprivileged user namespaces, which Electron's sandbox needs. Allow them for this program in the distribution's settings.
+- **The network:** the ENET adapter needs a `169.254.x.x` address. A Mac takes one by itself once the ignition is on. In
+  NetworkManager on Linux set the IPv4 method of that connection to **Link-Local Only**. When the adapter gets another
+  address by itself, as with some ENET WiFi adapters, leave it as it is.
+- **Connecting:** when **Auto-connect** finds nothing, use **Manual** with `169.254.199.99`.
+
+Tried in a car: an F30 with the original NBT from macOS 26 on Apple silicon, run from source, and an F30 from a Linux laptop
+over an ENET WiFi adapter, connected with **Manual**. The packages themselves have not been tried in a car yet.
+
+#### From source
 
 You need [Node.js](https://nodejs.org) 24, git, curl and 7-Zip (`brew install node sevenzip` on macOS,
-`apt install 7zip` on Linux).
+`apt install 7zip` on Linux). The head unit files come from the official release, so no QNX SDP is needed.
 
 ```sh
 git clone https://github.com/Kammelleon/myNBT-iD4-Apps.git
 cd myNBT-iD4-Apps
-git checkout v1.3.0                         # the release whose files you install
+git checkout v1.3.3                         # the release whose files you install
 npm ci
 node node_modules/electron/install.js       # npm may skip Electron's download script; this fetches it
 sh manager/tools/payload_from_release.sh    # puts the release's head unit files into build/payload
@@ -201,12 +215,7 @@ npm start
 ```
 
 `payload_from_release.sh` downloads the release exe, checks it against the release's `SHA256SUMS.txt` and extracts
-only its `payload` folder. Logs go to `build/mynbt/logs`. A copy run from source does not update itself: for a new
-release, check out its tag and run the script again.
-
-On a Mac, the ENET adapter gets a 169.254 address by itself once the ignition is on. If **Auto-connect** finds
-nothing, check under **System Settings > Network** that the adapter is connected, or use **Manual** with
-`169.254.199.99`.
+only its `payload` folder. Logs go to `build/mynbt/logs`.
 
 ## Usage
 
@@ -280,6 +289,10 @@ npm run dist
 `build_manager_payload.py` builds and stages the apps, runs each production loader and records the
 revision and checksums in `build/manager-bundles.json`. `npm run dist` repeats the checks before packaging.
 Rebuild after changing revisions or staged files. `npm start` runs the app from source.
+
+`npm run dist:linux` packages the same staged files for Linux, on Linux: an AppImage and a `.tar.gz` in
+`build/installer`. The apps themselves still need the QNX SDP, so copy `build/payload` and `build/manager-bundles.json`
+from the PC that built them, at the same revision.
 
 Tests: `tools/test/run_host_tests.sh` (Linux or the `qnx-open-host` container) and `npm test`.
 

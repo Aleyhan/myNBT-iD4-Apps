@@ -132,7 +132,7 @@ Japanese**. Pick the language of an app when you install it. Fault descriptions 
   does not load them and nothing shows up. Many units have it on already. You can code it with E-Sys or any other coding
   tool. Leave TERMINAL_UI as it is: the apps work without it, and on several cars coding it failed and left a black
   screen.
-- **A Windows laptop** for the myNBT Apps Manager.
+- **A Windows laptop** for the myNBT Apps Manager. It also [runs on Linux](manager/README.md#linux).
 - **An ENET cable** from the laptop to the OBD port, with the ignition on. The NBT is usually at `169.254.199.99`,
   but sometimes it picks another `169.254.x.x` address. The Manager's search finds it on any of the laptop's network
   adapters.

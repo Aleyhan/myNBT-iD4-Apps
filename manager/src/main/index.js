@@ -41,10 +41,13 @@ function updater() {
     folder: join(app.getPath('userData'), 'update'), fetch: (url, options) => net.fetch(url, options), takeLock });
 }
 
+// the file the user opened; an AppImage runs from a read-only mount and names its own file in APPIMAGE
+const openedFile = () => process.env.APPIMAGE ?? app.getPath('exe');
+
 // next to the exe the user opened; a copy run from source keeps its logs in build
 function startLog(root) {
   const beside = replaced ? dirname(replaced) : process.env.PORTABLE_EXECUTABLE_DIR ??
-    (app.isPackaged ? dirname(app.getPath('exe')) : join(root, 'build'));
+    (app.isPackaged ? dirname(openedFile()) : join(root, 'build'));
   const journal = sessionLog({ folders: [join(beside, 'mynbt/logs'), join(app.getPath('userData'), 'logs')] });
   const system = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }[process.platform] ?? process.platform;
   journal.write(`myNBT Apps Manager ${app.getVersion()}, ${system} ${os.release()} ${os.arch()}, started ${new Date().toISOString()}`);

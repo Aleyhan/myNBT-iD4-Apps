@@ -52,6 +52,10 @@ jobs:
         shell: bash
     env:
       TOOLCHAIN_URL: ${{ secrets.TOOLCHAIN_URL }}
+    outputs:
+      built: ${{ steps.toolchain.outputs.ok }}
+      version: ${{ steps.version.outputs.version }}
+      npm: ${{ steps.version.outputs.npm }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -118,6 +122,7 @@ jobs:
           path: |
             build/installer/*.exe
             build/payload/
+            build/manager-bundles.json
           if-no-files-found: error
       - name: Release
         if: steps.toolchain.outputs.ok == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
@@ -140,3 +145,50 @@ jobs:
             git log --no-merges --format="- %h %s" ${range:--20}
           } > "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" release/*
+
+  linux:
+    needs: build
+    if: needs.build.outputs.built == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      NPM_VERSION: ${{ needs.build.outputs.npm }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: The apps of the Windows build
+        uses: actions/download-artifact@v5
+        with:
+          name: mynbt-apps-manager-${{ needs.build.outputs.version }}
+          path: build
+      - name: Build the Linux packages
+        run: |
+          npm ci
+          npm version --no-git-tag-version --allow-same-version "$NPM_VERSION"
+          npm run dist:linux
+      - name: Upload
+        uses: actions/upload-artifact@v5
+        with:
+          name: mynbt-apps-manager-${{ needs.build.outputs.version }}-linux
+          path: |
+            build/installer/*.AppImage
+            build/installer/*.tar.gz
+          if-no-files-found: error
+      - name: Add to the release
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir release
+          for file in build/installer/*.AppImage build/installer/*.tar.gz; do
+            cp "$file" "release/myNBT-Apps-Manager-$VERSION-linux-${file##*-}"
+          done
+          gh release download "v$VERSION" --pattern SHA256SUMS.txt --dir sums
+          (cd release && sha256sum *) | cat sums/SHA256SUMS.txt - > release/SHA256SUMS.txt
+          gh release upload "v$VERSION" release/* --clobber
