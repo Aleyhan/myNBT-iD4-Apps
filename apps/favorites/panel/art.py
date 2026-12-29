@@ -56,40 +56,41 @@ def transparent_f30(size=(124, 258)):
 def backdrop(lang, width=1024):
     t = TEXTS[lang]
     img = Image.new("RGBA", (width, 374), (0, 0, 0, 0))
-    stripes(img, 58, 14, width=20, height=5, gap=4)
-    caption(img, t["brand"], 58, 38, size=14, color=SILVER)
-    hairline(img, 146, 12, 146, 52, alpha=58)
-    write(img, "km/h", 244, 53, 12, color=MUTED)
-    hairline(img, 56, 62, 676, 62, alpha=45)
-    hairline(img, 366, 70, 366, 214, alpha=52)
-    hairline(img, 56, 222, 676, 222, alpha=45)
-    hairline(img, 56, 294, 676, 294, alpha=45)
-    for x in (208, 364, 520):
-        hairline(img, x, 230, x, 286, alpha=38)
-    caption(img, t["oil"], 58, 86, size=14, color=GRAY)
-    write(img, "40", 58, 122, 12, color=MUTED)
-    write(img, "80", 150, 122, 12, color=MUTED)
-    write(img, "120", 248, 122, 12, color=(201, 65, 74))
-    write(img, "160", 332, 122, 12, color=RED_BRIGHT)
-    caption(img, t["cool"], 58, 146, size=14, color=GRAY)
-    caption(img, t["gbx"], 58, 204, size=13, color=GRAY)
-    caption(img, t["eng"], 208, 204, size=13, color=GRAY)
-    caption(img, t["cons"], 378, 86, size=14, color=GRAY)
-    write(img, "0", 378, 122, 12, color=MUTED)
-    write(img, "10", 522, 122, 12, color=MUTED)
-    write(img, "20+", 650, 122, 12, color=MUTED)
-    caption(img, t["tank"], 378, 152, size=14, color=GRAY)
-    write(img, "0 L", 378, 204, 12, color=MUTED)
-    write(img, "RES 8 L", 498, 204, 12, color=(184, 59, 68))
-    write(img, "60 L", 648, 204, 12, color=MUTED)
-    for x, key in ((58, "boost"), (214, "rail"), (370, "lam"), (526, "iat")):
-        caption(img, t[key], x, 244, size=12, color=GRAY)
-    for x, key in ((58, "avg"), (170, "avg_spd"), (276, "trip"), (376, "ext"), (482, "cabin"), (584, "bat")):
-        caption(img, t[key], x, 314, size=13, color=GRAY)
-    if width == 1024:
-        hairline(img, 690, 14, 690, 360, alpha=60)
-        caption(img, t["vehicle"], 704, 28, size=14, color=SILVER)
-        img.alpha_composite(transparent_f30((124, 258)), (790, 56))
+    full = width > 700
+    x0 = 26 if full else 18
+    x_sep = 354 if full else 344
+    x_m1 = 370 if full else 358
+    x_m2 = 544 if full else 530
+    x_end = 702 if full else 684
+    stripes(img, x0, 12, width=22, height=5, gap=4)
+    caption(img, t["brand"], x0, 40, size=14, color=SILVER)
+    hairline(img, 108, 10, 108, 50, alpha=58)
+    write(img, "km/h", 220, 44, 14, color=MUTED)
+    hairline(img, x0, 54, x_end, 54, alpha=45)
+    hairline(img, x_sep, 62, x_sep, 286, alpha=55)
+    hairline(img, x0, 294, x_end, 294, alpha=45)
+    hairline(img, x_m2 - 12, 64, x_m2 - 12, 284, alpha=38)
+    hairline(img, x_sep + 8, 134, x_end, 134, alpha=38)
+    hairline(img, x_sep + 8, 210, x_end, 210, alpha=38)
+    caption(img, t["oil"], x0, 84, size=16, color=SILVER)
+    caption(img, t["cool"], x0, 142, size=16, color=SILVER)
+    caption(img, t["cons"], x0, 200, size=16, color=SILVER)
+    caption(img, t["tank"], x0, 258, size=16, color=SILVER)
+    caption(img, t["gbx"], x_m1, 82, size=15, color=SILVER)
+    caption(img, t["eng"], x_m2, 82, size=15, color=SILVER)
+    caption(img, t["boost"], x_m1, 156, size=15, color=SILVER)
+    caption(img, t["rail"], x_m2, 156, size=15, color=SILVER)
+    caption(img, t["lam"], x_m1, 230, size=15, color=SILVER)
+    caption(img, t["iat"], x_m2, 230, size=15, color=SILVER)
+    if full:
+        for x, key in zip((26, 116, 250, 376, 488, 608), ("avg", "avg_spd", "trip", "ext", "cabin", "bat")):
+            caption(img, t[key], x, 314, size=14, color=SILVER)
+        hairline(img, 712, 14, 712, 360, alpha=60)
+        caption(img, t["vehicle"], 724, 30, size=16, color=SILVER)
+        img.alpha_composite(transparent_f30((100, 214)), (818, 66))
+    else:
+        for x, key in zip((28, 192, 368, 548), ("avg", "ext", "cabin", "bat")):
+            caption(img, t[key], x, 314, size=15, color=SILVER)
     return flat(img, 96)
 
 
@@ -133,16 +134,15 @@ def check_icons():
     for idx, col in enumerate(colors):
         img = Image.new("RGBA", (24, 38), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        d.rectangle((0, 0, 2, 37), fill=col)
         if idx == 0:
-            d.line([(7, 20), (11, 25), (20, 12)], fill=col, width=2)
+            d.line([(4, 20), (9, 26), (20, 11)], fill=col, width=3)
         elif idx in (2, 3):
-            d.polygon([(14, 9), (22, 26), (6, 26)], outline=col)
-            d.line([(14, 15), (14, 21)], fill=col, width=2)
-            d.point((14, 23), fill=col)
+            d.polygon([(12, 8), (21, 27), (3, 27)], outline=col)
+            d.line([(12, 14), (12, 21)], fill=col, width=2)
+            d.point((12, 24), fill=col)
         else:
-            d.ellipse((7, 12, 21, 26), outline=col, width=2)
-            d.line([(14, 17), (14, 23)], fill=col, width=2)
+            d.ellipse((5, 11, 20, 26), outline=col, width=2)
+            d.line([(12, 16), (12, 23)], fill=col, width=2)
         frames.append(flat(img, 12))
     return frames
 

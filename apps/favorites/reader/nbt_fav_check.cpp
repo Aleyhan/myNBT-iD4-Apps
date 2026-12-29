@@ -41,7 +41,7 @@ bool acquireLock() {
 void onKombi(const most::View& m, void*) {
     if (m.src != cluster || !m.data || m.len < 7) return;
     const int km = (m.data[5] << 8) | m.data[6];
-    if (km >= 0xFFFE) return;
+    if (km >= 0xFFFD) return;
     pthread_mutex_lock(&lock);
     trip_km = km;
     pthread_mutex_unlock(&lock);
