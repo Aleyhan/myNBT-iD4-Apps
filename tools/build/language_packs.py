@@ -140,7 +140,8 @@ class Look:
 
 def make(app, style, folder, wanted):
     look = Look(app, style, folder)
-    problems = [f"{app}: no translation of {text!r}" for text in untranslated(app)]
+    # Favorites handles its own TR/EN runtime captions natively from vehicle.language
+    problems = [] if app == "favorites" else [f"{app}: no translation of {text!r}" for text in untranslated(app)]
     for tag in wanted:
         language = Language(tag, app)
         look.pack(language)

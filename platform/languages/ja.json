@@ -425,7 +425,8 @@
     "Highest": "最高",
     "Needs an automatic gearbox.": "AT車のみ対応です。",
     "Try again.": "再試行してください。",
-    "Reading the car...": "読み取り中..."
+    "Reading the car...": "読み取り中...",
+    "Favorites": "お気に入り"
   },
   "apps": {
     "trip-and-fuel": {
